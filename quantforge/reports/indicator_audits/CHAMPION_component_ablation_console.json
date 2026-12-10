@@ -1,0 +1,80 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "All H1 features map only after H1 close time (start timestamp + 1 hour). M5 decision at t-1 and paper entry at t. Canonical generic exit used; this is component ablation, not a reproduction of CHAMPION dashboard.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 8884.564187006603,
+      "return_pct": -11.154358129933971,
+      "max_drawdown_pct": 20.088989517888876,
+      "trades": 576,
+      "open_position_at_end": false,
+      "win_rate": 0.3229166666666667,
+      "profit_factor": 0.938800012566776,
+      "avg_r": -0.03873041017338189,
+      "component": "BASE",
+      "signals": 3088
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8448.174179069772,
+      "return_pct": -15.518258209302271,
+      "max_drawdown_pct": 17.989997348544218,
+      "trades": 338,
+      "open_position_at_end": false,
+      "win_rate": 0.3136094674556213,
+      "profit_factor": 0.8395564433691236,
+      "avg_r": -0.09182401307279178,
+      "component": "MSI",
+      "signals": 354
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 9712.08628517221,
+      "return_pct": -2.8791371482778993,
+      "max_drawdown_pct": 7.90212470512579,
+      "trades": 176,
+      "open_position_at_end": false,
+      "win_rate": 0.30113636363636365,
+      "profit_factor": 0.948053745071615,
+      "avg_r": -0.032717467594065235,
+      "component": "MACRO",
+      "signals": 181
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 9047.292860715623,
+      "return_pct": -9.527071392843778,
+      "max_drawdown_pct": 16.502046130734893,
+      "trades": 258,
+      "open_position_at_end": false,
+      "win_rate": 0.313953488372093,
+      "profit_factor": 0.8768872853238155,
+      "avg_r": -0.07385326661119034,
+      "component": "TIA",
+      "signals": 262
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 10316.951360668825,
+      "return_pct": 3.1695136066882457,
+      "max_drawdown_pct": 3.8204554881048014,
+      "trades": 115,
+      "open_position_at_end": false,
+      "win_rate": 0.3565217391304348,
+      "profit_factor": 1.0925068267109097,
+      "avg_r": 0.05512197576849345,
+      "component": "ALL",
+      "signals": 118
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+//@version=6
+// QuantForge V8 Paper Strategy Adapter — research/paper only.
+// Causal contract: confirmed signal on bar t; order submitted for next available
+// bar. One net XAUUSD position only. Dashboard is calculated from strategy data.
+strategy("QuantForge V8 Paper — No Churn", overlay=true, pyramiding=0,
+     initial_capital=1000, currency=currency.USD,
+     default_qty_type=strategy.fixed, default_qty_value=0.01,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0,
+     slippage=3, process_orders_on_close=false, calc_on_order_fills=false)
+
+// IMPORTANT: These paper assumptions are provisional until LiteFinance MT5 symbol
+// metadata is captured. This script does not place broker orders.
+gExec="Execution / provisional paper assumptions"
+qtyA=input.float(0.01,"Unit A lots",minval=0.01,step=0.01,group=gExec)
+qtyB=input.float(0.01,"Unit B lots",minval=0.01,step=0.01,group=gExec)
+slDist=input.float(16.0,"Stop distance",minval=0.01,group=gExec)
+tpDist=input.float(16.0,"Unit A target",minval=0.01,group=gExec)
+beLock=input.float(1.0,"Runner lock after A",group=gExec)
+trailDelay=input.int(5,"Runner trail delay (bars)",minval=0,group=gExec)
+trailTrigger=input.float(3.0,"Runner trail trigger",minval=0.01,group=gExec)
+trailStep=input.float(4.0,"Runner trail step",minval=0.01,group=gExec)
+maxBars=input.int(72,"Maximum holding bars",minval=1,group=gExec)
+
+// A $1,000 Classic account cannot safely use .01 + .01 with a 16-point stop
+// under the current provisional 2% risk ceiling. Set qtyB=0 for an account-
+// feasible single-unit visual check; do not interpret it as the research barbell.
+gSignal="V8 LIVE signal reconstruction"
+htAmp=input.int(2,"HalfTrend amplitude",minval=1,group=gSignal)
+adxLen=input.int(14,"ADX length",minval=2,group=gSignal)
+adxMin=input.float(15,"ADX minimum",group=gSignal)
+chopLen=input.int(14,"CHOP length",minval=2,group=gSignal)
+chopMax=input.float(58,"CHOP maximum",group=gSignal)
+moveLen=input.int(15,"Movement lookback",minval=1,group=gSignal)
+moveMin=input.float(9,"Movement minimum",group=gSignal)
+cooldown=input.int(5,"Signal cooldown bars",minval=0,group=gSignal)
+useClockBlock=input.bool(true,"Use clock blackout approximation",group=gSignal)
+blockStartHour=input.int(21,"Blocked UTC hour start",minval=0,maxval=23,group=gSignal)
+blockEndHour=input.int(22,"Blocked UTC hour end",minval=0,maxval=23,group=gSignal)
+
+if chart.is_heikinashi or chart.is_renko or chart.is_kagi or chart.is_pnf
+    runtime.error("Use standard candles. Indicator calculations and fills require standard OHLC.")
+
+// Explicit HalfTrend state. This follows the source family's state logic;
+// Pine-versus-Python timestamps must still be reconciled before paper-demo.
+var int htDir=0 // 0 bull, 1 bear
+var int nextTrend=0
+var float maxLow=na
+var float minHigh=na
+hma=ta.sma(high,htAmp)
+lma=ta.sma(low,htAmp)
+highPrice=ta.highest(high,htAmp)
+lowPrice=ta.lowest(low,htAmp)
+if nextTrend==1
+    maxLow:=math.max(lowPrice,nz(maxLow,low))
+    if hma<maxLow and close<low[1]
+        htDir:=1
+        nextTrend:=0
+        minHigh:=highPrice
+    else
+        htDir:=nz(htDir[1],0)
+else
+    minHigh:=math.min(highPrice,nz(minHigh,high))
+    if lma>minHigh and close>high[1]
+        htDir:=0
+        nextTrend:=1
+        maxLow:=lowPrice
+    else
+        htDir:=nz(htDir[1],0)
+
+[_,_,adxValue]=ta.dmi(adxLen,adxLen)
+tr=ta.tr(true)
+rangeDen=ta.highest(high,chopLen)-ta.lowest(low,chopLen)
+chop=rangeDen!=0?100*math.log10(ta.sum(tr,chopLen)/rangeDen)/math.log10(chopLen):na
+movement=ta.highest(high,moveLen)-ta.lowest(low,moveLen)
+clockBlocked=useClockBlock and (minute<15 or minute>55 or (hour>=blockStartHour and hour<=blockEndHour))
+quality=not na(adxValue) and not na(chop) and adxValue>=adxMin and chop<chopMax and movement>=moveMin
+
+// Signal is formed only from this completed candle. Entries are sent with the
+// default next-bar broker-emulator timing. While active, opposite signals are
+// deliberately ignored: the no-churn policy.
+var int lastSignalBar=na
+canSignal=na(lastSignalBar) or bar_index-lastSignalBar>=cooldown
+longSignal=barstate.isconfirmed and strategy.position_size==0 and canSignal and not clockBlocked and quality and htDir==0
+shortSignal=barstate.isconfirmed and strategy.position_size==0 and canSignal and not clockBlocked and quality and htDir==1
+
+var int entryBar=na
+var bool targetSeen=false
+var int targetBar=na
+var float runnerExtreme=na
+var float activeRunnerStop=na
+
+if longSignal
+    strategy.entry("A-L",strategy.long,qty=qtyA)
+    if qtyB>0
+        strategy.entry("B-L",strategy.long,qty=qtyB)
+    lastSignalBar:=bar_index
+    entryBar:=bar_index
+if shortSignal
+    strategy.entry("A-S",strategy.short,qty=qtyA)
+    if qtyB>0
+        strategy.entry("B-S",strategy.short,qty=qtyB)
+    lastSignalBar:=bar_index
+    entryBar:=bar_index
+
+// Stop level used on a bar was computed no later than the prior completed bar.
+// This prevents a newly tightened trail from retroactively filling in the same
+// historical candle. The candidate below is installed for subsequent bars.
+if strategy.position_size==0
+    targetSeen:=false
+    targetBar:=na
+    runnerExtreme:=na
+    activeRunnerStop:=na
+
+entry=strategy.position_avg_price
+isLong=strategy.position_size>0
+isShort=strategy.position_size<0
+if isLong
+    initialStop=entry-slDist
+    aTarget=entry+tpDist
+    strategy.exit("A-L exit","A-L",stop=initialStop,limit=aTarget)
+    strategy.exit("B-L protected","B-L",stop=targetSeen?nz(activeRunnerStop,initialStop):initialStop)
+    if not targetSeen and high>=aTarget
+        targetSeen:=true
+        targetBar:=bar_index
+        runnerExtreme:=high
+        activeRunnerStop:=entry+beLock
+    else if targetSeen
+        runnerExtreme:=math.max(nz(runnerExtreme,high),high)
+        if bar_index-targetBar>=trailDelay
+            steps=runnerExtreme-entry>=trailTrigger?math.floor((runnerExtreme-entry)/trailTrigger):0
+            candidate=entry+beLock+steps*trailStep
+            activeRunnerStop:=math.max(activeRunnerStop,math.min(candidate,runnerExtreme-syminfo.mintick))
+if isShort
+    initialStop=entry+slDist
+    aTarget=entry-tpDist
+    strategy.exit("A-S exit","A-S",stop=initialStop,limit=aTarget)
+    strategy.exit("B-S protected","B-S",stop=targetSeen?nz(activeRunnerStop,initialStop):initialStop)
+    if not targetSeen and low<=aTarget
+        targetSeen:=true
+        targetBar:=bar_index
+        runnerExtreme:=low
+        activeRunnerStop:=entry-beLock
+    else if targetSeen
+        runnerExtreme:=math.min(nz(runnerExtreme,low),low)
+        if bar_index-targetBar>=trailDelay
+            steps=entry-runnerExtreme>=trailTrigger?math.floor((entry-runnerExtreme)/trailTrigger):0
+            candidate=entry-beLock-steps*trailStep
+            activeRunnerStop:=math.min(activeRunnerStop,math.max(candidate,runnerExtreme+syminfo.mintick))
+
+if strategy.position_size!=0 and not na(entryBar) and bar_index-entryBar>=maxBars
+    strategy.close_all(comment="TIME_72")
+
+plotshape(longSignal,title="QF V8 long",style=shape.triangleup,location=location.belowbar,color=color.lime,size=size.tiny)
+plotshape(shortSignal,title="QF V8 short",style=shape.triangledown,location=location.abovebar,color=color.red,size=size.tiny)
+plot(activeRunnerStop,"Runner stop",color=color.orange,style=plot.style_linebr)
+
+var table dash=table.new(position.top_right,2,7,bgcolor=color.new(color.black,15))
+if barstate.islast
+    closed=strategy.closedtrades
+    wr=closed>0?100*strategy.wintrades/closed:na
+    table.cell(dash,0,0,"QF V8 PAPER",text_color=color.yellow)
+    table.cell(dash,1,0,"NEXT OPEN / UTC",text_color=color.white)
+    table.cell(dash,0,1,"Closed trades")
+    table.cell(dash,1,1,str.tostring(closed))
+    table.cell(dash,0,2,"Win rate")
+    table.cell(dash,1,2,str.tostring(wr,"#.1")+"%")
+    table.cell(dash,0,3,"Net profit")
+    table.cell(dash,1,3,str.tostring(strategy.netprofit,"#.##"))
+    table.cell(dash,0,4,"ADX / CHOP")
+    table.cell(dash,1,4,str.tostring(adxValue,"#.1")+" / "+str.tostring(chop,"#.1"))
+    table.cell(dash,0,5,"State")
+    table.cell(dash,1,5,isLong?"LONG":isShort?"SHORT":"FLAT")
+    table.cell(dash,0,6,"Status")
+    table.cell(dash,1,6,"PAPER ONLY")
+
+alertcondition(longSignal,"QF V8 Long","QuantForge V8 long signal")
+alertcondition(shortSignal,"QF V8 Short","QuantForge V8 short signal")

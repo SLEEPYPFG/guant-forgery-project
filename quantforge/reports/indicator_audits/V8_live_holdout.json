@@ -1,0 +1,28 @@
+[
+  {
+    "profile": "live_8_8",
+    "trades": 392,
+    "return_pct": 59.148749999996355,
+    "max_drawdown_pct": 6.435413935666517,
+    "win_rate": 0.4846938775510204,
+    "profit_factor": 1.623553751680104,
+    "open_position_at_end": true,
+    "dataset": "XAUUSD_o_M5_202606010105_202607211355.csv",
+    "signals": 434,
+    "start": "2026-06-01 01:05:00+00:00",
+    "end": "2026-07-21 13:55:00+00:00"
+  },
+  {
+    "profile": "live_8_8",
+    "trades": 3161,
+    "return_pct": 371.20812499998397,
+    "max_drawdown_pct": 6.554954101485401,
+    "win_rate": 0.45397026257513445,
+    "profit_factor": 1.4705832483572825,
+    "open_position_at_end": false,
+    "dataset": "GOLD m5.txt",
+    "signals": 3632,
+    "start": "2025-01-22 10:35:00+00:00",
+    "end": "2026-06-23 01:10:00+00:00"
+  }
+]

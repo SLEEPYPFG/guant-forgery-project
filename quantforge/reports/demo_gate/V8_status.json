@@ -1,0 +1,48 @@
+{
+  "candidate": {
+    "name": "V8",
+    "trace_path": "reports/indicator_audits/V8_LIVE_signal_trace.csv",
+    "pine_path": "adapters/pine/V8_QuantForge_Paper_Strategy.pine",
+    "expected_tpm_low": 22,
+    "expected_tpm_high": 75,
+    "min_alert_samples": 20,
+    "min_demo_days": 28
+  },
+  "generated_utc": "2026-08-08T08:47:57.817465+00:00",
+  "config_hash": "3668b7024070dc8b933d4b8bd06449cf7e22c157d624c48277847ad99cbbaec4",
+  "trace_hash": "fd8143d9a0a261eb236284f45c0e02ffc462788bf3c20b355e771b88534d21af",
+  "inputs": {
+    "alert_log": "adapters/mt5/V8_alert_parity_template.csv",
+    "demo_log": "adapters/mt5/V8_demo_reconciliation_template.csv",
+    "symbol_metadata": "adapters/mt5/litefinance_symbol_metadata_template.json"
+  },
+  "observed": {
+    "alert_rows": 0,
+    "matched_alert_rows": 0,
+    "mismatched_alert_rows": 0,
+    "demo_trade_rows": 0,
+    "demo_days": 0,
+    "mean_spread_points": null,
+    "missing_symbol_metadata": [
+      "SYMBOL_POINT",
+      "SYMBOL_DIGITS",
+      "SYMBOL_TRADE_TICK_SIZE",
+      "SYMBOL_TRADE_TICK_VALUE",
+      "SYMBOL_TRADE_CONTRACT_SIZE",
+      "SYMBOL_VOLUME_MIN",
+      "SYMBOL_VOLUME_STEP",
+      "server_timezone"
+    ]
+  },
+  "checks": {
+    "canonical_trace_exists": true,
+    "pine_adapter_exists": true,
+    "symbol_metadata_verified": false,
+    "minimum_alert_sample": false,
+    "alert_parity": false,
+    "four_week_demo_window": false,
+    "demo_trade_records_present": false
+  },
+  "status": "PENDING_EXTERNAL_EVIDENCE",
+  "safety_note": "A ready evidence gate authorizes review of a paper-demo record only. It is not a live-trading authorization or performance forecast."
+}

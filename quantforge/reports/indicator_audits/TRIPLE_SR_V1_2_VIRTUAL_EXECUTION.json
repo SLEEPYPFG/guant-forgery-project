@@ -1,0 +1,69 @@
+{
+  "candidate": "TRIPLE_SR_V1_2 account-form virtual execution; .01-equivalent 1.6% initial risk, verified XAUUSD_o commission/swap, no broker orders",
+  "results": {
+    "historical": {
+      "data": {
+        "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+        "rows_input": 100022,
+        "rows_valid": 100022,
+        "invalid_ohlc_removed": 0,
+        "cadence": "0 days 00:05:00",
+        "gaps_over_3x": 368,
+        "median_reported_spread": 8.0,
+        "data_hash": "2973d006c0e76a34"
+      },
+      "summary": {
+        "profile": "TRIPLE_SR_V1_2_SINGLE_VIRTUAL",
+        "trades": 1023,
+        "return_pct": 387.241456000007,
+        "max_drawdown_pct": 8.889000000000204,
+        "win_rate": 0.5083088954056696,
+        "profit_factor": 1.5116533960776812,
+        "total_swap_usd": -2.87544,
+        "rollover_events": 20,
+        "open_position_at_end": false,
+        "monthly_net_pct": 22.815500448949553,
+        "tpm": 60.27313604376843,
+        "signals": 1120,
+        "exit_reasons": {
+          "stop": 665,
+          "stop_tie": 264,
+          "rollover_flat": 53,
+          "time": 41
+        }
+      }
+    },
+    "recent_source": {
+      "data": {
+        "source": "/home/user/quantforge/data/raw/XAUUSD_o_M5_202606010105_202607211355.csv",
+        "rows_input": 9987,
+        "rows_valid": 9987,
+        "invalid_ohlc_removed": 0,
+        "cadence": "0 days 00:05:00",
+        "gaps_over_3x": 36,
+        "median_reported_spread": 22.0,
+        "data_hash": "9cabc988691188c3"
+      },
+      "summary": {
+        "profile": "TRIPLE_SR_V1_2_SINGLE_VIRTUAL",
+        "trades": 142,
+        "return_pct": 43.9888500000009,
+        "max_drawdown_pct": 11.898796705971602,
+        "win_rate": 0.4859154929577465,
+        "profit_factor": 1.4039528540993238,
+        "total_swap_usd": 0.10350000000000001,
+        "rollover_events": 3,
+        "open_position_at_end": false,
+        "monthly_net_pct": 26.494864580184682,
+        "tpm": 85.52782740140167,
+        "signals": 156,
+        "exit_reasons": {
+          "stop": 100,
+          "stop_tie": 32,
+          "rollover_flat": 7,
+          "time": 3
+        }
+      }
+    }
+  }
+}

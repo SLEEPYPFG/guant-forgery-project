@@ -1,0 +1,1 @@
+event_id,event_utc,source,environment,candidate_id,config_hash,symbol,timeframe,event_type,signal_id,side,virtual_or_actual,broker_ticket,price,stop,runner_state,spread_price,slippage_price,commission_usd,swap_usd,pnl_usd,exit_reason,feature_snapshot,data_hash,note

@@ -1,0 +1,27 @@
+DASH-13  YIELD OFF  SL24/TP24   v1.627   LIVE SHADOW
+====================================================
+Account 89107596   XAUUSD_l   M5   own chart (not A2)
+Magic 260914
+
+File: QF_DASH13_YOFF_2424_Demo.mq5
+
+MUST
+  Allow trading     FALSE     no D13 orders. Next fill is real if you flip this.
+  Kill switch       FALSE     A2 equity must not trip this shadow
+  Flatten on disable FALSE
+  Catastrophe TP    0
+  Mode              SINGLE
+  UseBoth           OFF
+  useBleedUsd       FALSE     yield off
+  slDist / tpDist   24 / 24
+
+Journal:  v1.627  yield OFF  LIVE SHADOW  account=REAL  orders=TRADES_DISABLED
+If you see TRADES_ENABLED on REAL — remove the EA.
+
+Ledger: MQL5/Files/QF_DASH13_F/Ledger.csv
+Exits must be SL / TRAIL / DEAD. Never YLD.
+
+A2 stays on the other chart, magic 260816, real orders unchanged.
+
+Old yield-ON virtual seat dies on reattach. Shadow book starts fresh.
+Rename or copy the old Ledger if you want to keep Nov yield-on history.

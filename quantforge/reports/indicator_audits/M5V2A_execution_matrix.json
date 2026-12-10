@@ -1,0 +1,63 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signal_stream": "M5 V2 A HT2+ADX+CHOP+movement, SR proxy off; causal reconstruction",
+  "results": [
+    {
+      "profile": "single_8_8",
+      "trades": 2455,
+      "return_pct": 77.22375000003167,
+      "max_drawdown_pct": 42.23776450611448,
+      "win_rate": 0.3026476578411405,
+      "profit_factor": 1.069499861206174,
+      "open_position_at_end": true,
+      "tpm": 142.7325581395349,
+      "monthly_net_pct": 4.489752906978586,
+      "signals": 3632
+    },
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 3046,
+      "return_pct": 633.8422499999967,
+      "max_drawdown_pct": 7.298561802491352,
+      "win_rate": 0.48719632304661853,
+      "profit_factor": 1.5439621148518443,
+      "open_position_at_end": true,
+      "tpm": 177.09302325581396,
+      "monthly_net_pct": 36.85129360465098,
+      "signals": 3632
+    },
+    {
+      "profile": "barbell_20_80_16_16_d5",
+      "trades": 1925,
+      "return_pct": 415.2834375000113,
+      "max_drawdown_pct": 8.875853901894072,
+      "win_rate": 0.48935064935064937,
+      "profit_factor": 1.625532551857185,
+      "open_position_at_end": true,
+      "tpm": 111.9186046511628,
+      "monthly_net_pct": 24.14438590116345,
+      "signals": 3632
+    },
+    {
+      "profile": "barbell_30_70_20_40_d5",
+      "trades": 1382,
+      "return_pct": 208.9874625000012,
+      "max_drawdown_pct": 14.355726108467081,
+      "win_rate": 0.4312590448625181,
+      "profit_factor": 1.4308414668558258,
+      "open_position_at_end": true,
+      "tpm": 80.34883720930233,
+      "monthly_net_pct": 12.150433866279139,
+      "signals": 3632
+    }
+  ]
+}

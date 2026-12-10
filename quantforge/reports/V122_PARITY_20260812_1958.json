@@ -1,0 +1,33 @@
+{
+  "mq5_file": "/home/user/uploads/QF_Triple_SR_V1_2_VirtualBackfill.csv",
+  "rates_file": "/home/user/quantforge/data/preflight/QF_Preflight_PERIOD_M5_Rates.csv",
+  "mq5_events": 422,
+  "mq5_entries": 142,
+  "mq5_exits": 142,
+  "mq_closed_trades": 142,
+  "py_trades": 142,
+  "entry_time_side_matches": 142,
+  "max_pnl_diff": 0.2650000000004127,
+  "mean_pnl_diff": 0.005693661971873403,
+  "p95_pnl_diff": 0.014999999999304237,
+  "mismatch_count": 0,
+  "py_summary": {
+    "trades": 142,
+    "win_rate": 0.4859154929577465,
+    "profit_factor": 1.4044528631124589,
+    "net_pct": 44.038850000001005,
+    "max_dd_pct": 11.896840746940814
+  },
+  "mq5_event_counts": {
+    "VIRTUAL_ENTRY": 142,
+    "VIRTUAL_EXIT_STOP": 132,
+    "RUNNER_ACTIVATED": 67,
+    "TRAIL_UPDATE": 54,
+    "SIGNAL_REJECT_ACTIVE": 13,
+    "VIRTUAL_EXIT_ROLLOVER_FLAT": 7,
+    "VIRTUAL_EXIT_TIME": 3,
+    "VIRTUAL_SWAP": 3,
+    "SIGNAL_REJECT_EXIT_SAME_BAR": 1
+  },
+  "friction_tolerance": 0.4
+}

@@ -1,0 +1,96 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "spread_summary": {
+    "available": true,
+    "point_size_assumption": 0.01,
+    "median_points": 8.0,
+    "p90_points": 22.0,
+    "p99_points": 47.0,
+    "median_price_spread": 0.08,
+    "p90_price_spread": 0.22,
+    "p99_price_spread": 0.47000000000000003
+  },
+  "candidate": "V8 LIVE + q>=4 + EMA extension <=1 ATR + 20/80 16/16 delay5",
+  "assumption": "point size .01 per supplied mock; commission set to 0 only as mock Classic-account scenario; broker commission must be verified",
+  "results": [
+    {
+      "profile": "V8_quality_LF",
+      "trades": 1165,
+      "return_pct": 210.51646874999977,
+      "max_drawdown_pct": 9.017081309539037,
+      "win_rate": 0.4781115879828326,
+      "profit_factor": 1.6211952462363417,
+      "open_position_at_end": true,
+      "scenario": "historical_M5_median_8pts",
+      "spread_price": 0.08,
+      "slippage_price": 0.03,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 12.23932957848836
+    },
+    {
+      "profile": "V8_quality_LF",
+      "trades": 1167,
+      "return_pct": 201.62653124999713,
+      "max_drawdown_pct": 9.400812884714751,
+      "win_rate": 0.47472150814053127,
+      "profit_factor": 1.5867806205621795,
+      "open_position_at_end": true,
+      "scenario": "recent_M5_median_22pts",
+      "spread_price": 0.22,
+      "slippage_price": 0.03,
+      "tpm": 67.84883720930233,
+      "monthly_net_pct": 11.722472747092857
+    },
+    {
+      "profile": "V8_quality_LF",
+      "trades": 1165,
+      "return_pct": 197.33643750000044,
+      "max_drawdown_pct": 9.694015510871333,
+      "win_rate": 0.47296137339055794,
+      "profit_factor": 1.5736189543806338,
+      "open_position_at_end": true,
+      "scenario": "mock_baseline_35pts",
+      "spread_price": 0.35,
+      "slippage_price": 0.03,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 11.473048691860491
+    },
+    {
+      "profile": "V8_quality_LF",
+      "trades": 1164,
+      "return_pct": 181.78003124998793,
+      "max_drawdown_pct": 10.716990650559401,
+      "win_rate": 0.46048109965635736,
+      "profit_factor": 1.515448814313554,
+      "open_position_at_end": true,
+      "scenario": "mock_2x",
+      "spread_price": 0.7,
+      "slippage_price": 0.06,
+      "tpm": 67.67441860465117,
+      "monthly_net_pct": 10.568606468022555
+    },
+    {
+      "profile": "V8_quality_LF",
+      "trades": 1159,
+      "return_pct": 165.51857812500194,
+      "max_drawdown_pct": 11.999257248159624,
+      "win_rate": 0.45211389128559104,
+      "profit_factor": 1.4621979601346673,
+      "open_position_at_end": true,
+      "scenario": "mock_3x",
+      "spread_price": 1.05,
+      "slippage_price": 0.09,
+      "tpm": 67.38372093023256,
+      "monthly_net_pct": 9.623173146802438
+    }
+  ]
+}

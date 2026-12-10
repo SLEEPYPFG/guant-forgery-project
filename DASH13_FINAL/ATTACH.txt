@@ -1,0 +1,46 @@
+DASH-13 FINAL v1.500
+====================
+
+Engine (locked): SL24 TP36 delay7 ADX>=15 CHOP<58 MOV>=9 cd5
+  $18 yield (before TP1)  DEAD 4h/14  M5 no-rev  trail ON
+  no news  no LaRSI  one seat  tie SL+TP = SL
+
+Matched books (XAUUSD_o M5 2025.01.22-2026.06.23 $1000):
+  all 0.01          1106  +$9423   DD $271
+  2-if-both ON      1106  +$14272  777x0.01 + 329x0.02
+
+FILES
+  IQE_V8_30_DASH13_FINAL.pine   TradingView
+  QF_DASH13_FINAL_ST.mq5        Strategy Tester (virtual book)
+  QF_DASH13_FINAL_Demo.mq5      LiteFinance DEMO, magic 260914
+
+TV
+  Pine Editor -> paste pine -> Add to chart (GOLD/XAUUSD M5)
+  Settings group 1) SIZE: all three UNCHECKED = 0.01 every ticket
+  Check "Double lot if M30 and H1 agree" for the matched 0.02 book
+  Compound OFF  Quarter OFF
+
+TESTER
+  Compile QF_DASH13_FINAL_ST.mq5 as Experts\test.ex5
+  XAUUSD_o M5  2025.01.22-2026.06.23  deposit 1000
+  Ignore Graph / final balance $1000 (virtual, no broker orders)
+  Journal + MQL5\Files\QF_DASH13_ST\Ledger.csv is the book
+
+DEMO (other chart than A2)
+  A2 stays on its chart, magic 260816, do not touch
+  Compile QF_DASH13_FINAL_Demo.mq5
+  Attach to XAUUSD_o M5 on a SECOND chart
+  magic 260914
+  InpAllowTrading = false  (shadow first)
+  InpUseBoth = true if you want 0.02 when M30+H1 agree
+  InpCompound = false   InpQuarter = false
+  Gold closed on weekend — wait for SHADOW_SIGNAL on Monday
+  Flip AllowTrading ON only on DEMO after you see SHADOW_SIGNAL
+
+NOT IN THIS BUILD
+  daily $72 halt
+  no-trail / full TP
+  1/2/3 oz meter
+  compound live
+  quarter 75/25 live
+  A2 TIA/ravand

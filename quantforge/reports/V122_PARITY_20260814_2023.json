@@ -1,0 +1,35 @@
+{
+  "mq5_file": "data/collected/longrun_20260814/QF_Triple_SR_V1_2_VirtualBackfill_DEMO_LONGRUN.csv",
+  "rates_file": "/home/user/uploads/QF_History_M5_Rates.csv",
+  "mq5_events": 3338,
+  "mq5_entries": 1142,
+  "mq5_exits": 1142,
+  "mq_closed_trades": 1142,
+  "py_trades": 1143,
+  "entry_time_side_matches": 324,
+  "max_pnl_diff": 31.165000000000216,
+  "mean_pnl_diff": 0.1127678395062319,
+  "p95_pnl_diff": 0.09500000000040032,
+  "mismatch_count": 818,
+  "py_summary": {
+    "trades": 1143,
+    "win_rate": 0.5021872265966754,
+    "profit_factor": 1.4793956876134782,
+    "net_pct": 412.1929560000038,
+    "max_dd_pct": 10.111431790471684
+  },
+  "mq5_event_counts": {
+    "VIRTUAL_ENTRY": 1142,
+    "VIRTUAL_EXIT_STOP": 1042,
+    "RUNNER_ACTIVATED": 534,
+    "TRAIL_UPDATE": 389,
+    "SIGNAL_REJECT_ACTIVE": 93,
+    "VIRTUAL_EXIT_ROLLOVER_FLAT": 58,
+    "VIRTUAL_EXIT_TIME": 40,
+    "VIRTUAL_SWAP": 20,
+    "SIGNAL_REJECT_EXIT_SAME_BAR": 16,
+    "SIGNAL_BLOCKED_ROLLOVER": 2,
+    "VIRTUAL_EXIT_STOP_TIE": 2
+  },
+  "friction_tolerance": 0.4
+}

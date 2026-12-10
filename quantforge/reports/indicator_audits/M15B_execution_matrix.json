@@ -1,0 +1,75 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m15.txt",
+    "rows_input": 100028,
+    "rows_valid": 100028,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:15:00",
+    "gaps_over_3x": 1096,
+    "median_reported_spread": 6.0,
+    "data_hash": "4c2fcaa3b8264aee"
+  },
+  "signal_stream": "M15B BB20/EMA50 source-equivalent causal entry reconstruction",
+  "results": [
+    {
+      "profile": "single_fixed_8_8",
+      "trades": 1427,
+      "return_pct": 152.59359375000244,
+      "max_drawdown_pct": 30.37057962453978,
+      "win_rate": 0.27890679747722497,
+      "profit_factor": 1.2108185926387447,
+      "open_position_at_end": false,
+      "tpm": 27.61935483870968,
+      "monthly_net_pct": 2.9534243951613375,
+      "signals": 1759
+    },
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 1630,
+      "return_pct": 351.28331249998314,
+      "max_drawdown_pct": 9.011806476074028,
+      "win_rate": 0.4803680981595092,
+      "profit_factor": 1.5622204200198448,
+      "open_position_at_end": false,
+      "tpm": 31.548387096774196,
+      "monthly_net_pct": 6.7990318548383835,
+      "signals": 1759
+    },
+    {
+      "profile": "barbell_20_80_16_16_d5",
+      "trades": 1281,
+      "return_pct": 209.67562499999852,
+      "max_drawdown_pct": 13.005699521200716,
+      "win_rate": 0.4715066354410617,
+      "profit_factor": 1.4867056016930495,
+      "open_position_at_end": false,
+      "tpm": 24.793548387096774,
+      "monthly_net_pct": 4.058237903225778,
+      "signals": 1759
+    },
+    {
+      "profile": "barbell_30_70_20_40_d5",
+      "trades": 1089,
+      "return_pct": 158.0497499999995,
+      "max_drawdown_pct": 15.512402117408255,
+      "win_rate": 0.42699724517906334,
+      "profit_factor": 1.4374481688488978,
+      "open_position_at_end": false,
+      "tpm": 21.07741935483871,
+      "monthly_net_pct": 3.0590274193548295,
+      "signals": 1759
+    },
+    {
+      "profile": "atr_capped_2R",
+      "trades": 1394,
+      "return_pct": 104.61168278400264,
+      "max_drawdown_pct": 54.723960457540755,
+      "win_rate": 0.281922525107604,
+      "profit_factor": 1.148217651645854,
+      "open_position_at_end": false,
+      "tpm": 26.980645161290322,
+      "monthly_net_pct": 2.024742247432309,
+      "signals": 1759
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "protocol": "Triple full candidate protocol, matched to V8 research lenses; chart-timeframe only; no MTF claim.",
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "quality_ablation": {
+    "baseline": {
+      "profile": "Triple_baseline",
+      "trades": 1227,
+      "return_pct": 324.92456250000646,
+      "monthly_net_pct": 19.14391237490208,
+      "max_drawdown_pct": 5.7797515317635915,
+      "win_rate": 0.5077424612876935,
+      "profit_factor": 1.7520655230085342,
+      "tpm": 72.29241243959322,
+      "friction": 1,
+      "signals": 1363
+    },
+    "extension_1atr": {
+      "profile": "Triple_extension_1atr",
+      "trades": 691,
+      "return_pct": 148.85592187500137,
+      "monthly_net_pct": 8.770296412602661,
+      "max_drawdown_pct": 5.494791609052285,
+      "win_rate": 0.48914616497829233,
+      "profit_factor": 1.5834521608043213,
+      "tpm": 40.71235288977907,
+      "friction": 1,
+      "signals": 730
+    },
+    "extension_1_5atr": {
+      "profile": "Triple_extension_1_5atr",
+      "trades": 892,
+      "return_pct": 248.80256250000218,
+      "monthly_net_pct": 14.658954738612737,
+      "max_drawdown_pct": 5.354227356276599,
+      "win_rate": 0.515695067264574,
+      "profit_factor": 1.7950176107628502,
+      "tpm": 52.554875220959374,
+      "friction": 1,
+      "signals": 963
+    },
+    "body_025atr": {
+      "profile": "Triple_body_025atr",
+      "trades": 1038,
+      "return_pct": 249.77292187500146,
+      "monthly_net_pct": 14.716126393178405,
+      "max_drawdown_pct": 5.547941250610264,
+      "win_rate": 0.4951830443159923,
+      "profit_factor": 1.66572285457454,
+      "tpm": 61.156906366990846,
+      "friction": 1,
+      "signals": 1140
+    },
+    "native_quality_combo": {
+      "profile": "Triple_native_quality_combo",
+      "trades": 745,
+      "return_pct": 180.79218750000086,
+      "monthly_net_pct": 10.651917998864167,
+      "max_drawdown_pct": 4.86975268859124,
+      "win_rate": 0.49530201342281877,
+      "profit_factor": 1.6627847131109403,
+      "tpm": 43.89392605337975,
+      "friction": 1,
+      "signals": 795
+    }
+  },
+  "execution_state_ablation": {
+    "ignore_72": {
+      "profile": "Triple_ignore_72",
+      "trades": 1227,
+      "return_pct": 324.92456250000646,
+      "monthly_net_pct": 19.14391237490208,
+      "max_drawdown_pct": 5.7797515317635915,
+      "win_rate": 0.5077424612876935,
+      "profit_factor": 1.7520655230085342,
+      "tpm": 72.29241243959322,
+      "friction": 1
+    },
+    "ignore_48": {
+      "profile": "Triple_ignore_48",
+      "trades": 1249,
+      "return_pct": 317.01089062500625,
+      "monthly_net_pct": 18.677654484845746,
+      "max_drawdown_pct": 5.8270662322276765,
+      "win_rate": 0.5084067253803043,
+      "profit_factor": 1.7410921053280637,
+      "tpm": 73.58860891365276,
+      "friction": 1
+    },
+    "exit_opposite_72": {
+      "profile": "Triple_exit_opposite_72",
+      "trades": 1231,
+      "return_pct": 324.7990781250064,
+      "monthly_net_pct": 19.13651908379187,
+      "max_drawdown_pct": 5.877041664570278,
+      "win_rate": 0.503655564581641,
+      "profit_factor": 1.7514701504394434,
+      "tpm": 72.52808452578587,
+      "friction": 1
+    },
+    "reverse_72": {
+      "profile": "Triple_reverse_72",
+      "trades": 1253,
+      "return_pct": 321.7979531250065,
+      "monthly_net_pct": 18.95969873637315,
+      "max_drawdown_pct": 7.208651740121058,
+      "win_rate": 0.5003990422984836,
+      "profit_factor": 1.726429018123122,
+      "tpm": 73.8242809998454,
+      "friction": 1
+    }
+  },
+  "cost_stress": {
+    "baseline": [
+      {
+        "profile": "Triple_baseline",
+        "trades": 1227,
+        "return_pct": 324.92456250000646,
+        "monthly_net_pct": 19.14391237490208,
+        "max_drawdown_pct": 5.7797515317635915,
+        "win_rate": 0.5077424612876935,
+        "profit_factor": 1.7520655230085342,
+        "tpm": 72.29241243959322,
+        "friction": 1
+      },
+      {
+        "profile": "Triple_baseline",
+        "trades": 1228,
+        "return_pct": 309.8341874999875,
+        "monthly_net_pct": 18.254817335481135,
+        "max_drawdown_pct": 6.782753777030104,
+        "win_rate": 0.501628664495114,
+        "profit_factor": 1.700489297867588,
+        "tpm": 72.35133046114139,
+        "friction": 2
+      },
+      {
+        "profile": "Triple_baseline",
+        "trades": 1236,
+        "return_pct": 288.7852968749943,
+        "monthly_net_pct": 17.01465834407291,
+        "max_drawdown_pct": 7.470717685124568,
+        "win_rate": 0.49514563106796117,
+        "profit_factor": 1.6354639402819233,
+        "tpm": 72.82267463352667,
+        "friction": 3
+      }
+    ],
+    "extension_1_5atr": [
+      {
+        "profile": "Triple_extension_1_5atr",
+        "trades": 892,
+        "return_pct": 248.80256250000218,
+        "monthly_net_pct": 14.658954738612737,
+        "max_drawdown_pct": 5.354227356276599,
+        "win_rate": 0.515695067264574,
+        "profit_factor": 1.7950176107628502,
+        "tpm": 52.554875220959374,
+        "friction": 1
+      },
+      {
+        "profile": "Triple_extension_1_5atr",
+        "trades": 895,
+        "return_pct": 235.66471874998257,
+        "monthly_net_pct": 13.884898977452712,
+        "max_drawdown_pct": 5.507160637609653,
+        "win_rate": 0.5072625698324023,
+        "profit_factor": 1.730281580686585,
+        "tpm": 52.73162928560386,
+        "friction": 2
+      },
+      {
+        "profile": "Triple_extension_1_5atr",
+        "trades": 900,
+        "return_pct": 216.80235937499566,
+        "monthly_net_pct": 12.773566081348083,
+        "max_drawdown_pct": 4.793128816645946,
+        "win_rate": 0.4988888888888889,
+        "profit_factor": 1.6500762502582473,
+        "tpm": 53.02621939334466,
+        "friction": 3
+      }
+    ]
+  },
+  "pure_nonoverlap_holdout": {
+    "baseline": {
+      "profile": "Triple_baseline",
+      "trades": 174,
+      "return_pct": 48.031218750000136,
+      "monthly_net_pct": 28.929618219218163,
+      "max_drawdown_pct": 3.221860034509504,
+      "win_rate": 0.5229885057471264,
+      "profit_factor": 1.8140636606671265,
+      "tpm": 104.80170399890063,
+      "friction": 1,
+      "start": "2026-06-01 01:05:00+00:00",
+      "end": "2026-07-21 13:55:00+00:00"
+    },
+    "extension_1_5atr": {
+      "profile": "Triple_extension_1_5atr",
+      "trades": 120,
+      "return_pct": 32.71214062499999,
+      "monthly_net_pct": 19.70280505144633,
+      "max_drawdown_pct": 5.062617856112804,
+      "win_rate": 0.5333333333333333,
+      "profit_factor": 1.816725183156623,
+      "tpm": 72.27703724062113,
+      "friction": 1,
+      "start": "2026-06-01 01:05:00+00:00",
+      "end": "2026-07-21 13:55:00+00:00"
+    }
+  },
+  "account_specific_single_unit": {
+    "baseline": {
+      "profile": "Triple_single_baseline",
+      "trades": 1227,
+      "return_pct": 859.787000000002,
+      "monthly_net_pct": 50.65694899282859,
+      "max_drawdown_pct": 10.854200472501187,
+      "win_rate": 0.5077424612876935,
+      "profit_factor": 1.9328359868784983,
+      "tpm": 72.29241243959322,
+      "friction": 1,
+      "model": "$1,000, one .01-equivalent unit, 1.6% initial stop risk; provisional contract/tick assumptions"
+    },
+    "extension_1_5atr": {
+      "profile": "Triple_single_extension_1_5atr",
+      "trades": 892,
+      "return_pct": 652.7385000000131,
+      "monthly_net_pct": 38.45806100831489,
+      "max_drawdown_pct": 8.169244109203872,
+      "win_rate": 0.515695067264574,
+      "profit_factor": 1.977692784118216,
+      "tpm": 52.554875220959374,
+      "friction": 1,
+      "model": "$1,000, one .01-equivalent unit, 1.6% initial stop risk; provisional contract/tick assumptions"
+    }
+  },
+  "limitations": [
+    "No TradingView trace reconciliation yet.",
+    "LiteFinance symbol metadata remains provisional.",
+    "This is a declared small ablation set, not a parameter-optimization certificate.",
+    "No profile is automatically promoted from these results."
+  ]
+}

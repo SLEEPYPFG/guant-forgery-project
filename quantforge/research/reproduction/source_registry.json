@@ -1,0 +1,67 @@
+[
+  {
+    "file": "quantforge/research/indicators/original/CHAMPION.pine",
+    "sha256": "3356e1fb4f4ece4eac0f1435b6b54070c8005a571c8f07bceddb90a4dbee734d",
+    "bytes": 29612,
+    "category": "pine_indicator",
+    "implementation_status": "pending_reproduction",
+    "notes": [
+      "MTF candidate; requires prior-completed-H1 reproduction.",
+      "Historic MSI lineage must not be trusted."
+    ]
+  },
+  {
+    "file": "quantforge/research/indicators/original/V8_BT.pine",
+    "sha256": "5873af026636c03c26ce0413d32709563cb413369c60c70a7771bc8606ba9038",
+    "bytes": 14534,
+    "category": "pine_indicator",
+    "implementation_status": "partial_reproduction_complete",
+    "notes": [
+      "Visual barbell state reference.",
+      "Fixed SL24/TP36/delay7 stated; no realized PnL ledger."
+    ]
+  },
+  {
+    "file": "quantforge/research/indicators/original/m5v2_A.pine",
+    "sha256": "8abd1c5fc37ba3af159bdda858e4c9dcda509f2f1279b27ebdd2c7c3517f80b3",
+    "bytes": 10476,
+    "category": "pine_indicator",
+    "implementation_status": "partial_reproduction_complete",
+    "notes": [
+      "Visual indicator; no complete execution ledger.",
+      "HalfTrend/ADX/CHOP/movement/Donchian proxy."
+    ]
+  },
+  {
+    "file": "uploads/V8 LIVE.txt",
+    "category": "pine_indicator",
+    "implementation_status": "partial_reproduction_complete",
+    "notes": [
+      "V8 LIVE entry model recreated; exact Pine/MT5 parity pending."
+    ]
+  },
+  {
+    "file": "uploads/M15A.txt",
+    "category": "pine_indicator",
+    "implementation_status": "partial_reproduction_complete",
+    "notes": [
+      "M15 HalfTrend visual source; claimed order management absent."
+    ]
+  },
+  {
+    "file": "uploads/M15B.txt",
+    "category": "pine_indicator",
+    "implementation_status": "partial_reproduction_complete",
+    "notes": [
+      "Bollinger/EMA visual source; mean-reversion and breakout require separate reproduction."
+    ]
+  },
+  {
+    "file": "uploads/triple merged.txt",
+    "category": "pine_indicator",
+    "implementation_status": "partial_reproduction_complete",
+    "notes": [
+      "Chart-TF proxy tested; MTF TIA exact parity pending."
+    ]
+  }
+]

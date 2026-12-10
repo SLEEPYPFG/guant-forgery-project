@@ -1,0 +1,33 @@
+{
+  "purpose": "Signal-overlap diagnostic only; not a portfolio backtest.",
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "definitions": {
+    "v8": "V8 causal HT2/ADX/CHOP/movement signal stream with documented clock blackout approximation.",
+    "triple": "Chart-timeframe TIA EMA52 + dual HT + movement; MTF branch excluded.",
+    "simultaneous": "Both streams emit at the exact same next-open decision timestamp.",
+    "nearby": "A V8 decision has at least one Triple decision inside +/-72 M5 bars (6 hours)."
+  },
+  "signals": {
+    "v8": 3328,
+    "triple": 1363,
+    "union": 4539,
+    "simultaneous": 152,
+    "same_direction_simultaneous": 152,
+    "opposite_direction_simultaneous": 0,
+    "v8_share_simultaneous_pct": 4.567307692307692,
+    "triple_share_simultaneous_pct": 11.151870873074103,
+    "v8_signals_near_triple_6h": 2714,
+    "v8_near_triple_6h_pct": 81.55048076923077,
+    "signed_signal_correlation_when_either_active": 0.07139098186259314
+  },
+  "guardrail": "Do not run both profiles as independent full-risk systems on one XAUUSD account. They share market, time frame and trend-state ingredients. A joint ledger with one aggregate risk budget is required before any portfolio claim."
+}

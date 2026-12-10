@@ -1,0 +1,34 @@
+{
+  "status": "frozen_paper_specifications_pending_external_parity",
+  "common": {
+    "symbol": "XAUUSD",
+    "timeframe": "M5",
+    "decision_timing": "completed bar; earliest order next bar",
+    "position_policy": "one net position; ignore opposite signal while active",
+    "lots": 0.01,
+    "account": "LiteFinance Classic $1,000",
+    "execution_mode": "paper/demo only",
+    "initial_stop_distance": 16.0,
+    "runner_activation_distance": 16.0,
+    "runner_lock_distance": 1.0,
+    "trail_delay_bars": 5,
+    "trail_trigger": 3.0,
+    "trail_step": 4.0,
+    "maximum_hold_bars": 72,
+    "barbell_allowed": false,
+    "why_barbell_disabled": "Two .01 units exceed the provisional 2% stop-risk cap on $1,000 Classic."
+  },
+  "V8_SINGLE_RUNNER_V1": {
+    "pine": "adapters/pine/V8_QuantForge_SingleRunner_V1_1.pine",
+    "signal": "HalfTrend 2 + ADX/CHOP/movement/body quality score >=4 + EMA20 extension <=1 ATR + documented clock blackout approximation",
+    "trace": "reports/indicator_audits/V8_LIVE_signal_trace.csv"
+  },
+  "TRIPLE_SINGLE_RUNNER_V1": {
+    "pine": "adapters/pine/Triple_QuantForge_SingleRunner_V1_1.pine",
+    "signal": "Chart-timeframe TIA EMA52 + independent HalfTrend 2/4 + movement + TIA extension <=1.5 ATR; no MTF branch",
+    "trace": "reports/indicator_audits/TRIPLE_chart_tf_signal_trace.csv"
+  },
+  "blocked_until": [
+    "actual LiteFinance MT5 symbol metadata", "manual TradingView/Pine trace sample", "MT5 demo reconciliation"
+  ]
+}

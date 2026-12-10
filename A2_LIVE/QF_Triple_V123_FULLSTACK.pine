@@ -1,0 +1,346 @@
+//@version=5
+// =====================================================================
+//  QuantForge Triple SR — V1.2.3 FULL STACK        (Pine strategy)
+//
+//  Same entry engine and same frozen exits as V1.2.2, plus the V1.2.3
+//  conviction layer:
+//      Tier A  (trend_ali AND ravand agree with the signal)  -> 2.0x size
+//      Tier B  (trend_ali agrees, ravand OPPOSES)            -> BLOCKED
+//      Tier C  (everything else)                             -> 1.0x size
+//
+//  FIXED SIZING off the starting balance. NO compounding.
+//  NO quarterly 75/25 withdrawal. This is the "A2" configuration.
+//
+//  Source of truth:
+//      core/triple_v1_2.py         entry signal, ported line for line
+//      core/conviction_filters.py  trend_ali HMA(360) + ravand M18/H1 HA
+//      core/money_management.py    risk-% sizing and tier multipliers
+//      MT5_DELIVERY/README_INSTALL.txt  frozen exit parameters
+//
+//  NOTE on the HMA: sqrt length is truncated with int(), matching the
+//  SRB library and core/conviction_filters.py. Rounding it instead
+//  (MathRound) was the CP-C-022 defect found in the MQ5 port.
+//
+//  BEFORE COMPARING: set commission and slippage in the PROPERTIES tab.
+//  TradingView defaults BOTH to zero. Project model is $10 per lot round
+//  turn, spread $0.35, slippage $0.03.
+//
+//  Python reference, XAUUSD M5, 2025-01-22 -> 2026-06-23, fixed $1,000,
+//  tiered sizing on a fixed balance (ablation row A2):
+//      996 trades | WR 51.31% | PF 1.518 | net $4,790 | maxDD 13.41%
+// =====================================================================
+
+strategy("QF Triple SR V1.2.3 FULL STACK",
+     overlay                 = true,
+     initial_capital         = 1000,
+     default_qty_type        = strategy.fixed,
+     default_qty_value       = 1,
+     pyramiding              = 0,
+     process_orders_on_close = false,
+     calc_on_every_tick      = false,
+     close_entries_rule      = "ANY",
+     max_bars_back           = 1000)
+
+// ---------------------------------------------------------- inputs
+gE = "① Entry engine (FROZEN — do not change)"
+tiaLen    = input.int(52,     "TIA EMA length",          group = gE)
+fastHT    = input.int(2,      "HalfTrend fast",          group = gE)
+slowHT    = input.int(4,      "HalfTrend slow",          group = gE)
+moveLen   = input.int(10,     "Movement lookback bars",  group = gE)
+moveMin   = input.float(20.0, "Movement minimum $",      group = gE)
+atrLen    = input.int(14,     "ATR length",              group = gE)
+maxExtAtr = input.float(1.5,  "Max TIA extension (ATR)", group = gE)
+
+gX = "② Exits (FROZEN)"
+stopDist   = input.float(16.0, "Structural stop $",      group = gX)
+actDist    = input.float(16.0, "Runner activation $",    group = gX)
+lockAmt    = input.float(1.0,  "Breakeven lock $",       group = gX)
+trailDelay = input.int(5,      "Trail delay bars",       group = gX)
+trailTrig  = input.float(3.0,  "Trail trigger $",        group = gX)
+trailStep  = input.float(4.0,  "Trail step $",           group = gX)
+maxHold    = input.int(72,     "Max hold bars",          group = gX)
+useRoll    = input.bool(true,  "Rollover flat",          group = gX)
+rollH      = input.int(20,     "Rollover hour (UTC)",    group = gX)
+rollM      = input.int(55,     "Rollover minute (UTC)",  group = gX)
+
+gC = "③ Conviction tiers"
+hmaLen     = input.int(360,  "trend_ali HMA length",    group = gC)
+hmaShift   = input.int(2,    "trend_ali compare shift", group = gC)
+ravFastTF  = input.string("18", "ravand fast TF (min)", group = gC)
+ravSlowTF  = input.string("60", "ravand slow TF (min)", group = gC)
+tierAMult  = input.float(2.0, "Tier A multiplier",      group = gC)
+tierCMult  = input.float(1.0, "Tier C multiplier",      group = gC)
+blockTierB = input.bool(true, "Block Tier B",           group = gC)
+
+gS = "④ Sizing — FIXED balance, no compounding"
+baseRisk   = input.float(1.6,   "Base risk % per trade",      group = gS)
+contractOz = input.float(100.0, "Contract size (oz per lot)", group = gS)
+minLot     = input.float(0.01,  "Minimum lot",                group = gS)
+lotStep    = input.float(0.01,  "Lot step",                   group = gS)
+
+gW = "⑤ Window"
+useWin  = input.bool(false, "Limit to date window (OFF = all chart data)", group = gW)
+winFrom = input.time(timestamp("22 Jan 2025 00:00 +0000"), "From", group = gW)
+winTo   = input.time(timestamp("23 Jun 2026 23:59 +0000"), "To",   group = gW)
+inWin   = not useWin or (time >= winFrom and time <= winTo)
+ready   = bar_index >= 200
+
+// ------------------------------------------ TIA envelope (Heikin-Ashi)
+hac = (open + high + low + close) / 4.0
+var float hao = na
+hao := na(hao[1]) ? (open + close) / 2.0 : (hao[1] + hac[1]) / 2.0
+hah = math.max(high, math.max(hao, hac))
+hal = math.min(low,  math.min(hao, hac))
+
+maO = ta.ema(hao, tiaLen)
+maC = ta.ema(hac, tiaLen)
+maH = ta.ema(hah, tiaLen)
+maL = ta.ema(hal, tiaLen)
+tiaBull = maC > maO
+
+// ------------------------------------------------ HalfTrend FAST / SLOW (inlined)
+// Same 1-trade defect as V1.2.2: function + math.min(ta.highest(...), minHigh)
+// on bar 0 poisons minHigh to na and HalfTrend never leaves dir=0.
+// Two inlined state machines, skip the update while hi/lo are na.
+var int   d1    = 0
+var int   nt1   = 0
+var float maxL1 = low
+var float minH1 = high
+hma1 = ta.sma(high, fastHT)
+lma1 = ta.sma(low,  fastHT)
+hi1  = ta.highest(high, fastHT)
+lo1  = ta.lowest(low,  fastHT)
+if not na(hi1) and not na(lo1)
+    if nt1 == 1
+        maxL1 := math.max(lo1, maxL1)
+        if not na(hma1) and hma1 < maxL1 and close < nz(low[1], low)
+            d1    := 1
+            nt1   := 0
+            minH1 := high
+    else
+        minH1 := math.min(hi1, minH1)
+        if not na(lma1) and lma1 > minH1 and close > nz(high[1], high)
+            d1    := 0
+            nt1   := 1
+            maxL1 := low
+
+var int   d2    = 0
+var int   nt2   = 0
+var float maxL2 = low
+var float minH2 = high
+hma2 = ta.sma(high, slowHT)
+lma2 = ta.sma(low,  slowHT)
+hi2  = ta.highest(high, slowHT)
+lo2  = ta.lowest(low,  slowHT)
+if not na(hi2) and not na(lo2)
+    if nt2 == 1
+        maxL2 := math.max(lo2, maxL2)
+        if not na(hma2) and hma2 < maxL2 and close < nz(low[1], low)
+            d2    := 1
+            nt2   := 0
+            minH2 := high
+    else
+        minH2 := math.min(hi2, minH2)
+        if not na(lma2) and lma2 > minH2 and close > nz(high[1], high)
+            d2    := 0
+            nt2   := 1
+            maxL2 := low
+
+atrV = ta.atr(atrLen)
+move = ta.highest(high, moveLen) - ta.lowest(low, moveLen)
+
+// -------------------------------------------------------- raw signal
+bodyLo = math.min(open, close)
+bodyHi = math.max(open, close)
+lext = (bodyLo - maH) / atrV
+sext = (maL - bodyHi) / atrV
+
+var bool hadLong  = false
+var bool hadShort = false
+if d1 != 0 or d2 != 0
+    hadLong := false
+if d1 != 1 or d2 != 1
+    hadShort := false
+
+longQ  = ready and d1 == 0 and d2 == 0 and tiaBull     and bodyLo > maC and bodyLo > maH and move > moveMin and lext <= maxExtAtr
+shortQ = ready and d1 == 1 and d2 == 1 and not tiaBull and bodyHi < maC and bodyHi < maL and move > moveMin and sext <= maxExtAtr
+
+rawSig = 0
+if longQ and not hadLong
+    rawSig  := 1
+    hadLong := true
+else if shortQ and not hadShort
+    rawSig   := -1
+    hadShort := true
+
+// ------------------------------------------------- conviction filters
+// int() truncation is deliberate — matches the SRB library and
+// core/conviction_filters.py. Rounding here was defect CP-C-022.
+hmaCalc(float src, simple int len) =>
+    h2 = math.max(1, int(len / 2))
+    sq = int(math.sqrt(len))
+    ta.wma(2 * ta.wma(src, h2) - ta.wma(src, len), sq)
+
+hull     = hmaCalc(close, hmaLen)
+trendAli = na(hull) or na(hull[hmaShift]) ? 0 : (hull > hull[hmaShift] ? 1 : -1)
+
+// Heikin-Ashi direction evaluated INSIDE the higher-timeframe request.
+// Declared before haDirTF() — Pine resolves top-down.
+ha_dir() =>
+    var float haO = na
+    haC = (open + high + low + close) / 4.0
+    haO := na(haO[1]) ? (open + close) / 2.0 : (haO[1] + haC[1]) / 2.0
+    haC > haO ? 1 : -1
+
+haDirTF(simple string tf) =>
+    request.security(syminfo.tickerid, tf, ha_dir(), lookahead = barmerge.lookahead_off)
+
+rvFast = haDirTF(ravFastTF)
+rvSlow = haDirTF(ravSlowTF)
+ravand = rvFast == rvSlow ? rvFast : 0
+
+// causal: read the PREVIOUS bar's classifier state
+taDec = nz(trendAli[1], 0)
+rvDec = nz(ravand[1],   0)
+
+tierOf(int side) =>
+    taM = taDec == side
+    rvM = rvDec == side
+    rvO = rvDec == -side
+    taM and rvM ? 1 : taM and rvO ? 2 : 3
+
+// ------------------------------------- sizing: FIXED balance, no compound
+sigTier = rawSig != 0 ? tierOf(rawSig) : 0
+tierMlt = sigTier == 1 ? tierAMult : sigTier == 2 ? 0.0 : tierCMult
+blocked = blockTierB and sigTier == 2
+
+riskDollars = strategy.initial_capital * baseRisk / 100.0 * tierMlt
+rawLots     = riskDollars / (stopDist * contractOz)
+lots        = math.max(minLot, math.round(rawLots / lotStep) * lotStep)
+qty         = lots * contractOz          // TradingView qty is in units
+
+// ------------------------------------------------------------ entries
+if inWin and rawSig == 1 and not blocked and tierMlt > 0
+    strategy.entry("L", strategy.long, qty = qty)
+if inWin and rawSig == -1 and not blocked and tierMlt > 0
+    strategy.entry("S", strategy.short, qty = qty)
+
+// -------------------------------------------------------------- exits
+var float posStop  = na
+var float posExt   = na
+var bool  runnerOn = false
+var int   actBars  = 0
+var int   barsHeld = 0
+
+inLong  = strategy.position_size > 0
+inShort = strategy.position_size < 0
+flat    = strategy.position_size == 0
+entryPx = strategy.position_avg_price
+
+if flat
+    posStop  := na
+    posExt   := na
+    runnerOn := false
+    actBars  := 0
+    barsHeld := 0
+else
+    barsHeld += 1
+    sideN = inLong ? 1 : -1
+    if na(posStop)
+        posStop := entryPx - sideN * stopDist
+        posExt  := entryPx
+    prog = inLong ? (high - entryPx) : (entryPx - low)
+    if not runnerOn and prog >= actDist
+        runnerOn := true
+        actBars  := 0
+        posExt   := inLong ? high : low
+        posStop  := entryPx + sideN * lockAmt
+    else if runnerOn
+        actBars += 1
+        posExt  := inLong ? math.max(posExt, high) : math.min(posExt, low)
+        if actBars >= trailDelay
+            p     = (posExt - entryPx) * sideN
+            steps = p >= trailTrig ? math.floor(p / trailTrig) : 0
+            cand  = entryPx + sideN * (lockAmt + steps * trailStep)
+            clamp = inLong ? math.min(cand, posExt - syminfo.mintick) : math.max(cand, posExt + syminfo.mintick)
+            posStop := inLong ? math.max(posStop, clamp) : math.min(posStop, clamp)
+
+if not flat and not na(posStop)
+    strategy.exit(inLong ? "L-X" : "S-X", from_entry = inLong ? "L" : "S", stop = posStop)
+
+if not flat and barsHeld >= maxHold
+    strategy.close_all(comment = "MAXHOLD")
+
+isRoll = useRoll and hour(time, "UTC") == rollH and minute(time, "UTC") == rollM
+if not flat and isRoll
+    strategy.close_all(comment = "ROLLOVER")
+
+if useWin and not inWin and not flat
+    strategy.close_all(comment = "WINDOW_END")
+
+// ------------------------------------------------------------ visuals
+plot(maC, "TIA mid",  color = color.new(tiaBull ? color.green : color.red, 40))
+plot(maH, "TIA high", color = color.new(color.gray, 70))
+plot(maL, "TIA low",  color = color.new(color.gray, 70))
+plotshape(inWin and rawSig ==  1 and not blocked, "LONG",  shape.labelup,   location.belowbar, color.new(color.green, 0), text = "L", textcolor = color.white, size = size.tiny)
+plotshape(inWin and rawSig == -1 and not blocked, "SHORT", shape.labeldown, location.abovebar, color.new(color.red,   0), text = "S", textcolor = color.white, size = size.tiny)
+plotshape(inWin and rawSig != 0 and blocked, "TIER-B BLOCKED", shape.xcross, location.top, color.new(color.orange, 0), size = size.tiny)
+
+// ------------------------------------------------------- result table
+var int cntA   = 0
+var int cntB   = 0
+var int cntC   = 0
+var int nFlip1 = 0
+var int nFlip2 = 0
+var int nSigL  = 0
+var int nSigS  = 0
+if inWin and rawSig != 0
+    if sigTier == 1
+        cntA += 1
+    else if sigTier == 2
+        cntB += 1
+    else
+        cntC += 1
+    if rawSig == 1 and not blocked
+        nSigL += 1
+    if rawSig == -1 and not blocked
+        nSigS += 1
+if not na(d1[1]) and d1 != d1[1]
+    nFlip1 += 1
+if not na(d2[1]) and d2 != d2[1]
+    nFlip2 += 1
+
+var table qt = table.new(position.top_right, 2, 13, border_width = 1)
+if barstate.islast
+    gw = strategy.grossprofit
+    gl = strategy.grossloss
+    pf = gl > 0 ? gw / gl : 0.0
+    tt = strategy.closedtrades
+    wn = strategy.wintrades
+    wr = tt > 0 ? 100.0 * wn / tt : 0.0
+    table.cell(qt, 0, 0, "TRIPLE SR", bgcolor = color.navy, text_color = color.white)
+    table.cell(qt, 1, 0, "V1.2.3 FS", bgcolor = color.navy, text_color = color.white)
+    table.cell(qt, 0, 1, "trades")
+    table.cell(qt, 1, 1, str.tostring(tt))
+    table.cell(qt, 0, 2, "wins")
+    table.cell(qt, 1, 2, str.tostring(wn))
+    table.cell(qt, 0, 3, "win_rate_%")
+    table.cell(qt, 1, 3, str.tostring(wr, "#.##"))
+    table.cell(qt, 0, 4, "profit_factor")
+    table.cell(qt, 1, 4, str.tostring(pf, "#.###"))
+    table.cell(qt, 0, 5, "net")
+    table.cell(qt, 1, 5, str.tostring(strategy.netprofit, "#.##"))
+    table.cell(qt, 0, 6, "max_dd")
+    table.cell(qt, 1, 6, str.tostring(strategy.max_drawdown, "#.##"))
+    table.cell(qt, 0, 7, "Tier A / B / C")
+    table.cell(qt, 1, 7, str.tostring(cntA) + " / " + str.tostring(cntB) + " / " + str.tostring(cntC))
+    table.cell(qt, 0, 8, "taken L / S")
+    table.cell(qt, 1, 8, str.tostring(nSigL) + " / " + str.tostring(nSigS))
+    table.cell(qt, 0, 9, "HT1 / HT2 flips")
+    table.cell(qt, 1, 9, str.tostring(nFlip1) + " / " + str.tostring(nFlip2))
+    table.cell(qt, 0, 10, "HT now")
+    table.cell(qt, 1, 10, str.tostring(d1) + " / " + str.tostring(d2))
+    table.cell(qt, 0, 11, "final_equity")
+    table.cell(qt, 1, 11, str.tostring(strategy.equity, "#.##"))
+    table.cell(qt, 0, 12, "sizing")
+    table.cell(qt, 1, 12, "FIXED, no 25/75")

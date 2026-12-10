@@ -1,0 +1,54 @@
+{
+  "stress": [
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 1227,
+      "return_pct": 330.6761250000068,
+      "max_drawdown_pct": 5.674996096356157,
+      "win_rate": 0.508557457212714,
+      "profit_factor": 1.7704204294393662,
+      "open_position_at_end": true,
+      "friction": 1,
+      "monthly_net_pct": 19.225356104651556,
+      "tpm": 71.33720930232559
+    },
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 1228,
+      "return_pct": 321.34668749998843,
+      "max_drawdown_pct": 6.559766125038759,
+      "win_rate": 0.501628664495114,
+      "profit_factor": 1.7360653326275124,
+      "open_position_at_end": true,
+      "friction": 2,
+      "monthly_net_pct": 18.68294694767375,
+      "tpm": 71.39534883720931
+    },
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 1236,
+      "return_pct": 306.1665468749947,
+      "max_drawdown_pct": 6.751361458692806,
+      "win_rate": 0.4959546925566343,
+      "profit_factor": 1.6869617165121171,
+      "open_position_at_end": true,
+      "friction": 3,
+      "monthly_net_pct": 17.800380632267135,
+      "tpm": 71.86046511627907
+    }
+  ],
+  "holdout": {
+    "profile": "triple_20_80_16_16_d5",
+    "trades": 93,
+    "return_pct": 24.168703124999304,
+    "max_drawdown_pct": 3.947811287833837,
+    "win_rate": 0.4838709677419355,
+    "profit_factor": 1.6978682223004113,
+    "open_position_at_end": false,
+    "monthly_net_pct": 25.895039062499254,
+    "tpm": 99.64285714285714,
+    "signals": 104,
+    "start": "2026-06-23 01:15:00+00:00",
+    "end": "2026-07-21 13:55:00+00:00"
+  }
+}

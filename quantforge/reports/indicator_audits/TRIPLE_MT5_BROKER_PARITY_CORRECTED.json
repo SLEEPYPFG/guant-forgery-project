@@ -1,0 +1,28 @@
+{
+  "candidate": "TRIPLE_SR_V1_2",
+  "broker_symbol": "XAUUSD_o",
+  "timezone_correction": "Supplied raw MT5 timestamps are broker server UTC+3; corrected canonical timestamps subtract 3 hours to UTC.",
+  "python_candidate_events": 127,
+  "mt5_candidate_events": 156,
+  "exact_time_and_direction_matches": 127,
+  "same_time_opposite_direction": 0,
+  "python_only": 0,
+  "mt5_only": 29,
+  "python_recall_pct": 100.0,
+  "mt5_precision_pct": 81.41025641025641,
+  "matched_feature_differences": {
+    "native_extension_atr": {
+      "max_abs_diff": 0.0002912383883904024,
+      "mean_abs_diff": 2.344274813839505e-06
+    },
+    "native_body_atr": {
+      "max_abs_diff": 5.074254338932604e-07,
+      "mean_abs_diff": 3.999007365764323e-09
+    },
+    "native_movement_atr": {
+      "max_abs_diff": 1.1738597591737232e-06,
+      "mean_abs_diff": 9.259725686129606e-09
+    }
+  },
+  "status": "PARTIAL_PARITY__ALL_PYTHON_EVENTS_MATCH__MT5_EXTRA_EVENTS_REQUIRE_DEBUG"
+}

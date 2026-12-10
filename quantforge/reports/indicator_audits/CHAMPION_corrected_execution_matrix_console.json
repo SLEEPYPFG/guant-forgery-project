@@ -1,0 +1,51 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signal_stream": "CHAMPION corrected completed-H1 MSI+macro+TIA features; all features conjunction",
+  "results": [
+    {
+      "profile": "single_16_16",
+      "trades": 118,
+      "return_pct": -9.124687499999784,
+      "max_drawdown_pct": 9.90199396921692,
+      "win_rate": 0.3559322033898305,
+      "profit_factor": 0.8144646295202013,
+      "open_position_at_end": false,
+      "tpm": 6.86046511627907,
+      "monthly_net_pct": -0.5305050872092898,
+      "signals": 118
+    },
+    {
+      "profile": "barbell_20_80_16_16_d5",
+      "trades": 118,
+      "return_pct": 18.624843749999865,
+      "max_drawdown_pct": 3.859037468800889,
+      "win_rate": 0.4745762711864407,
+      "profit_factor": 1.4584929609970005,
+      "open_position_at_end": false,
+      "tpm": 6.86046511627907,
+      "monthly_net_pct": 1.0828397529069689,
+      "signals": 118
+    },
+    {
+      "profile": "barbell_30_70_20_40_d5",
+      "trades": 118,
+      "return_pct": -0.25068749999991313,
+      "max_drawdown_pct": 8.120639858774943,
+      "win_rate": 0.3983050847457627,
+      "profit_factor": 0.9941400257716183,
+      "open_position_at_end": false,
+      "tpm": 6.86046511627907,
+      "monthly_net_pct": -0.01457485465115774,
+      "signals": 118
+    }
+  ]
+}

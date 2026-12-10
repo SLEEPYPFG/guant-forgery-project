@@ -1,0 +1,97 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "V8 quality candidate, LiteFinance mock baseline costs. Opposite reversal closes the old trade at executable open and queues reverse entry for the following bar; no stacking.",
+  "results": [
+    {
+      "profile": "time72_ignore",
+      "trades": 1113,
+      "return_pct": 216.41596874999877,
+      "max_drawdown_pct": 8.380314604076862,
+      "win_rate": 0.5031446540880503,
+      "profit_factor": 1.578253831177099,
+      "open_position_at_end": true,
+      "tpm": 64.7093023255814,
+      "monthly_net_pct": 12.582323764534813,
+      "exit_reasons": {
+        "stop": 649,
+        "stop_tie": 277,
+        "time": 187
+      }
+    },
+    {
+      "profile": "time24_ignore",
+      "trades": 1238,
+      "return_pct": 125.397187500004,
+      "max_drawdown_pct": 23.140618796911447,
+      "win_rate": 0.4894991922455573,
+      "profit_factor": 1.3974062244670784,
+      "open_position_at_end": false,
+      "tpm": 71.97674418604652,
+      "monthly_net_pct": 7.290534156976976,
+      "exit_reasons": {
+        "time": 648,
+        "stop": 427,
+        "stop_tie": 163
+      }
+    },
+    {
+      "profile": "time48_ignore",
+      "trades": 1151,
+      "return_pct": 192.4420312499997,
+      "max_drawdown_pct": 6.539566141039332,
+      "win_rate": 0.5065160729800173,
+      "profit_factor": 1.5493507501431927,
+      "open_position_at_end": false,
+      "tpm": 66.9186046511628,
+      "monthly_net_pct": 11.188490188953471,
+      "exit_reasons": {
+        "stop": 583,
+        "time": 333,
+        "stop_tie": 235
+      }
+    },
+    {
+      "profile": "time72_exit_opposite",
+      "trades": 1165,
+      "return_pct": 197.33643750000044,
+      "max_drawdown_pct": 9.694015510871333,
+      "win_rate": 0.47296137339055794,
+      "profit_factor": 1.5736189543806338,
+      "open_position_at_end": true,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 11.473048691860491,
+      "exit_reasons": {
+        "stop": 551,
+        "stop_tie": 255,
+        "opposite": 235,
+        "time": 124
+      }
+    },
+    {
+      "profile": "time72_reverse_opposite",
+      "trades": 1385,
+      "return_pct": 190.4469375000002,
+      "max_drawdown_pct": 14.34682420435597,
+      "win_rate": 0.459927797833935,
+      "profit_factor": 1.4598936086521384,
+      "open_position_at_end": true,
+      "tpm": 80.5232558139535,
+      "monthly_net_pct": 11.072496366279081,
+      "exit_reasons": {
+        "stop": 651,
+        "opposite": 294,
+        "stop_tie": 281,
+        "time": 159
+      }
+    }
+  ]
+}

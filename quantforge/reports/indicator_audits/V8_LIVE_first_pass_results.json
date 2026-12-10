@@ -1,0 +1,41 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "Causal entry reconstruction of V8 (HT2, ADX, CHOP, movement, one position/leg, cooldown). Uses canonical paper exits, not the Pine visual exit state; V8 Pine has no P&L accounting.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 8969.209835488919,
+      "return_pct": -10.307901645110817,
+      "max_drawdown_pct": 20.055435400358633,
+      "trades": 547,
+      "open_position_at_end": false,
+      "win_rate": 0.33089579524680074,
+      "profit_factor": 0.9411681971183208,
+      "avg_r": -0.03768885427828484,
+      "name": "V8 entries, no clock blackout",
+      "signals": 3632
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 9434.72134520856,
+      "return_pct": -5.652786547914401,
+      "max_drawdown_pct": 20.127526099876025,
+      "trades": 564,
+      "open_position_at_end": false,
+      "win_rate": 0.3404255319148936,
+      "profit_factor": 0.9691742245607311,
+      "avg_r": -0.020045342368490128,
+      "name": "V8 entries, clock blackout enabled",
+      "signals": 3328
+    }
+  ]
+}

@@ -1,0 +1,1518 @@
+{
+  "baseline": {
+    "summary": {
+      "profile": "V1.2.2 baseline",
+      "trades": 1143,
+      "return_pct": 420.4976980000037,
+      "max_drawdown_pct": 7.383553243384282,
+      "win_rate": 0.510936132983377,
+      "profit_factor": 1.5031166409943124,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 24.87503928000346,
+      "tpm": 67.61551854451223,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 726,
+        "stop_tie": 286,
+        "rollover_flat": 109,
+        "time": 22
+      }
+    },
+    "profile": {}
+  },
+  "A_early_break": {
+    "A1 bars=2 buf=0.0": {
+      "profile": "A1 bars=2 buf=0.0",
+      "trades": 1143,
+      "return_pct": 386.67219800000686,
+      "max_drawdown_pct": 8.321921072376055,
+      "win_rate": 0.5039370078740157,
+      "profit_factor": 1.4450056742475759,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 22.874051771230768,
+      "tpm": 67.61551854451223,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 676,
+        "stop_tie": 285,
+        "rollover_flat": 109,
+        "early_break": 51,
+        "time": 22
+      }
+    },
+    "A2 bars=2 buf=$0.10": {
+      "profile": "A2 bars=2 buf=$0.10",
+      "trades": 1143,
+      "return_pct": 386.67219800000686,
+      "max_drawdown_pct": 8.321921072376055,
+      "win_rate": 0.5039370078740157,
+      "profit_factor": 1.4450056742475759,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 22.874051771230768,
+      "tpm": 67.61551854451223,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 676,
+        "stop_tie": 285,
+        "rollover_flat": 109,
+        "early_break": 51,
+        "time": 22
+      }
+    },
+    "A3 bars=3 buf=0.0": {
+      "profile": "A3 bars=3 buf=0.0",
+      "trades": 1143,
+      "return_pct": 378.5261980000088,
+      "max_drawdown_pct": 8.729294136554996,
+      "win_rate": 0.5021872265966754,
+      "profit_factor": 1.4316961846359904,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 22.3921654947098,
+      "tpm": 67.61551854451223,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 653,
+        "stop_tie": 284,
+        "rollover_flat": 109,
+        "early_break": 75,
+        "time": 22
+      }
+    },
+    "A4 bars=3 buf=$0.10": {
+      "profile": "A4 bars=3 buf=$0.10",
+      "trades": 1143,
+      "return_pct": 378.5261980000088,
+      "max_drawdown_pct": 8.729294136554996,
+      "win_rate": 0.5021872265966754,
+      "profit_factor": 1.4316961846359904,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 22.3921654947098,
+      "tpm": 67.61551854451223,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 653,
+        "stop_tie": 284,
+        "rollover_flat": 109,
+        "early_break": 75,
+        "time": 22
+      }
+    },
+    "A5 bars=1 buf=0.0": {
+      "profile": "A5 bars=1 buf=0.0",
+      "trades": 1143,
+      "return_pct": 398.936698000005,
+      "max_drawdown_pct": 8.26242884943003,
+      "win_rate": 0.510936132983377,
+      "profit_factor": 1.4653154835464917,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 23.599572792393534,
+      "tpm": 67.61551854451223,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 696,
+        "stop_tie": 286,
+        "rollover_flat": 109,
+        "early_break": 30,
+        "time": 22
+      }
+    }
+  },
+  "B_confirmation": {
+    "B1 confirm_bars=1": {
+      "profile": "B1 confirm_bars=1",
+      "trades": 419,
+      "return_pct": 185.30847000000756,
+      "max_drawdown_pct": 10.786450389264628,
+      "win_rate": 0.5107398568019093,
+      "profit_factor": 1.6158967442893049,
+      "total_swap_usd": -4.2153,
+      "rollover_events": 12,
+      "open_position_at_end": false,
+      "monthly_net_pct": 10.96214198577489,
+      "tpm": 24.786441181234142,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 271,
+        "stop_tie": 104,
+        "rollover_flat": 36,
+        "time": 8
+      }
+    },
+    "B2 confirm_bars=2": {
+      "profile": "B2 confirm_bars=2",
+      "trades": 554,
+      "return_pct": 214.72391200000988,
+      "max_drawdown_pct": 12.278095317227306,
+      "win_rate": 0.5036101083032491,
+      "profit_factor": 1.5300726493889967,
+      "total_swap_usd": -6.78588,
+      "rollover_events": 16,
+      "open_position_at_end": false,
+      "monthly_net_pct": 12.702247291152126,
+      "tpm": 32.772526048696214,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 357,
+        "stop_tie": 137,
+        "rollover_flat": 51,
+        "time": 9
+      }
+    },
+    "B3 confirm_bars=3": {
+      "profile": "B3 confirm_bars=3",
+      "trades": 657,
+      "return_pct": 230.5763120000116,
+      "max_drawdown_pct": 12.20683830972653,
+      "win_rate": 0.4946727549467275,
+      "profit_factor": 1.4673600724405669,
+      "total_swap_usd": -6.71688,
+      "rollover_events": 18,
+      "open_position_at_end": false,
+      "monthly_net_pct": 13.640014785618567,
+      "tpm": 38.86561302164876,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 428,
+        "stop_tie": 161,
+        "rollover_flat": 57,
+        "time": 11
+      }
+    }
+  },
+  "C_be_trail": {
+    "C1 BE@$8 (same trail)": {
+      "profile": "C1 BE@$8 (same trail)",
+      "trades": 1149,
+      "return_pct": 310.1011980000204,
+      "max_drawdown_pct": 8.137282351249894,
+      "win_rate": 0.5117493472584856,
+      "profit_factor": 1.36960294480183,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 18.344403590591284,
+      "tpm": 67.97045564973277,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 717,
+        "stop_tie": 303,
+        "rollover_flat": 108,
+        "time": 21
+      }
+    },
+    "C2 BE@$10 (same trail)": {
+      "profile": "C2 BE@$10 (same trail)",
+      "trades": 1151,
+      "return_pct": 279.53619800002116,
+      "max_drawdown_pct": 8.55274364366794,
+      "win_rate": 0.5117289313640313,
+      "profit_factor": 1.3325338826467301,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 16.536294820413712,
+      "tpm": 68.0887680181396,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 692,
+        "stop_tie": 332,
+        "rollover_flat": 106,
+        "time": 21
+      }
+    },
+    "C3 BE@$8 delay=3": {
+      "profile": "C3 BE@$8 delay=3",
+      "trades": 1152,
+      "return_pct": 300.50469800002054,
+      "max_drawdown_pct": 9.912457115817194,
+      "win_rate": 0.5104166666666666,
+      "profit_factor": 1.3567226933890304,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 17.776711268883147,
+      "tpm": 68.14792420234303,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 695,
+        "stop_tie": 329,
+        "rollover_flat": 107,
+        "time": 21
+      }
+    },
+    "C4 BE@$8 dly=3 trig$4 step$3": {
+      "profile": "C4 BE@$8 dly=3 trig$4 step$3",
+      "trades": 1152,
+      "return_pct": 114.94119800002505,
+      "max_drawdown_pct": 15.310219475201075,
+      "win_rate": 0.5104166666666666,
+      "profit_factor": 1.1364442353308093,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 6.799482681451571,
+      "tpm": 68.14792420234303,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 699,
+        "stop_tie": 319,
+        "rollover_flat": 109,
+        "time": 25
+      }
+    },
+    "C5 BE@$10 dly=3 trig$4 step$3": {
+      "profile": "C5 BE@$10 dly=3 trig$4 step$3",
+      "trades": 1153,
+      "return_pct": 119.13269800002486,
+      "max_drawdown_pct": 14.047016210492238,
+      "win_rate": 0.5108412836079792,
+      "profit_factor": 1.1414198752435674,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 7.047435827540206,
+      "tpm": 68.20708038654645,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 678,
+        "stop_tie": 344,
+        "rollover_flat": 107,
+        "time": 24
+      }
+    },
+    "C6 BE@$8 dly=2 trig$2 step$2": {
+      "profile": "C6 BE@$8 dly=2 trig$2 step$2",
+      "trades": 1152,
+      "return_pct": 277.30569800002553,
+      "max_drawdown_pct": 11.831896976749015,
+      "win_rate": 0.5104166666666666,
+      "profit_factor": 1.3291836571642786,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 16.404346951548234,
+      "tpm": 68.14792420234303,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 684,
+        "stop_tie": 345,
+        "rollover_flat": 103,
+        "time": 20
+      }
+    }
+  },
+  "combos": {
+    "AB1: A2 + C2": {
+      "profile": "AB1: A2 + C2",
+      "trades": 1151,
+      "return_pct": 229.0791980000217,
+      "max_drawdown_pct": 12.084214193923684,
+      "win_rate": 0.5047784535186794,
+      "profit_factor": 1.2621780769724358,
+      "total_swap_usd": -5.65302,
+      "rollover_events": 24,
+      "open_position_at_end": false,
+      "monthly_net_pct": 13.551451234061641,
+      "tpm": 68.0887680181396,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 629,
+        "stop_tie": 323,
+        "rollover_flat": 106,
+        "early_break": 72,
+        "time": 21
+      }
+    },
+    "ABC1: A4 + B1 + C5": {
+      "profile": "ABC1: A4 + B1 + C5",
+      "trades": 419,
+      "return_pct": 22.26547000000958,
+      "max_drawdown_pct": 34.42748992686725,
+      "win_rate": 0.5035799522673031,
+      "profit_factor": 1.0680007855123863,
+      "total_swap_usd": -4.2153,
+      "rollover_events": 12,
+      "open_position_at_end": false,
+      "monthly_net_pct": 1.3171402446963503,
+      "tpm": 24.786441181234142,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 206,
+        "stop_tie": 121,
+        "early_break": 48,
+        "rollover_flat": 36,
+        "time": 8
+      }
+    },
+    "ABC2: A2 + B2 + C4": {
+      "profile": "ABC2: A2 + B2 + C4",
+      "trades": 554,
+      "return_pct": 19.504412000012984,
+      "max_drawdown_pct": 36.36666585741471,
+      "win_rate": 0.4981949458483754,
+      "profit_factor": 1.0452360495181419,
+      "total_swap_usd": -6.78588,
+      "rollover_events": 16,
+      "open_position_at_end": false,
+      "monthly_net_pct": 1.1538065890522176,
+      "tpm": 32.772526048696214,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 297,
+        "stop_tie": 156,
+        "rollover_flat": 51,
+        "early_break": 41,
+        "time": 9
+      }
+    },
+    "BC1: B1 + C3": {
+      "profile": "BC1: B1 + C3",
+      "trades": 419,
+      "return_pct": 140.4384700000086,
+      "max_drawdown_pct": 12.017789891024567,
+      "win_rate": 0.513126491646778,
+      "profit_factor": 1.4669071155903803,
+      "total_swap_usd": -4.2153,
+      "rollover_events": 12,
+      "open_position_at_end": false,
+      "monthly_net_pct": 8.307804000567373,
+      "tpm": 24.786441181234142,
+      "signals": 1254,
+      "exit_reasons": {
+        "stop": 247,
+        "stop_tie": 128,
+        "rollover_flat": 36,
+        "time": 8
+      }
+    }
+  },
+  "walk_forward": {
+    "baseline": {
+      "folds": [
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 132,
+            "return_pct": 26.938999999998092,
+            "max_drawdown_pct": 5.870475115370548,
+            "win_rate": 0.4772727272727273,
+            "profit_factor": 1.2893058121052967,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 4.384871859622751,
+            "tpm": 21.485693064710798,
+            "signals": 145,
+            "exit_reasons": {
+              "stop": 79,
+              "stop_tie": 27,
+              "rollover_flat": 20,
+              "time": 6
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 213,
+            "return_pct": 107.42965600000178,
+            "max_drawdown_pct": 6.548346066696197,
+            "win_rate": 0.5586854460093896,
+            "profit_factor": 1.771127149892585,
+            "total_swap_usd": -3.35844,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 35.950691524948105,
+            "tpm": 71.27917541515556,
+            "signals": 251,
+            "exit_reasons": {
+              "stop": 127,
+              "stop_tie": 57,
+              "rollover_flat": 24,
+              "time": 5
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 347,
+            "return_pct": 138.95915599999995,
+            "max_drawdown_pct": 5.870475115370548,
+            "win_rate": 0.5302593659942363,
+            "profit_factor": 1.597850958843273,
+            "total_swap_usd": -3.35844,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 15.159935302560012,
+            "tpm": 37.85642991375341,
+            "signals": 398,
+            "exit_reasons": {
+              "stop": 206,
+              "stop_tie": 85,
+              "rollover_flat": 45,
+              "time": 11
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 388,
+            "return_pct": 178.07740000001107,
+            "max_drawdown_pct": 16.61191866848101,
+            "win_rate": 0.5103092783505154,
+            "profit_factor": 1.5998172363071592,
+            "total_swap_usd": 0.069,
+            "rollover_events": 2,
+            "open_position_at_end": false,
+            "monthly_net_pct": 61.632441898298204,
+            "tpm": 134.28648136449777,
+            "signals": 412,
+            "exit_reasons": {
+              "stop": 260,
+              "stop_tie": 102,
+              "rollover_flat": 24,
+              "time": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 743,
+            "return_pct": 320.3795560000112,
+            "max_drawdown_pct": 7.383553243384282,
+            "win_rate": 0.5208613728129206,
+            "profit_factor": 1.5997862722552085,
+            "total_swap_usd": -3.28944,
+            "rollover_events": 12,
+            "open_position_at_end": false,
+            "monthly_net_pct": 26.4272208588994,
+            "tpm": 61.28800895822943,
+            "signals": 817,
+            "exit_reasons": {
+              "stop": 473,
+              "stop_tie": 187,
+              "rollover_flat": 70,
+              "time": 13
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 238,
+            "return_pct": 61.929892000006426,
+            "max_drawdown_pct": 11.399346460873355,
+            "win_rate": 0.5252100840336135,
+            "profit_factor": 1.3587187648552017,
+            "total_swap_usd": -2.53608,
+            "rollover_events": 7,
+            "open_position_at_end": true,
+            "monthly_net_pct": 25.837772275096675,
+            "tpm": 99.29598781590595,
+            "signals": 262,
+            "exit_reasons": {
+              "stop": 158,
+              "stop_tie": 57,
+              "rollover_flat": 18,
+              "time": 5
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 991,
+            "return_pct": 389.025948000007,
+            "max_drawdown_pct": 7.383553243384282,
+            "win_rate": 0.520686175580222,
+            "profit_factor": 1.542971277975976,
+            "total_swap_usd": -5.82552,
+            "rollover_events": 19,
+            "open_position_at_end": true,
+            "monthly_net_pct": 26.729277883166734,
+            "tpm": 68.08983955542666,
+            "signals": 1089,
+            "exit_reasons": {
+              "stop": 638,
+              "stop_tie": 247,
+              "rollover_flat": 88,
+              "time": 18
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 117,
+            "return_pct": 27.291850000000295,
+            "max_drawdown_pct": 10.288883822105458,
+            "win_rate": 0.4444444444444444,
+            "profit_factor": 1.2982096613817833,
+            "total_swap_usd": 0.10350000000000001,
+            "rollover_events": 3,
+            "open_position_at_end": false,
+            "monthly_net_pct": 18.077705689889875,
+            "tpm": 77.49901768172889,
+            "signals": 127,
+            "exit_reasons": {
+              "stop": 67,
+              "stop_tie": 29,
+              "rollover_flat": 18,
+              "time": 3
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 1109,
+            "return_pct": 414.7116980000046,
+            "max_drawdown_pct": 7.383553243384282,
+            "win_rate": 0.5121731289449954,
+            "profit_factor": 1.5122419456666778,
+            "total_swap_usd": -5.65302,
+            "rollover_events": 24,
+            "open_position_at_end": false,
+            "monthly_net_pct": 25.70850625971869,
+            "tpm": 68.74832221884348,
+            "signals": 1216,
+            "exit_reasons": {
+              "stop": 706,
+              "stop_tie": 276,
+              "rollover_flat": 106,
+              "time": 21
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 33,
+            "return_pct": 7.3990000000004,
+            "max_drawdown_pct": 6.222434748697258,
+            "win_rate": 0.48484848484848486,
+            "profit_factor": 1.3011212176708895,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 19.39002511210867,
+            "tpm": 86.48071748878924,
+            "signals": 37,
+            "exit_reasons": {
+              "stop": 19,
+              "stop_tie": 10,
+              "rollover_flat": 3,
+              "time": 1
+            }
+          }
+        }
+      ],
+      "mean_oos_wr": 0.5046995475372895,
+      "mean_oos_pf": 1.4657988060215237,
+      "worst_oos_pf": 1.2982096613817833,
+      "mean_oos_dd": 10.214185953370656,
+      "worst_oos_dd": 16.61191866848101,
+      "mean_oos_monthly_pct": 32.177727300068305,
+      "all_folds_positive": true
+    },
+    "A5 bars=1 buf=0.0": {
+      "folds": [
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 132,
+            "return_pct": 25.73399999999808,
+            "max_drawdown_pct": 5.9272547768401544,
+            "win_rate": 0.4772727272727273,
+            "profit_factor": 1.2728342574823932,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 4.188733525206261,
+            "tpm": 21.485693064710798,
+            "signals": 145,
+            "exit_reasons": {
+              "stop": 77,
+              "stop_tie": 27,
+              "rollover_flat": 20,
+              "time": 6,
+              "early_break": 2
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 213,
+            "return_pct": 107.06365600000183,
+            "max_drawdown_pct": 6.681014513506664,
+            "win_rate": 0.5586854460093896,
+            "profit_factor": 1.766486346399051,
+            "total_swap_usd": -3.35844,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 35.828211815079825,
+            "tpm": 71.27917541515556,
+            "signals": 251,
+            "exit_reasons": {
+              "stop": 125,
+              "stop_tie": 57,
+              "rollover_flat": 24,
+              "time": 5,
+              "early_break": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 347,
+            "return_pct": 137.38815599999992,
+            "max_drawdown_pct": 5.9272547768401544,
+            "win_rate": 0.5302593659942363,
+            "profit_factor": 1.5871236027368842,
+            "total_swap_usd": -3.35844,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 14.988544952719932,
+            "tpm": 37.85642991375341,
+            "signals": 398,
+            "exit_reasons": {
+              "stop": 202,
+              "stop_tie": 85,
+              "rollover_flat": 45,
+              "time": 11,
+              "early_break": 4
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 388,
+            "return_pct": 159.38190000001106,
+            "max_drawdown_pct": 18.475253612049585,
+            "win_rate": 0.5103092783505154,
+            "profit_factor": 1.5050418021836838,
+            "total_swap_usd": 0.069,
+            "rollover_events": 2,
+            "open_position_at_end": false,
+            "monthly_net_pct": 55.161944701519936,
+            "tpm": 134.28648136449777,
+            "signals": 412,
+            "exit_reasons": {
+              "stop": 237,
+              "stop_tie": 102,
+              "rollover_flat": 24,
+              "early_break": 23,
+              "time": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 743,
+            "return_pct": 300.1130560000116,
+            "max_drawdown_pct": 8.26242884943003,
+            "win_rate": 0.5208613728129206,
+            "profit_factor": 1.5413073021721646,
+            "total_swap_usd": -3.28944,
+            "rollover_events": 12,
+            "open_position_at_end": false,
+            "monthly_net_pct": 24.755493492073114,
+            "tpm": 61.28800895822943,
+            "signals": 817,
+            "exit_reasons": {
+              "stop": 446,
+              "stop_tie": 187,
+              "rollover_flat": 70,
+              "early_break": 27,
+              "time": 13
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 238,
+            "return_pct": 61.37189200000643,
+            "max_drawdown_pct": 11.399346460873355,
+            "win_rate": 0.5252100840336135,
+            "profit_factor": 1.354341366047408,
+            "total_swap_usd": -2.53608,
+            "rollover_events": 7,
+            "open_position_at_end": true,
+            "monthly_net_pct": 25.604969076771994,
+            "tpm": 99.29598781590595,
+            "signals": 262,
+            "exit_reasons": {
+              "stop": 156,
+              "stop_tie": 57,
+              "rollover_flat": 18,
+              "time": 5,
+              "early_break": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 991,
+            "return_pct": 367.46494800000835,
+            "max_drawdown_pct": 8.26242884943003,
+            "win_rate": 0.520686175580222,
+            "profit_factor": 1.4978949486643065,
+            "total_swap_usd": -5.82552,
+            "rollover_events": 19,
+            "open_position_at_end": true,
+            "monthly_net_pct": 25.247860092395328,
+            "tpm": 68.08983955542666,
+            "signals": 1089,
+            "exit_reasons": {
+              "stop": 608,
+              "stop_tie": 247,
+              "rollover_flat": 88,
+              "early_break": 30,
+              "time": 18
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 117,
+            "return_pct": 27.291850000000295,
+            "max_drawdown_pct": 10.288883822105458,
+            "win_rate": 0.4444444444444444,
+            "profit_factor": 1.2982096613817833,
+            "total_swap_usd": 0.10350000000000001,
+            "rollover_events": 3,
+            "open_position_at_end": false,
+            "monthly_net_pct": 18.077705689889875,
+            "tpm": 77.49901768172889,
+            "signals": 127,
+            "exit_reasons": {
+              "stop": 67,
+              "stop_tie": 29,
+              "rollover_flat": 18,
+              "time": 3
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 1109,
+            "return_pct": 393.15069800000595,
+            "max_drawdown_pct": 8.26242884943003,
+            "win_rate": 0.5121731289449954,
+            "profit_factor": 1.4730132027369713,
+            "total_swap_usd": -5.65302,
+            "rollover_events": 24,
+            "open_position_at_end": false,
+            "monthly_net_pct": 24.371912413586685,
+            "tpm": 68.74832221884348,
+            "signals": 1216,
+            "exit_reasons": {
+              "stop": 676,
+              "stop_tie": 276,
+              "rollover_flat": 106,
+              "early_break": 30,
+              "time": 21
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 33,
+            "return_pct": 7.3990000000004,
+            "max_drawdown_pct": 6.222434748697258,
+            "win_rate": 0.48484848484848486,
+            "profit_factor": 1.3011212176708895,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 19.39002511210867,
+            "tpm": 86.48071748878924,
+            "signals": 37,
+            "exit_reasons": {
+              "stop": 19,
+              "stop_tie": 10,
+              "rollover_flat": 3,
+              "time": 1
+            }
+          }
+        }
+      ],
+      "mean_oos_wr": 0.5046995475372895,
+      "mean_oos_pf": 1.4450400787365631,
+      "worst_oos_pf": 1.2982096613817833,
+      "mean_oos_dd": 10.613386631446463,
+      "worst_oos_dd": 18.475253612049585,
+      "mean_oos_monthly_pct": 30.812571279074064,
+      "all_folds_positive": true
+    },
+    "B1 confirm_bars=1": {
+      "folds": [
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 45,
+            "return_pct": 7.086499999999374,
+            "max_drawdown_pct": 10.468781352418135,
+            "win_rate": 0.4888888888888889,
+            "profit_factor": 1.22297913847893,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 1.1534724538110577,
+            "tpm": 7.324668090242318,
+            "signals": 145,
+            "exit_reasons": {
+              "stop": 28,
+              "stop_tie": 9,
+              "rollover_flat": 6,
+              "time": 2
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 79,
+            "return_pct": 57.97075600000055,
+            "max_drawdown_pct": 5.423934333544576,
+            "win_rate": 0.5822784810126582,
+            "profit_factor": 2.282148191484667,
+            "total_swap_usd": -3.42744,
+            "rollover_events": 8,
+            "open_position_at_end": true,
+            "monthly_net_pct": 19.39956660034376,
+            "tpm": 26.43687726665394,
+            "signals": 251,
+            "exit_reasons": {
+              "stop": 44,
+              "stop_tie": 25,
+              "rollover_flat": 9,
+              "time": 1
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 125,
+            "return_pct": 65.03125599999997,
+            "max_drawdown_pct": 10.49051902882772,
+            "win_rate": 0.544,
+            "profit_factor": 1.8443339934323015,
+            "total_swap_usd": -3.42744,
+            "rollover_events": 8,
+            "open_position_at_end": true,
+            "monthly_net_pct": 7.094672002787766,
+            "tpm": 13.637042476135953,
+            "signals": 398,
+            "exit_reasons": {
+              "stop": 72,
+              "stop_tie": 34,
+              "rollover_flat": 16,
+              "time": 3
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 158,
+            "return_pct": 60.7233140000045,
+            "max_drawdown_pct": 17.0407570633045,
+            "win_rate": 0.43670886075949367,
+            "profit_factor": 1.4488016644371025,
+            "total_swap_usd": -0.85686,
+            "rollover_events": 2,
+            "open_position_at_end": false,
+            "monthly_net_pct": 21.01628910786637,
+            "tpm": 54.683670246367654,
+            "signals": 412,
+            "exit_reasons": {
+              "stop": 109,
+              "stop_tie": 36,
+              "rollover_flat": 11,
+              "time": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 286,
+            "return_pct": 124.40207000000485,
+            "max_drawdown_pct": 10.786450389264628,
+            "win_rate": 0.4825174825174825,
+            "profit_factor": 1.5771438454024176,
+            "total_swap_usd": -4.2843,
+            "rollover_events": 10,
+            "open_position_at_end": false,
+            "monthly_net_pct": 10.26158166969392,
+            "tpm": 23.591346651485356,
+            "signals": 817,
+            "exit_reasons": {
+              "stop": 184,
+              "stop_tie": 70,
+              "rollover_flat": 27,
+              "time": 5
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 90,
+            "return_pct": 20.913500000002315,
+            "max_drawdown_pct": 5.624679662784142,
+            "win_rate": 0.5333333333333333,
+            "profit_factor": 1.3216249259894624,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": true,
+            "monthly_net_pct": 8.725322021799071,
+            "tpm": 37.548902955594684,
+            "signals": 262,
+            "exit_reasons": {
+              "stop": 66,
+              "stop_tie": 18,
+              "rollover_flat": 4,
+              "time": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 378,
+            "return_pct": 153.42907000000724,
+            "max_drawdown_pct": 10.786450389264628,
+            "win_rate": 0.4973544973544973,
+            "profit_factor": 1.5468433103040402,
+            "total_swap_usd": -4.2843,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 10.541837295094671,
+            "tpm": 25.97170469419907,
+            "signals": 1089,
+            "exit_reasons": {
+              "stop": 251,
+              "stop_tie": 89,
+              "rollover_flat": 31,
+              "time": 7
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 31,
+            "return_pct": 21.342000000000105,
+            "max_drawdown_pct": 5.369442269553168,
+            "win_rate": 0.6129032258064516,
+            "profit_factor": 2.2972283005105654,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 14.13661568686723,
+            "tpm": 20.533927761825602,
+            "signals": 127,
+            "exit_reasons": {
+              "stop": 14,
+              "stop_tie": 12,
+              "rollover_flat": 5
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 410,
+            "return_pct": 173.16497000000743,
+            "max_drawdown_pct": 10.786450389264628,
+            "win_rate": 0.5048780487804878,
+            "profit_factor": 1.5798638927456634,
+            "total_swap_usd": -4.2153,
+            "rollover_events": 12,
+            "open_position_at_end": false,
+            "monthly_net_pct": 10.73471700142189,
+            "tpm": 25.41642210074466,
+            "signals": 1216,
+            "exit_reasons": {
+              "stop": 266,
+              "stop_tie": 101,
+              "rollover_flat": 36,
+              "time": 7
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 9,
+            "return_pct": 12.143500000000085,
+            "max_drawdown_pct": 2.2455000000000154,
+            "win_rate": 0.7777777777777778,
+            "profit_factor": 6.407926965041189,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 31.823593721973317,
+            "tpm": 23.585650224215247,
+            "signals": 37,
+            "exit_reasons": {
+              "stop": 5,
+              "stop_tie": 3,
+              "time": 1
+            }
+          }
+        }
+      ],
+      "mean_oos_wr": 0.5886003357379429,
+      "mean_oos_pf": 2.751546009492597,
+      "worst_oos_pf": 1.3216249259894624,
+      "mean_oos_dd": 7.14086266583728,
+      "worst_oos_dd": 17.0407570633045,
+      "mean_oos_monthly_pct": 19.02027742776995,
+      "all_folds_positive": true
+    },
+    "C1 BE@$8 (same trail)": {
+      "folds": [
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 132,
+            "return_pct": 21.397499999998338,
+            "max_drawdown_pct": 8.137282351249894,
+            "win_rate": 0.4772727272727273,
+            "profit_factor": 1.2297940203616682,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 3.4828796769099517,
+            "tpm": 21.485693064710798,
+            "signals": 145,
+            "exit_reasons": {
+              "stop": 76,
+              "stop_tie": 30,
+              "rollover_flat": 20,
+              "time": 6
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 215,
+            "return_pct": 80.22315600000186,
+            "max_drawdown_pct": 8.893884274829896,
+            "win_rate": 0.5581395348837209,
+            "profit_factor": 1.5692488297223928,
+            "total_swap_usd": -3.35844,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 26.84619910273015,
+            "tpm": 71.94846344722275,
+            "signals": 251,
+            "exit_reasons": {
+              "stop": 129,
+              "stop_tie": 58,
+              "rollover_flat": 23,
+              "time": 5
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 349,
+            "return_pct": 106.21115600000026,
+            "max_drawdown_pct": 8.137282351249894,
+            "win_rate": 0.5300859598853869,
+            "profit_factor": 1.4538083036487446,
+            "total_swap_usd": -3.35844,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 11.587248366492044,
+            "tpm": 38.07462259337158,
+            "signals": 398,
+            "exit_reasons": {
+              "stop": 205,
+              "stop_tie": 89,
+              "rollover_flat": 44,
+              "time": 11
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 389,
+            "return_pct": 136.84490000001136,
+            "max_drawdown_pct": 16.0343010223095,
+            "win_rate": 0.5115681233933161,
+            "profit_factor": 1.4609340080253357,
+            "total_swap_usd": 0.069,
+            "rollover_events": 2,
+            "open_position_at_end": false,
+            "monthly_net_pct": 47.36190750947961,
+            "tpm": 134.63258054327227,
+            "signals": 412,
+            "exit_reasons": {
+              "stop": 255,
+              "stop_tie": 108,
+              "rollover_flat": 24,
+              "time": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 746,
+            "return_pct": 242.63255600001236,
+            "max_drawdown_pct": 8.137282351249894,
+            "win_rate": 0.5214477211796247,
+            "profit_factor": 1.452867682576766,
+            "total_swap_usd": -3.28944,
+            "rollover_events": 12,
+            "open_position_at_end": false,
+            "monthly_net_pct": 20.014086494867918,
+            "tpm": 61.53547063639187,
+            "signals": 817,
+            "exit_reasons": {
+              "stop": 466,
+              "stop_tie": 198,
+              "rollover_flat": 69,
+              "time": 13
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 240,
+            "return_pct": 41.657392000006844,
+            "max_drawdown_pct": 10.572170800834197,
+            "win_rate": 0.525,
+            "profit_factor": 1.239060078583299,
+            "total_swap_usd": -2.53608,
+            "rollover_events": 7,
+            "open_position_at_end": true,
+            "monthly_net_pct": 17.37988188434915,
+            "tpm": 100.13040788158582,
+            "signals": 262,
+            "exit_reasons": {
+              "stop": 153,
+              "stop_tie": 65,
+              "rollover_flat": 18,
+              "time": 4
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 996,
+            "return_pct": 291.7064480000195,
+            "max_drawdown_pct": 8.137282351249894,
+            "win_rate": 0.5210843373493976,
+            "profit_factor": 1.40531553924532,
+            "total_swap_usd": -5.82552,
+            "rollover_events": 19,
+            "open_position_at_end": true,
+            "monthly_net_pct": 20.04262890172022,
+            "tpm": 68.43338062281025,
+            "signals": 1089,
+            "exit_reasons": {
+              "stop": 625,
+              "stop_tie": 267,
+              "rollover_flat": 87,
+              "time": 17
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 117,
+            "return_pct": 16.0383500000004,
+            "max_drawdown_pct": 10.427656609175253,
+            "win_rate": 0.4444444444444444,
+            "profit_factor": 1.1752461237557177,
+            "total_swap_usd": 0.10350000000000001,
+            "rollover_events": 3,
+            "open_position_at_end": false,
+            "monthly_net_pct": 10.623558719963995,
+            "tpm": 77.49901768172889,
+            "signals": 127,
+            "exit_reasons": {
+              "stop": 67,
+              "stop_tie": 29,
+              "rollover_flat": 18,
+              "time": 3
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 1114,
+            "return_pct": 306.13869800002016,
+            "max_drawdown_pct": 8.137282351249894,
+            "win_rate": 0.5125673249551167,
+            "profit_factor": 1.3766344125626426,
+            "total_swap_usd": -5.65302,
+            "rollover_events": 24,
+            "open_position_at_end": false,
+            "monthly_net_pct": 18.977927731075386,
+            "tpm": 69.05827858592573,
+            "signals": 1216,
+            "exit_reasons": {
+              "stop": 693,
+              "stop_tie": 296,
+              "rollover_flat": 105,
+              "time": 20
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 34,
+            "return_pct": 5.575500000000444,
+            "max_drawdown_pct": 8.513111824348458,
+            "win_rate": 0.5,
+            "profit_factor": 1.2269092241011053,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 14.611310313902509,
+            "tpm": 89.10134529147982,
+            "signals": 37,
+            "exit_reasons": {
+              "stop": 23,
+              "stop_tie": 7,
+              "rollover_flat": 3,
+              "time": 1
+            }
+          }
+        }
+      ],
+      "mean_oos_wr": 0.5078304205442963,
+      "mean_oos_pf": 1.33427965283757,
+      "worst_oos_pf": 1.1752461237557177,
+      "mean_oos_dd": 10.88822490629946,
+      "worst_oos_dd": 16.0343010223095,
+      "mean_oos_monthly_pct": 23.36457150608508,
+      "all_folds_positive": true
+    },
+    "BC1: B1 + C3": {
+      "folds": [
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 45,
+            "return_pct": 4.43649999999951,
+            "max_drawdown_pct": 9.478469646014782,
+            "win_rate": 0.4888888888888889,
+            "profit_factor": 1.1395959850224675,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 0.7221308884968101,
+            "tpm": 7.324668090242318,
+            "signals": 145,
+            "exit_reasons": {
+              "stop": 24,
+              "stop_tie": 13,
+              "rollover_flat": 6,
+              "time": 2
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 79,
+            "return_pct": 47.261756000000666,
+            "max_drawdown_pct": 6.696904639242984,
+            "win_rate": 0.5949367088607594,
+            "profit_factor": 2.047409961770738,
+            "total_swap_usd": -3.42744,
+            "rollover_events": 8,
+            "open_position_at_end": true,
+            "monthly_net_pct": 15.815863832640039,
+            "tpm": 26.43687726665394,
+            "signals": 251,
+            "exit_reasons": {
+              "stop": 42,
+              "stop_tie": 27,
+              "rollover_flat": 9,
+              "time": 1
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 125,
+            "return_pct": 51.672256000000225,
+            "max_drawdown_pct": 9.501005443261926,
+            "win_rate": 0.552,
+            "profit_factor": 1.6716832424492436,
+            "total_swap_usd": -3.42744,
+            "rollover_events": 8,
+            "open_position_at_end": true,
+            "monthly_net_pct": 5.637253999278191,
+            "tpm": 13.637042476135953,
+            "signals": 398,
+            "exit_reasons": {
+              "stop": 66,
+              "stop_tie": 40,
+              "rollover_flat": 16,
+              "time": 3
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 158,
+            "return_pct": 47.362814000004725,
+            "max_drawdown_pct": 15.812528023729284,
+            "win_rate": 0.43670886075949367,
+            "profit_factor": 1.3500551658894202,
+            "total_swap_usd": -0.85686,
+            "rollover_events": 2,
+            "open_position_at_end": false,
+            "monthly_net_pct": 16.392231029850024,
+            "tpm": 54.683670246367654,
+            "signals": 412,
+            "exit_reasons": {
+              "stop": 101,
+              "stop_tie": 44,
+              "rollover_flat": 11,
+              "time": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 286,
+            "return_pct": 96.79607000000536,
+            "max_drawdown_pct": 12.017789891024567,
+            "win_rate": 0.486013986013986,
+            "profit_factor": 1.449260384346742,
+            "total_swap_usd": -4.2843,
+            "rollover_events": 10,
+            "open_position_at_end": false,
+            "monthly_net_pct": 7.984439307243246,
+            "tpm": 23.591346651485356,
+            "signals": 817,
+            "exit_reasons": {
+              "stop": 169,
+              "stop_tie": 85,
+              "rollover_flat": 27,
+              "time": 5
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 90,
+            "return_pct": 13.991500000002288,
+            "max_drawdown_pct": 7.711391175756099,
+            "win_rate": 0.5333333333333333,
+            "profit_factor": 1.2151727425816716,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": true,
+            "monthly_net_pct": 5.8373941744809885,
+            "tpm": 37.548902955594684,
+            "signals": 262,
+            "exit_reasons": {
+              "stop": 57,
+              "stop_tie": 27,
+              "rollover_flat": 4,
+              "time": 2
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 378,
+            "return_pct": 117.12907000000796,
+            "max_drawdown_pct": 12.017789891024567,
+            "win_rate": 0.5,
+            "profit_factor": 1.4176007287481363,
+            "total_swap_usd": -4.2843,
+            "rollover_events": 10,
+            "open_position_at_end": true,
+            "monthly_net_pct": 8.047729145889889,
+            "tpm": 25.97170469419907,
+            "signals": 1089,
+            "exit_reasons": {
+              "stop": 227,
+              "stop_tie": 113,
+              "rollover_flat": 31,
+              "time": 7
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 31,
+            "return_pct": 14.980500000000196,
+            "max_drawdown_pct": 5.681196962178628,
+            "win_rate": 0.6129032258064516,
+            "profit_factor": 1.9105579868708946,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 9.922854994710725,
+            "tpm": 20.533927761825602,
+            "signals": 127,
+            "exit_reasons": {
+              "stop": 14,
+              "stop_tie": 12,
+              "rollover_flat": 5
+            }
+          }
+        },
+        {
+          "is": {
+            "profile": "fold",
+            "trades": 410,
+            "return_pct": 130.5034700000083,
+            "max_drawdown_pct": 12.017789891024567,
+            "win_rate": 0.5073170731707317,
+            "profit_factor": 1.4371402941859406,
+            "total_swap_usd": -4.2153,
+            "rollover_events": 12,
+            "open_position_at_end": false,
+            "monthly_net_pct": 8.090076290566046,
+            "tpm": 25.41642210074466,
+            "signals": 1216,
+            "exit_reasons": {
+              "stop": 242,
+              "stop_tie": 125,
+              "rollover_flat": 36,
+              "time": 7
+            }
+          },
+          "oos": {
+            "profile": "fold",
+            "trades": 9,
+            "return_pct": 9.935000000000272,
+            "max_drawdown_pct": 2.2455000000000154,
+            "win_rate": 0.7777777777777778,
+            "profit_factor": 5.424404364284204,
+            "total_swap_usd": 0.0,
+            "rollover_events": 0,
+            "open_position_at_end": false,
+            "monthly_net_pct": 26.035937219731654,
+            "tpm": 23.585650224215247,
+            "signals": 37,
+            "exit_reasons": {
+              "stop": 5,
+              "stop_tie": 3,
+              "time": 1
+            }
+          }
+        }
+      ],
+      "mean_oos_wr": 0.5911319813075632,
+      "mean_oos_pf": 2.3895200442793856,
+      "worst_oos_pf": 1.2151727425816716,
+      "mean_oos_dd": 7.629504160181402,
+      "worst_oos_dd": 15.812528023729284,
+      "mean_oos_monthly_pct": 14.800856250282687,
+      "all_folds_positive": true
+    }
+  },
+  "best": {
+    "A": "A5 bars=1 buf=0.0",
+    "B": "B1 confirm_bars=1",
+    "C": "C1 BE@$8 (same trail)",
+    "combo": "BC1: B1 + C3"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "candidate": {
+    "name": "TRIPLE",
+    "trace_path": "reports/indicator_audits/TRIPLE_chart_tf_signal_trace.csv",
+    "pine_path": "adapters/pine/Triple_QuantForge_Paper_Strategy.pine",
+    "expected_tpm_low": 22,
+    "expected_tpm_high": 75,
+    "min_alert_samples": 20,
+    "min_demo_days": 28
+  },
+  "generated_utc": "2026-08-08T08:47:57.868239+00:00",
+  "config_hash": "bf16a60023c9df1008f1582d53eab2663c2f9f39a1bf5173dcaa8b45e687f9d8",
+  "trace_hash": "c0e9f3101cc7953f3aafb2bc8b052afbcf391fa4e353b59f43a309d001437a39",
+  "inputs": {
+    "alert_log": "adapters/mt5/TRIPLE_alert_parity_template.csv",
+    "demo_log": "adapters/mt5/TRIPLE_demo_reconciliation_template.csv",
+    "symbol_metadata": "adapters/mt5/litefinance_symbol_metadata_template.json"
+  },
+  "observed": {
+    "alert_rows": 0,
+    "matched_alert_rows": 0,
+    "mismatched_alert_rows": 0,
+    "demo_trade_rows": 0,
+    "demo_days": 0,
+    "mean_spread_points": null,
+    "missing_symbol_metadata": [
+      "SYMBOL_POINT",
+      "SYMBOL_DIGITS",
+      "SYMBOL_TRADE_TICK_SIZE",
+      "SYMBOL_TRADE_TICK_VALUE",
+      "SYMBOL_TRADE_CONTRACT_SIZE",
+      "SYMBOL_VOLUME_MIN",
+      "SYMBOL_VOLUME_STEP",
+      "server_timezone"
+    ]
+  },
+  "checks": {
+    "canonical_trace_exists": true,
+    "pine_adapter_exists": true,
+    "symbol_metadata_verified": false,
+    "minimum_alert_sample": false,
+    "alert_parity": false,
+    "four_week_demo_window": false,
+    "demo_trade_records_present": false
+  },
+  "status": "PENDING_EXTERNAL_EVIDENCE",
+  "safety_note": "A ready evidence gate authorizes review of a paper-demo record only. It is not a live-trading authorization or performance forecast."
+}

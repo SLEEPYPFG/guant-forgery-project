@@ -1,0 +1,577 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © Institutional Quant Engine
+
+//@version=6
+indicator("Institutional TIA Cloud + HalfTrend & Modern Supertrend Barbell [IQE]", "TIA_MSI", overlay = true, max_labels_count = 500, max_boxes_count = 500, dynamic_requests = false)
+
+// ============================================================================
+// 1. ASSET AUTO-DETECTION & PARAMETER CONFIGURATION
+// ============================================================================
+var string sym = syminfo.ticker
+var float autoAdxHybrid  = 18.0
+var float autoAdxBarbell = 18.0
+var float slDist = 30.0
+var float tpDist = 12.0
+var float beLock = 1.0
+var string exHours = ""
+var int autoCooldown = 3
+var int autoMovLookback = 15
+var float autoMovMin = 10.0
+var bool autoUseMacro = true
+var string autoMaType = "EMA"
+var int autoMsiAtrPeriod = 10
+var float autoMsiMult = 3.0
+
+if str.contains(sym, "XAU") or str.contains(sym, "GOLD") or str.contains(sym, "GC")
+    autoAdxHybrid  := 18.0
+    autoAdxBarbell := 18.0
+    slDist := 30.0
+    tpDist := 12.0
+    beLock := 1.0
+    exHours := "1,3,5,17"
+    autoCooldown := 3
+    autoMovLookback := 15
+    autoMovMin := 10.0
+    autoUseMacro := false
+    autoMaType := "ALMA"
+    autoMsiAtrPeriod := 5
+    autoMsiMult := 0.5
+else if str.contains(sym, "GER") or str.contains(sym, "DE40") or str.contains(sym, "DAX")
+    autoAdxHybrid  := 20.0
+    autoAdxBarbell := 22.0
+    slDist := 70.0
+    tpDist := 35.0
+    beLock := 5.0
+    exHours := "6,15"
+    autoCooldown := 8
+    autoMovLookback := 10
+    autoMovMin := 20.0
+else if str.contains(sym, "NAS") or str.contains(sym, "US100") or str.contains(sym, "NQ")
+    autoAdxHybrid  := 22.0
+    autoAdxBarbell := 24.0
+    slDist := 100.0
+    tpDist := 40.0
+    beLock := 5.0
+    exHours := "11"
+    autoCooldown := 8
+    autoMovLookback := 10
+    autoMovMin := 20.0
+else if str.contains(sym, "SP") or str.contains(sym, "US500") or str.contains(sym, "ES")
+    autoAdxHybrid  := 20.0
+    autoAdxBarbell := 22.0
+    slDist := 25.0
+    tpDist := 12.0
+    beLock := 1.0
+    exHours := "2,12"
+    autoCooldown := 8
+    autoMovLookback := 10
+    autoMovMin := 20.0
+else if str.contains(sym, "BRENT") or str.contains(sym, "LCO")
+    autoAdxHybrid  := 18.0
+    autoAdxBarbell := 20.0
+    slDist := 0.50
+    tpDist := 0.20
+    beLock := 0.05
+    exHours := "9,14,17,19"
+    autoCooldown := 8
+    autoMovLookback := 10
+    autoMovMin := 0.20
+
+// ============================================================================
+// 2. MODE SELECTOR — DEFAULT (CERTIFIED) OR CUSTOM
+// ============================================================================
+grpMode = "=== MODE SELECTOR ==="
+modeSelector = input.string("Default (Certified)", "Configuration Mode", ["Default (Certified)", "Custom"], group = grpMode, tooltip = "Default locks all champion settings. Custom unlocks every parameter.")
+isDefault = modeSelector == "Default (Certified)"
+isCustom  = modeSelector == "Custom"
+
+// ============================================================================
+// 3. CUSTOM — SIGNAL MODE & FILTERS
+// ============================================================================
+grpCustom = "=== CUSTOM: SIGNAL & FILTERS ==="
+sigMode        = isDefault ? "HalfTrend + TIA Hybrid" : input.string("Both Combined", "Signal Mode", ["HalfTrend + TIA Hybrid", "Price Action Barbell Breakout", "Both Combined"], group = grpCustom)
+minAdxHybrid   = isDefault ? autoAdxHybrid  : input.float(0.0, "Min ADX Hybrid (0=Auto)", group = grpCustom)
+minAdxBarbell  = isDefault ? autoAdxBarbell : input.float(0.0, "Min ADX Barbell (0=Auto)", group = grpCustom)
+adxLen         = input.int(14, "ADX Period", group = grpCustom)
+
+useMacroFilterRaw  = input.bool(true, "Filter 1: H1 Macro Alignment", group = grpCustom)
+useAdxFilter       = isDefault ? true  : input.bool(true,  "Filter 2: ADX Momentum Gates", group = grpCustom)
+useToxicHourFilter = isDefault ? true  : input.bool(true,  "Filter 3: Toxic Hour Exclusions", group = grpCustom)
+useCooldownFilter  = isDefault ? true  : input.bool(true,  "Filter 4: Wave Cooldown", group = grpCustom)
+useMovementFilter  = isDefault ? true  : input.bool(true,  "Filter 5: Min Candle Movement", group = grpCustom)
+useMsiFilter       = isDefault ? true  : input.bool(true,  "Filter 6: Modern Supertrend Gate", group = grpCustom)
+useMacroFilter     = isDefault ? autoUseMacro : useMacroFilterRaw
+
+combinedCooldownRaw = input.int(3, "Cooldown: Combined (bars)", minval=1, group = grpCustom)
+combinedCooldown    = isDefault ? autoCooldown : combinedCooldownRaw
+
+if not isDefault
+    if minAdxHybrid <= 0
+        minAdxHybrid := autoAdxHybrid
+    if minAdxBarbell <= 0
+        minAdxBarbell := autoAdxBarbell
+
+// ============================================================================
+// 4. CUSTOM — MODERN SUPERTREND MSI PARAMETERS
+// ============================================================================
+grpMSI = "=== CUSTOM: MODERN SUPERTREND ==="
+msiRule      = isDefault ? "trend_hold" : input.string("trend_hold", "MSI Rule", ["direction", "trend_hold"], group = grpMSI)
+msiAtrPeriod = isDefault ? autoMsiAtrPeriod : input.int(10,  "L0: ATR Period", minval=1, group = grpMSI)
+msiMult      = isDefault ? autoMsiMult      : input.float(3.0, "L0: Base Multiplier", minval=0.1, step=0.1, group = grpMSI)
+effUseL2     = isDefault ? false : input.bool(true,  "L2: Enable Regime Multiplier", group = grpMSI)
+msiKerLen    = isDefault ? 20  : input.int(20,  "L2: KER Lookback", minval=2, group = grpMSI)
+effPctile    = isDefault ? true : input.bool(true, "L2: Rank KER vs Distribution", group = grpMSI)
+msiPctWin    = isDefault ? 500 : input.int(500, "L2: Percentile Window", minval=20, group = grpMSI)
+msiPivot     = isDefault ? 0.5 : input.float(0.5, "L2: Hinge Pivot", minval=0.05, maxval=0.95, step=0.05, group = grpMSI)
+msiTrendGain = isDefault ? 0.8 : input.float(0.8, "L2: Trend Gain", minval=0.0, step=0.1, group = grpMSI)
+msiChopGain  = isDefault ? 0.5 : input.float(0.5, "L2: Chop Gain", minval=0.0, step=0.1, group = grpMSI)
+msiMultMin   = isDefault ? 1.0 : input.float(1.0, "L2: Multiplier Min", minval=0.1, step=0.1, group = grpMSI)
+msiMultMax   = isDefault ? 6.0 : input.float(6.0, "L2: Multiplier Max", minval=0.1, step=0.1, group = grpMSI)
+effUseL3     = isDefault ? false : input.bool(true, "L3: Enable Hysteresis", group = grpMSI)
+msiHystAtr   = isDefault ? 0.0 : input.float(0.5, "L3: Buffer (xATR)", minval=0.0, step=0.1, group = grpMSI)
+msiHystBars  = isDefault ? 1   : input.int(1,    "L3: Persistence Bars", minval=0, group = grpMSI)
+
+// ============================================================================
+// 5. VISUAL SETTINGS
+// ============================================================================
+grpVisual = "=== VISUAL SETTINGS ==="
+showBoxA      = input.bool(true,  "Show Order A (Scalp) TP/SL Box", group = grpVisual)
+showBoxB      = input.bool(true,  "Show Order B (Runner) SL Box", group = grpVisual)
+boxLen        = input.int(8,      "Box Extension (Bars)", group = grpVisual)
+showMsiLine   = input.bool(true,  "Show MSI Supertrend Line", group = grpVisual)
+showMsiFlips  = input.bool(true,  "Show MSI Flip Markers", group = grpVisual)
+arrow_dist    = input.float(1.5,  "Arrow distance (x ATR)", 0.0, 20.0, 0.1, group = grpVisual)
+
+grpMTF      = "Trend A: Multi-Timeframe"
+tia_tf      = input.timeframe("", "Trend A Timeframe (blank = chart)", group = grpMTF)
+non_repaint = input.bool(true, "Non-repainting (confirmed HTF bars)", group = grpMTF)
+
+grpA        = "Trend A: Setup"
+ma_type_raw = input.string("ALMA", "MA Type", ["ALMA","HMA","SMA","SWMA","VWMA","WMA","ZLEMA","EMA"], group = grpA)
+ma_type     = isDefault ? autoMaType : ma_type_raw
+ma_period   = input.int(40, "MA Period (Length)", 1, group = grpA)
+alma_offset = input.float(0.85, "ALMA Shift", 0, 1, 0.05, group = grpA)
+alma_sigma  = input.int(6, "ALMA Deviation", 1, step = 1, group = grpA)
+
+grpAv       = "Trend A: Display"
+show_close  = input.bool(true,  "Show Close line", group = grpAv)
+show_hl     = input.bool(false, "Show High/Low lines", group = grpAv)
+show_fill   = input.bool(true,  "Show fill (cloud)", group = grpAv)
+col_pos     = input.color(color.new(#26A69A, 0), "Positive (Bullish)", group = grpAv)
+col_neg     = input.color(color.new(#EF5350, 0), "Negative (Bearish)", group = grpAv)
+col_neu     = input.color(color.new(#808080, 0), "Neutral", group = grpAv)
+
+grpHT       = "HalfTrend"
+amp1        = input.int(2, "HT1 Amplitude", 1, group = grpHT)
+dev1        = input.int(2, "HT1 Channel Deviation", 1, group = grpHT)
+amp2        = input.int(4, "HT2 Amplitude", 1, group = grpHT)
+dev2        = input.int(2, "HT2 Channel Deviation", 1, group = grpHT)
+show_ht1    = input.bool(true,  "Show HT1 line", group = grpHT)
+show_ht2    = input.bool(true,  "Show HT2 line", group = grpHT)
+
+grpS         = "Movement Filter"
+movLbRaw     = input.int(15, "Movement lookback (candles)", 1, group = grpS)
+movMinRaw    = input.float(10.0, "Min movement (price units)", 0, group = grpS)
+mov_lookback = isDefault ? autoMovLookback : movLbRaw
+mov_min      = isDefault ? autoMovMin      : movMinRaw
+
+// ============================================================================
+// 6. ADX & HIGHER-TIMEFRAME MACRO TREND CALCULATION
+// ============================================================================
+[diPlus, diMinus, adxVal] = ta.dmi(adxLen, adxLen)
+
+macroFast = request.security(syminfo.tickerid, "60", ta.sma(close, 10), lookahead = barmerge.lookahead_off)
+macroSlow = request.security(syminfo.tickerid, "60", ta.sma(close, 50), lookahead = barmerge.lookahead_off)
+macroBull = not useMacroFilter or (macroFast > macroSlow)
+macroBear = not useMacroFilter or (macroFast < macroSlow)
+
+// ============================================================================
+// 7. TREND INDICATOR A (MTF VIA HEIKIN-ASHI)
+// ============================================================================
+
+// --- Triangular-window SWMA matching Python np.minimum(arange) implementation ---
+f_swma_n(series float src, simple int len) =>
+    float result = na
+    if bar_index >= len - 1
+        float val = 0.0
+        float sw  = 0.0
+        for i = 0 to len - 1
+            w = math.min(i + 1, len - i)
+            val += src[i] * w
+            sw  += w
+        result := val / sw
+    result
+
+f_ma(series float x) =>
+    float r = switch ma_type
+        "ALMA"  => ta.alma(x, ma_period, alma_offset, alma_sigma)
+        "HMA"   => ta.hma(x, ma_period)
+        "SMA"   => ta.sma(x, ma_period)
+        "SWMA"  => f_swma_n(x, ma_period)
+        "VWMA"  => ta.vwma(x, ma_period)
+        "WMA"   => ta.wma(x, ma_period)
+        "ZLEMA" => ta.ema(x + x - x[math.floor((ma_period - 1) / 2)], ma_period)
+        =>         ta.ema(x, ma_period)
+    r
+
+ha_ticker = ticker.heikinashi(syminfo.tickerid)
+la        = non_repaint ? barmerge.lookahead_off : barmerge.lookahead_on
+
+tia_o = request.security(ha_ticker, tia_tf, f_ma(open),  lookahead = la)
+tia_c = request.security(ha_ticker, tia_tf, f_ma(close), lookahead = la)
+tia_h = request.security(ha_ticker, tia_tf, f_ma(high),  lookahead = la)
+tia_l = request.security(ha_ticker, tia_tf, f_ma(low),   lookahead = la)
+
+tia_trend = 100.0 * (tia_c - tia_o) / (tia_h - tia_l)
+tia_bull  = tia_trend > 0
+tia_col   = tia_bull ? col_pos : col_neg
+
+p_open    = plot(tia_o, "TIA Open", na, display = display.none)
+p_close   = plot(show_close ? tia_c : na, "TIA Close", tia_col, 2)
+p_high    = plot(show_hl ? tia_h : na, "TIA High", col_neu)
+p_low     = plot(show_hl ? tia_l : na, "TIA Low",  col_neu)
+p_hbody   = plot(math.max(tia_o, tia_c), "TIA Upper Body", na, display = display.none)
+p_lbody   = plot(math.min(tia_o, tia_c), "TIA Lower Body",  na, display = display.none)
+
+fill(p_open, p_close, color.new(tia_col, 50), "TIA Open/Close Cloud")
+fill(p_high, p_hbody, show_fill ? color.new(col_neu, 87) : na, title = "TIA High Cloud")
+fill(p_lbody, p_low,  show_fill ? color.new(col_neu, 87) : na, title = "TIA Low Cloud")
+
+float tia_bodyTop = math.max(tia_o, tia_c)
+float tia_bodyBot = math.min(tia_o, tia_c)
+float cloudUpper  = tia_h
+float cloudLower  = tia_l
+
+// ============================================================================
+// 8. HALFTREND FUNCTION & PLOTTING
+// ============================================================================
+f_halftrend(simple int amplitude) =>
+    var int   trendDir  = 0
+    var int   nextTrend = 0
+    var float maxLow    = low
+    var float minHigh   = high
+    var float up        = 0.0
+    var float down      = 0.0
+    var float htLine    = na
+
+    int   hbarsH  = ta.highestbars(amplitude)
+    int   lbarsL  = ta.lowestbars(amplitude)
+    float highMA  = ta.sma(high, amplitude)
+    float lowMA   = ta.sma(low,  amplitude)
+    float highPrice = high[math.abs(hbarsH)]
+    float lowPrice  = low[math.abs(lbarsL)]
+    float prevLow   = nz(low[1], low)
+    float prevHigh  = nz(high[1], high)
+
+    if nextTrend == 1
+        maxLow := math.max(lowPrice, maxLow)
+        if highMA < maxLow and close < prevLow
+            trendDir  := 1
+            nextTrend := 0
+            minHigh   := highPrice
+    else
+        minHigh := math.min(highPrice, minHigh)
+        if lowMA > minHigh and close > prevHigh
+            trendDir  := 0
+            nextTrend := 1
+            maxLow    := lowPrice
+
+    int prevDir = nz(trendDir[1], 0)
+    if trendDir == 0
+        up := prevDir != 0 ? nz(down[1], maxLow) : math.max(maxLow, nz(up[1], maxLow))
+        htLine := up
+    else
+        down := prevDir != 1 ? nz(up[1], minHigh) : math.min(minHigh, nz(down[1], minHigh))
+        htLine := down
+
+    [htLine, trendDir]
+
+[ht1_line, ht1_dir] = f_halftrend(amp1)
+[ht2_line, ht2_dir] = f_halftrend(amp2)
+
+ht1_blue = ht1_dir == 0
+ht2_blue = ht2_dir == 0
+
+plot(show_ht1 ? ht1_line : na, "HT1 HalfTrend", ht1_blue ? color.blue : color.red, 2)
+plot(show_ht2 ? ht2_line : na, "HT2 HalfTrend", ht2_blue ? color.blue : color.red, 2)
+
+// ============================================================================
+// 9. MODERN ADAPTIVE SUPERTREND [GBB] — H1 MTF COMPUTATION
+// ============================================================================
+
+// --- Helper: KER regime-scaled multiplier (computed on H1 via request.security) ---
+f_ker_mult(simple int kerLen, simple bool usePctile, simple int pctWin, simple float pivot, simple float trendGain, simple float chopGain, simple float baseMult, simple float multMin, simple float multMax, simple bool useL2) =>
+    kerDir   = math.abs(close - close[kerLen])
+    kerVol   = math.sum(math.abs(close - close[1]), kerLen)
+    ker      = kerVol > 0 ? kerDir / kerVol : 0.0
+    kerRank  = ta.percentrank(ker, pctWin) / 100.0
+    kerSig   = usePctile ? kerRank : ker
+    fTrend   = math.max(0.0, (kerSig - pivot) / (1.0 - pivot))
+    fChop    = math.max(0.0, (pivot - kerSig) / pivot)
+    useL2 ? math.min(math.max(baseMult * (1.0 + trendGain * fTrend + chopGain * fChop), multMin), multMax) : baseMult
+
+// --- Pull H1 values via request.security with NaN safety fallbacks ---
+msiAtrH1Raw   = request.security(syminfo.tickerid, "60", ta.atr(msiAtrPeriod), lookahead = barmerge.lookahead_off)
+msiMultH1Raw  = request.security(syminfo.tickerid, "60", f_ker_mult(msiKerLen, effPctile, msiPctWin, msiPivot, msiTrendGain, msiChopGain, msiMult, msiMultMin, msiMultMax, effUseL2), lookahead = barmerge.lookahead_off)
+msiHl2H1Raw   = request.security(syminfo.tickerid, "60", hl2, lookahead = barmerge.lookahead_off)
+msiAtrH1  = nz(msiAtrH1Raw, ta.atr(msiAtrPeriod))
+msiMultH1 = nz(msiMultH1Raw, msiMult)
+msiHl2H1  = nz(msiHl2H1Raw, hl2)
+
+// --- Band tracking & direction with hysteresis (chart-level state) ---
+var float msiUpperBand = na
+var float msiLowerBand = na
+var int   msiDir       = 1
+var int   msiCandDir   = 0
+var int   msiCandCount = 0
+
+float ubBasic = msiHl2H1 + msiMultH1 * msiAtrH1
+float lbBasic = msiHl2H1 - msiMultH1 * msiAtrH1
+
+float ubPrev = nz(msiUpperBand, ubBasic)
+float lbPrev = nz(msiLowerBand, lbBasic)
+
+msiUpperBand := ubBasic < ubPrev or close[1] > ubPrev ? ubBasic : ubPrev
+msiLowerBand := lbBasic > lbPrev or close[1] < lbPrev ? lbBasic : lbPrev
+
+int msiPrevDir = nz(msiDir, 1)
+int msiNewDir  = msiPrevDir
+
+if effUseL3
+    float buf = msiHystAtr * msiAtrH1
+    if msiPrevDir == 1
+        if close < lbPrev - buf
+            msiCandCount := msiCandDir == -1 ? msiCandCount + 1 : 1
+            msiCandDir   := -1
+            if msiCandCount >= msiHystBars
+                msiNewDir    := -1
+                msiCandDir   := 0
+                msiCandCount := 0
+        else
+            msiCandDir   := 0
+            msiCandCount := 0
+    else
+        if close > ubPrev + buf
+            msiCandCount := msiCandDir == 1 ? msiCandCount + 1 : 1
+            msiCandDir   := 1
+            if msiCandCount >= msiHystBars
+                msiNewDir    := 1
+                msiCandDir   := 0
+                msiCandCount := 0
+        else
+            msiCandDir   := 0
+            msiCandCount := 0
+else
+    if close > ubPrev
+        msiNewDir := 1
+    else if close < lbPrev
+        msiNewDir := -1
+    else
+        msiNewDir := msiPrevDir
+
+msiDir := msiNewDir
+
+float msiSupertrend = msiDir == 1 ? msiLowerBand : msiUpperBand
+bool  msiBull       = msiDir == 1
+bool  msiFlipUp     = msiDir == 1 and msiPrevDir == -1
+bool  msiFlipDn     = msiDir == -1 and msiPrevDir == 1
+
+// MSI direction gate for signal filtering
+msiBuyOK  = not useMsiFilter or msiBull
+msiSellOK = not useMsiFilter or not msiBull
+
+// --- Plot MSI Supertrend ---
+msiUpCol   = color.new(#00BFA5, 0)
+msiDownCol = color.new(#FF1744, 0)
+msiCol     = msiBull ? msiUpCol : msiDownCol
+
+plot(showMsiLine ? msiSupertrend : na, "MSI Supertrend", msiCol, 3, plot.style_linebr)
+plotshape(showMsiFlips and msiFlipUp  ? msiSupertrend : na, "MSI Flip Up",   shape.triangleup,   location.absolute, msiUpCol,   size = size.tiny)
+plotshape(showMsiFlips and msiFlipDn  ? msiSupertrend : na, "MSI Flip Down", shape.triangledown, location.absolute, msiDownCol, size = size.tiny)
+
+// ============================================================================
+// 10. SIGNAL TRIGGER EVALUATION (6 FILTERS — NO BURNT FILTER)
+// ============================================================================
+barHour = hour(time[1], "UTC")
+isToxicHour = str.contains(exHours, str.tostring(barHour))
+
+adxPassedHybrid  = not useAdxFilter or (adxVal[1] >= minAdxHybrid)
+adxPassedBarbell = not useAdxFilter or (adxVal[1] >= minAdxBarbell)
+sessionPassed    = not useToxicHourFilter or (not isToxicHour)
+
+trendABull = tia_bull       and (math.min(open, close) > tia_c)
+trendABear = (not tia_bull) and (math.max(open, close) < tia_c)
+
+bodyAboveUpper = math.min(open, close) > cloudUpper
+bodyBelowLower = math.max(open, close) < cloudLower
+
+float recentRange = ta.highest(high, mov_lookback) - ta.lowest(low, mov_lookback)
+movOK = not useMovementFilter or (recentRange > mov_min)
+
+// Hybrid Conditions (ADX Gate + Movement + MSI Gate)
+hybridBuyNow  = barstate.isconfirmed and sessionPassed and adxPassedHybrid and msiBuyOK  and ht1_blue and ht2_blue and trendABull and bodyAboveUpper and movOK
+hybridSellNow = barstate.isconfirmed and sessionPassed and adxPassedHybrid and msiSellOK and (not ht1_blue) and (not ht2_blue) and trendABear and bodyBelowLower and movOK
+
+int htLeg = ht1_blue and ht2_blue ? 1 : (not ht1_blue and not ht2_blue ? -1 : 0)
+var bool hadBuyLeg  = false
+var bool hadSellLeg = false
+
+if htLeg != 1
+    hadBuyLeg := false
+if htLeg != -1
+    hadSellLeg := false
+
+var int lastHybridBuyBar  = -9999
+var int lastHybridSellBar = -9999
+
+rawHybridBuy  = hybridBuyNow  and not hadBuyLeg
+rawHybridSell = hybridSellNow and not hadSellLeg
+
+hybridFireBuy  = rawHybridBuy  and (not useCooldownFilter or (bar_index - lastHybridBuyBar  >= combinedCooldown))
+hybridFireSell = rawHybridSell and (not useCooldownFilter or (bar_index - lastHybridSellBar >= combinedCooldown))
+
+if hybridFireBuy
+    hadBuyLeg := true
+    lastHybridBuyBar := bar_index
+if hybridFireSell
+    hadSellLeg := true
+    lastHybridSellBar := bar_index
+
+// Barbell Breakout (ADX Gate + Macro + MSI Gate — no burnt filter)
+var int lastBarbellBuyBar  = -9999
+var int lastBarbellSellBar = -9999
+
+rawBarbellBuy  = barstate.isconfirmed and sessionPassed and adxPassedBarbell and macroBull and msiBuyOK  and close[1] > open[1] and close[2] <= open[2] and movOK
+rawBarbellSell = barstate.isconfirmed and sessionPassed and adxPassedBarbell and macroBear and msiSellOK and close[1] < open[1] and close[2] >= open[2] and movOK
+
+barbellFireBuy  = rawBarbellBuy  and (not useCooldownFilter or (bar_index - lastBarbellBuyBar  >= combinedCooldown))
+barbellFireSell = rawBarbellSell and (not useCooldownFilter or (bar_index - lastBarbellSellBar >= combinedCooldown))
+
+if barbellFireBuy
+    lastBarbellBuyBar := bar_index
+if barbellFireSell
+    lastBarbellSellBar := bar_index
+
+// Combined Mode
+var int lastCombinedBuyBar  = -9999
+var int lastCombinedSellBar = -9999
+
+rawCombinedBuy  = rawHybridBuy  or rawBarbellBuy
+rawCombinedSell = rawHybridSell or rawBarbellSell
+
+combinedFireBuy  = rawCombinedBuy  and (not useCooldownFilter or (bar_index - lastCombinedBuyBar  >= combinedCooldown))
+combinedFireSell = rawCombinedSell and (not useCooldownFilter or (bar_index - lastCombinedSellBar >= combinedCooldown))
+
+if combinedFireBuy
+    lastCombinedBuyBar := bar_index
+if combinedFireSell
+    lastCombinedSellBar := bar_index
+
+fireBuy  = sigMode == "HalfTrend + TIA Hybrid" ? hybridFireBuy  : (sigMode == "Price Action Barbell Breakout" ? barbellFireBuy  : combinedFireBuy)
+fireSell = sigMode == "HalfTrend + TIA Hybrid" ? hybridFireSell : (sigMode == "Price Action Barbell Breakout" ? barbellFireSell : combinedFireSell)
+
+// ============================================================================
+// 11. MSI TREND_HOLD EXIT
+// ============================================================================
+var bool inLong  = false
+var bool inShort = false
+
+if fireBuy
+    inLong  := true
+    inShort := false
+if fireSell
+    inLong  := false
+    inShort := true
+
+bool msiExitLong  = msiRule == "trend_hold" and inLong  and msiFlipDn
+bool msiExitShort = msiRule == "trend_hold" and inShort and msiFlipUp
+
+if msiExitLong or msiExitShort
+    inLong  := false
+    inShort := false
+
+// ============================================================================
+// 12. VISUAL ARROWS & ORDER A/B BOXES
+// ============================================================================
+float arrAtr = ta.atr(14)
+float buyY   = low  - arrAtr * arrow_dist
+float sellY  = high + arrAtr * arrow_dist
+
+plotshape(fireBuy  ? buyY  : na, "BUY Signal",  shape.triangleup,   location.absolute, color.green, size = size.normal, text = "BUY",  textcolor = color.white)
+plotshape(fireSell ? sellY : na, "SELL Signal", shape.triangledown, location.absolute, color.red,   size = size.normal, text = "SELL", textcolor = color.white)
+
+plotshape(msiExitLong  ? sellY : na, "MSI Exit Long",  shape.xcross, location.absolute, color.orange, size = size.small, text = "MSI EXIT", textcolor = color.orange)
+plotshape(msiExitShort ? buyY  : na, "MSI Exit Short", shape.xcross, location.absolute, color.orange, size = size.small, text = "MSI EXIT", textcolor = color.orange)
+
+if fireBuy
+    float entryPx = close
+    float tpPx    = entryPx + tpDist
+    float slPx    = entryPx - slDist
+    if showBoxA
+        box.new(bar_index, tpPx, bar_index + boxLen, entryPx, border_color = color.green, border_width = 1, bgcolor = color.new(color.green, 80), text = "A TP (+" + str.tostring(tpDist) + ")", text_color = color.green, text_size = size.small)
+        box.new(bar_index, entryPx, bar_index + boxLen, slPx, border_color = color.red, border_width = 1, bgcolor = color.new(color.red, 85), text = "A SL (-" + str.tostring(slDist) + ")", text_color = color.red, text_size = size.small)
+    if showBoxB
+        box.new(bar_index, entryPx, bar_index + boxLen * 2, slPx, border_color = color.orange, border_width = 1, bgcolor = color.new(color.orange, 88), text = "B SL (-" + str.tostring(slDist) + " | No TP)", text_color = color.orange, text_size = size.small)
+
+if fireSell
+    float entryPx = close
+    float tpPx    = entryPx - tpDist
+    float slPx    = entryPx + slDist
+    if showBoxA
+        box.new(bar_index, entryPx, bar_index + boxLen, tpPx, border_color = color.green, border_width = 1, bgcolor = color.new(color.green, 80), text = "A TP (+" + str.tostring(tpDist) + ")", text_color = color.green, text_size = size.small)
+        box.new(bar_index, slPx, bar_index + boxLen, entryPx, border_color = color.red, border_width = 1, bgcolor = color.new(color.red, 85), text = "A SL (-" + str.tostring(slDist) + ")", text_color = color.red, text_size = size.small)
+    if showBoxB
+        box.new(bar_index, slPx, bar_index + boxLen * 2, entryPx, border_color = color.orange, border_width = 1, bgcolor = color.new(color.orange, 88), text = "B SL (-" + str.tostring(slDist) + " | No TP)", text_color = color.orange, text_size = size.small)
+
+alertcondition(fireBuy,       title = "BUY Trigger",  message = "BUY on {{ticker}}! MSI-confirmed entry. Open 2 split units.")
+alertcondition(fireSell,      title = "SELL Trigger", message = "SELL on {{ticker}}! MSI-confirmed entry. Open 2 split units.")
+alertcondition(msiExitLong,   title = "MSI Exit Long", message = "MSI flipped bearish while LONG on {{ticker}}! Consider closing Unit B.")
+alertcondition(msiExitShort,  title = "MSI Exit Short",message = "MSI flipped bullish while SHORT on {{ticker}}! Consider closing Unit B.")
+
+// ============================================================================
+// 13. DASHBOARD
+// ============================================================================
+var table dash = table.new(position.top_right, 2, 12, bgcolor = color.new(color.black, 15), border_color = color.gray, border_width = 1)
+if barstate.islast
+    table.cell(dash, 0, 0, "MODE", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 0, modeSelector, text_color = isDefault ? color.lime : color.orange, text_size = size.small)
+
+    table.cell(dash, 0, 1, "SIGNAL", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 1, sigMode, text_color = color.aqua, text_size = size.small)
+
+    table.cell(dash, 0, 2, "ADX", text_color = color.yellow, text_size = size.small)
+    adxColor = adxVal >= math.min(minAdxHybrid, minAdxBarbell) ? color.green : color.red
+    table.cell(dash, 1, 2, str.tostring(adxVal, "#.1") + " (H:" + str.tostring(minAdxHybrid, "#") + " B:" + str.tostring(minAdxBarbell, "#") + ")", text_color = adxColor, text_size = size.small)
+
+    table.cell(dash, 0, 3, "TOXIC", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 3, exHours != "" ? exHours : "None", text_color = color.orange, text_size = size.small)
+
+    table.cell(dash, 0, 4, "MSI (H1)", text_color = color.yellow, text_size = size.small)
+    msiStatusTxt = not useMsiFilter ? "OFF" : (msiBull ? "BULL ✅" : "BEAR ❌")
+    msiStatusCol = not useMsiFilter ? color.gray : (msiBull ? color.green : color.red)
+    table.cell(dash, 1, 4, msiRule + " | " + msiStatusTxt, text_color = msiStatusCol, text_size = size.small)
+
+    table.cell(dash, 0, 5, "SL/TP/BE", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 5, str.tostring(slDist) + "/+" + str.tostring(tpDist) + "/+" + str.tostring(beLock), text_color = color.white, text_size = size.small)
+
+    table.cell(dash, 0, 6, "MSI CFG", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 6, str.tostring(msiMult, "#.0#") + "x ATR(" + str.tostring(msiAtrPeriod) + ")" + (effUseL2 ? " L2" : "") + (effUseL3 ? " L3" : ""), text_color = color.white, text_size = size.small)
+
+    table.cell(dash, 0, 7, "HT LEG", text_color = color.yellow, text_size = size.small)
+    htLegTxt = ht1_blue and ht2_blue ? "⬆ BULL" : (not ht1_blue and not ht2_blue ? "⬇ BEAR" : "⚖ MIXED")
+    htLegCol = ht1_blue and ht2_blue ? color.green : (not ht1_blue and not ht2_blue ? color.red : color.gray)
+    table.cell(dash, 1, 7, htLegTxt, text_color = htLegCol, text_size = size.small)
+
+    table.cell(dash, 0, 8, "TIA CLOUD", text_color = color.yellow, text_size = size.small)
+    tiaTxt = tia_bull ? "BULL ☁️" : "BEAR ☁️"
+    tiaCol = tia_bull ? color.green : color.red
+    table.cell(dash, 1, 8, tiaTxt, text_color = tiaCol, text_size = size.small)
+
+    table.cell(dash, 0, 9, "TIA MA", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 9, ma_type + "(" + str.tostring(ma_period) + ")", text_color = color.aqua, text_size = size.small)
+
+    table.cell(dash, 0, 10, "MACRO", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 10, useMacroFilter ? "ON" : "OFF", text_color = useMacroFilter ? color.green : color.gray, text_size = size.small)
+
+    table.cell(dash, 0, 11, "VERSION", text_color = color.yellow, text_size = size.small)
+    table.cell(dash, 1, 11, "ALMA40 v3", text_color = color.fuchsia, text_size = size.small)

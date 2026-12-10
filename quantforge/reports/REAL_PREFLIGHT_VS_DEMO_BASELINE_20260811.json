@@ -1,0 +1,236 @@
+{
+  "generated_utc": "2026-08-11T21:09:27.759162+00:00",
+  "feeds": {
+    "real": {
+      "source": "/home/user/uploads/QF_Preflight_PERIOD_M5_Rates.csv",
+      "rows_input": 14057,
+      "rows_valid": 14057,
+      "invalid_ohlc_removed": 0,
+      "cadence": "0 days 00:05:00",
+      "gaps_over_3x": 51,
+      "median_reported_spread": 22.0,
+      "data_hash": "8faef2a565015dd4",
+      "median_points": 22.0,
+      "mean_points": 23.944298214412747,
+      "p90_points": 22.0,
+      "p95_points": 47.0,
+      "p99_points": 49.0,
+      "max_points": 52.0,
+      "min_points": 12.0,
+      "pct_above_35": 8.13118019492068,
+      "pct_above_49": 0.8465533186312869,
+      "price_range": [
+        3943.91,
+        4541.52
+      ],
+      "time_range_utc": [
+        "2026-06-01 04:00:00+00:00",
+        "2026-08-11 11:05:00+00:00"
+      ],
+      "sessions_utc": {
+        "1": 602,
+        "2": 612,
+        "3": 612,
+        "4": 624,
+        "5": 624,
+        "6": 624,
+        "7": 624,
+        "8": 624,
+        "9": 624,
+        "10": 624,
+        "11": 614,
+        "12": 612,
+        "13": 612,
+        "14": 612,
+        "15": 612,
+        "16": 612,
+        "17": 612,
+        "18": 612,
+        "19": 612,
+        "20": 589,
+        "21": 588,
+        "22": 588,
+        "23": 588
+      }
+    },
+    "demo_recent": {
+      "source": "/home/user/quantforge/data/raw/XAUUSD_o_M5_202606010105_202607211355.csv",
+      "rows_input": 9987,
+      "rows_valid": 9987,
+      "invalid_ohlc_removed": 0,
+      "cadence": "0 days 00:05:00",
+      "gaps_over_3x": 36,
+      "median_reported_spread": 22.0,
+      "data_hash": "9cabc988691188c3",
+      "median_points": 22.0,
+      "mean_points": 23.92500250325423,
+      "p90_points": 22.0,
+      "p95_points": 47.0,
+      "p99_points": 49.0,
+      "max_points": 52.0,
+      "min_points": 12.0,
+      "pct_above_35": 8.100530689896866,
+      "pct_above_49": 0.6107940322419145,
+      "price_range": [
+        3943.91,
+        4546.05
+      ],
+      "time_range_utc": [
+        "2026-06-01 01:05:00+00:00",
+        "2026-07-21 13:55:00+00:00"
+      ]
+    },
+    "symbol_audit": {
+      "SYMBOL_DIGITS": "2.0000000000",
+      "SYMBOL_POINT": "0.0100000000",
+      "SYMBOL_TRADE_TICK_SIZE": "0.0100000000",
+      "SYMBOL_TRADE_TICK_VALUE": "1.0000000000",
+      "SYMBOL_TRADE_CONTRACT_SIZE": "100.0000000000",
+      "SYMBOL_VOLUME_MIN": "0.0100000000",
+      "SYMBOL_VOLUME_MAX": "100.0000000000",
+      "SYMBOL_VOLUME_STEP": "0.0100000000",
+      "SYMBOL_TRADE_STOPS_LEVEL": "0.0000000000",
+      "SYMBOL_TRADE_FREEZE_LEVEL": "0.0000000000",
+      "SYMBOL_SWAP_LONG": "-89.1360000000",
+      "SYMBOL_SWAP_SHORT": "3.4500000000",
+      "SYMBOL_MARGIN_INITIAL": "0.0000000000",
+      "SYMBOL_MARGIN_MAINTENANCE": "0.0000000000",
+      "SYMBOL_SWAP_MODE": "1",
+      "SYMBOL_SWAP_ROLLOVER3DAYS": "3",
+      "SYMBOL_TRADE_EXEMODE": "2",
+      "SYMBOL_FILLING_MODE": "1",
+      "SYMBOL_CURRENCY_PROFIT": "USD",
+      "SYMBOL_CURRENCY_MARGIN": "USD"
+    },
+    "tick_sample": {
+      "rows": 76720,
+      "time_msc_range": [
+        1786424751186,
+        1786446351223
+      ],
+      "bid_min": 4356.55,
+      "bid_max": 4435.07,
+      "spread_price_median": 0.2200000000002546,
+      "spread_price_mean": 0.2200000000000004,
+      "spread_price_min": 0.2199999999993451,
+      "spread_price_max": 0.2200000000002546
+    }
+  },
+  "signals": {
+    "mt5_vs_python_on_real_window": {
+      "py_signals": 194,
+      "mt5_signals": 191,
+      "exact_utc_match": 187,
+      "py_only": 7,
+      "mt5_only": 4,
+      "side_match_on_matched_utc": 187,
+      "side_mismatch": 0,
+      "ext_mean_abs_diff": 0.0012389579934754702,
+      "ext_max_abs_diff": 0.03133383677734369
+    },
+    "window_utc": [
+      "2026-06-01 17:45:00+00:00",
+      "2026-08-10 06:05:00+00:00"
+    ],
+    "mt5_dr_vs_python_on_demo_recent": {
+      "py_signals": 156,
+      "mt5_signals": 156,
+      "exact_utc_match": 156,
+      "py_only": 0,
+      "mt5_only": 0,
+      "side_match_on_matched_utc": 156,
+      "side_mismatch": 0,
+      "ext_mean_abs_diff": 1.908552928403126e-06,
+      "ext_max_abs_diff": 0.0002912383883904024
+    }
+  },
+  "ledger": {
+    "mt5_vs_python_on_demo_export": {
+      "py_trades": 142,
+      "mt5_trades": 142,
+      "exact_entry_match": 142,
+      "py_only": 0,
+      "mt5_only": 0,
+      "exit_time_match": 142,
+      "reason_match": 110,
+      "pnl_mean_abs_diff": 1.6975388231238688e-13,
+      "pnl_max_abs_diff": 9.094947017729282e-13,
+      "trades_within_1c": 142
+    },
+    "mt5_window_utc": [
+      "2026-06-01 17:45:00+00:00",
+      "2026-07-20 18:15:00+00:00"
+    ],
+    "feed_drift_shared_bars": 9952,
+    "feed_drift": {
+      "open_max_abs_diff": 1.5199999999999818,
+      "high_max_abs_diff": 0.25999999999976353,
+      "low_max_abs_diff": 1.4699999999998,
+      "close_max_abs_diff": 1.430000000000291,
+      "bars_with_close_diff_gt_10c": 125,
+      "bars_with_any_ohlc_diff": 1775
+    },
+    "python_full_real_mock_summary": {
+      "profile": "TRIPLE_SR_V1_2_2_SINGLE_VIRTUAL",
+      "trades": 184,
+      "return_pct": 51.412850000001264,
+      "max_drawdown_pct": 11.896840746940814,
+      "win_rate": 0.4782608695652174,
+      "profit_factor": 1.3631902598916346,
+      "total_swap_usd": 0.10350000000000001,
+      "rollover_events": 3,
+      "open_position_at_end": false,
+      "monthly_net_pct": 21.94930322407885,
+      "tpm": 78.55374275556422,
+      "signals": 202,
+      "exit_reasons": {
+        "stop": 123,
+        "stop_tie": 47,
+        "rollover_flat": 9,
+        "time": 5
+      }
+    },
+    "python_full_real_real_summary": {
+      "profile": "TRIPLE_SR_V1_2_2_SINGLE_VIRTUAL",
+      "trades": 184,
+      "return_pct": 51.54934999999941,
+      "max_drawdown_pct": 11.887908022335706,
+      "win_rate": 0.483695652173913,
+      "profit_factor": 1.364460902149307,
+      "total_swap_usd": 0.10350000000000001,
+      "rollover_events": 3,
+      "open_position_at_end": false,
+      "monthly_net_pct": 22.007578147372268,
+      "tpm": 78.55374275556422,
+      "signals": 202,
+      "exit_reasons": {
+        "stop": 123,
+        "stop_tie": 47,
+        "rollover_flat": 9,
+        "time": 5
+      }
+    },
+    "cost_mock": {
+      "spread": 0.35000000000000003,
+      "slippage": 0.03,
+      "commission_round_turn_per_lot": 10.0
+    },
+    "cost_real_median": {
+      "spread": 0.22,
+      "slippage": 0.03,
+      "commission_round_turn_per_lot": 10.0
+    },
+    "mt5_event_counts": {
+      "VIRTUAL_ENTRY": 142,
+      "VIRTUAL_EXIT_STOP": 132,
+      "RUNNER_ACTIVATED": 67,
+      "TRAIL_UPDATE": 54,
+      "SIGNAL_REJECT_ACTIVE": 13,
+      "VIRTUAL_EXIT_ROLLOVER_FLAT": 7,
+      "VIRTUAL_EXIT_TIME": 3,
+      "VIRTUAL_SWAP": 3,
+      "SIGNAL_REJECT_EXIT_SAME_BAR": 1
+    }
+  },
+  "screenshots": {}
+}

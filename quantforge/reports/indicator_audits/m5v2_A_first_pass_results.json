@@ -1,0 +1,83 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "All entry decisions use completed bar t-1; paper entry occurs at open t; stop-first intrabar rule; default risk 0.5%; this is not Pine parity certification.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 10249.98409995207,
+      "return_pct": 2.499840999520697,
+      "max_drawdown_pct": 20.373349555763888,
+      "trades": 869,
+      "open_position_at_end": false,
+      "win_rate": 0.35097813578826237,
+      "profit_factor": 1.008417121856971,
+      "avg_r": 0.005753373991992519,
+      "name": "HT2 only",
+      "signals": 5074,
+      "causality_pass": true,
+      "stress_2x_return": -8.582886174312442,
+      "stress_3x_return": -17.86460996443038,
+      "mc_p95_dd": 30.469952798717753
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8914.97071120783,
+      "return_pct": -10.850292887921697,
+      "max_drawdown_pct": 20.027732847691095,
+      "trades": 553,
+      "open_position_at_end": false,
+      "win_rate": 0.3309222423146474,
+      "profit_factor": 0.9386681905190591,
+      "avg_r": -0.03924156559826984,
+      "name": "HT2+ADX+CHOP+MOV",
+      "signals": 3632,
+      "causality_pass": true,
+      "stress_2x_return": -18.473900124061725,
+      "stress_3x_return": -19.676738100575207,
+      "mc_p95_dd": 28.82906695147652
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8387.383039886543,
+      "return_pct": -16.126169601134567,
+      "max_drawdown_pct": 20.103461299428616,
+      "trades": 538,
+      "open_position_at_end": false,
+      "win_rate": 0.3308550185873606,
+      "profit_factor": 0.898517805428468,
+      "avg_r": -0.05994858587782311,
+      "name": "Full stated filter set (+Donchian proxy)",
+      "signals": 1624,
+      "causality_pass": true,
+      "stress_2x_return": -17.59241101904476,
+      "stress_3x_return": -18.504900405077727,
+      "mc_p95_dd": 29.536846372965645
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8601.09785151065,
+      "return_pct": -13.989021484893494,
+      "max_drawdown_pct": 20.204011404557733,
+      "trades": 781,
+      "open_position_at_end": false,
+      "win_rate": 0.3380281690140845,
+      "profit_factor": 0.9409032209161869,
+      "avg_r": -0.03582335847603885,
+      "name": "HT2+ADX+CHOP (no movement)",
+      "signals": 4406,
+      "causality_pass": true,
+      "stress_2x_return": -19.27199147339006,
+      "stress_3x_return": -19.21220203283219,
+      "mc_p95_dd": 33.7148042909976
+    }
+  ]
+}

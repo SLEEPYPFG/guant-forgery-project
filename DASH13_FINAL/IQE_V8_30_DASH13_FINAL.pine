@@ -1,0 +1,589 @@
+//@version=6
+// ==============================================================================
+//  IQE DASH-13  FINAL  v1.500
+//  Engine: $18 yield + DEAD 4h/14 + M5 HT no-reverse. SL24 TP36. One seat.
+//  Size: 2-if-both TOGGLE default OFF. M30 HT AND H1 HT agree = 0.02 else 0.01.
+//
+//  Compound OFF (default):
+//      0.01 lot  (1 oz)  normally
+//      0.02 lot  (2 oz)  if M30 and H1 both agree
+//  Compound ON:
+//      2.4% of WORKING cash normally
+//      4.8% of WORKING cash if M30 and H1 both agree
+//      SL stays 24 points.  % is NOT used when compound is off.
+//
+//  Quarter 75/25 default OFF.
+//  M30/H1 never skip a ticket. M5 no-rev is the only gate.
+// ==============================================================================
+indicator("IQE DASH-13  FINAL", overlay = true,
+     max_lines_count  = 500,
+     max_labels_count = 500,
+     max_boxes_count  = 500)
+
+grpSz = "1) SIZE  — first settings"
+useBoth = input.bool(false, "Double lot if M30 and H1 agree",
+     tooltip = "CHECKED: 0.02 lot (or 4.8% if compound on) when M30 HT and H1 HT agree.  UNCHECKED: every ticket 0.01 lot, or 2.4% if compound on.",
+     group = grpSz)
+useCompound = input.bool(false, "Compound (percent of working cash)",
+     tooltip = "UNCHECKED: fixed 0.01 / 0.02 lots.  CHECKED: 2.4% of working, or 4.8% if Double-lot is also checked.",
+     group = grpSz)
+useQuarter  = input.bool(false, "Quarter 75/25", group = grpSz)
+startEquity = input.float(1000.0, "Working start $", group = grpSz)
+riskPct     = input.float(2.4, "Risk % of working (compound on)", minval = 0.1, step = 0.1, group = grpSz)
+contractOz  = input.float(100.0, "Oz per 1.00 lot", group = grpSz)
+minLot      = input.float(0.01, "Min lot", group = grpSz)
+lotStep     = input.float(0.01, "Lot step", group = grpSz)
+maxLot      = input.float(0.0,  "Max lot (0 = no cap)", minval = 0.0, step = 0.01, group = grpSz)
+periodDays  = input.int(90, "Quarter period days", minval = 1, group = grpSz)
+wdFrac      = input.float(0.75, "Quarter bank fraction", minval = 0.0, maxval = 1.0, group = grpSz)
+
+grpParam = "═══ STRATEGY PARAMS ═══"
+amplitude   = input.int(2,     "HalfTrend Amplitude",      minval = 1,   group = grpParam)
+minADX      = input.int(15,    "ADX Min (trend strength)", minval = 1,   group = grpParam)
+chopTh      = input.float(58.0,"Choppiness Max (trending only)", minval = 1.0, group = grpParam)
+movLB       = input.int(15,    "Movement Lookback (bars)", minval = 1,   group = grpParam)
+movMin      = input.float(9.0, "Movement Min (points)",    minval = 0.0, group = grpParam)
+cooldown    = input.int(5,     "Cooldown (bars)",          minval = 0,   group = grpParam)
+
+grpExec = "═══ EXECUTION ═══"
+spreadE   = input.float(0.30, "Spread Entry",           group = grpExec)
+slippage  = input.float(0.10, "Slippage",               group = grpExec)
+slDist    = input.float(24.0, "Stop Loss (pts)",        group = grpExec)
+tpDist    = input.float(36.0, "Unit-A TP (pts)",        group = grpExec)
+beDist    = input.float(1.0,  "BE distance (pts)",      group = grpExec)
+trailAdv  = input.float(3.0,  "Trail advance (pts)",    group = grpExec)
+trailSize = input.float(4.0,  "Trail step (pts)",       group = grpExec)
+minDist   = input.float(1.0,  "Min dist from peak",     group = grpExec)
+delayBars = input.int(7,      "Delay bars (TP->trail)", group = grpExec)
+
+grpYld = "═══ FINAL RULES ═══"
+useBleedUsd  = input.bool(true,  "Yield if loss ≥ $", group = grpYld)
+bleedUsd     = input.float(18.0, "Yield $", minval = 1.0, group = grpYld)
+noReverse    = input.bool(true,  "No reverse on M5 HT", group = grpYld)
+useDeadExit  = input.bool(true,  "DEAD: close sit, take first next ticket", group = grpYld)
+deadHours    = input.float(4.0,  "Dead after hours", minval = 0.25, step = 0.25, group = grpYld)
+deadRange    = input.float(14.0, "Dead if range since entry <", minval = 1.0, group = grpYld)
+
+grpDisp = "═══ TV COSTUME ═══"
+showHT2     = input.bool(true,  "HalfTrend line",            group = grpDisp)
+showCloud   = input.bool(true,  "HalfTrend cloud",           group = grpDisp)
+showBg      = input.bool(true,  "Bull / bear tint",          group = grpDisp)
+showOrders  = input.bool(true,  "BUY / SELL tickets",        group = grpDisp)
+showExits   = input.bool(true,  "Exit tags",                 group = grpDisp)
+showLevels  = input.bool(true,  "Entry + SL + TP + trail",   group = grpDisp)
+showYldLine = input.bool(true,  "Gold YLD $ line (not SL)",  group = grpDisp)
+showUwTint  = input.bool(true,  "Gold wash when underwater", group = grpDisp)
+showBoxes   = input.bool(true,  "Trade boxes",               group = grpDisp)
+showTp1Mark = input.bool(true,  "TP1 marker",                group = grpDisp)
+showDash    = input.bool(true,  "Dashboard",                 group = grpDisp)
+showGhost   = input.bool(false, "CHOP-blocked flips",        group = grpDisp)
+showSkip    = input.bool(false, "Yellow diamonds = skipped next ticket", group = grpDisp)
+showDead    = input.bool(true,  "Dead-band box",             group = grpDisp)
+ticketSize  = input.string("Normal", "Ticket size", options = ["Tiny", "Small", "Normal"], group = grpDisp)
+
+cBuy   = #089981
+cSell  = #F23645
+cTrail = #FF9800
+cEntry = #2962FF
+cGold  = #C9B037
+cPanel = #131722
+cMuted = #787B86
+sz = ticketSize == "Tiny" ? size.tiny : ticketSize == "Small" ? size.small : size.normal
+
+// ---- M5 HalfTrend (GATE) ----
+var int   tdir      = 0
+var int   nextTrend = 0
+var float maxLow    = na
+var float minHigh   = na
+var float ht2line   = na
+
+hma = ta.sma(high, amplitude)
+lma = ta.sma(low, amplitude)
+hiW = ta.highest(high, amplitude)
+loW = ta.lowest(low, amplitude)
+
+if bar_index >= amplitude
+    if nextTrend == 1
+        maxLow := math.max(loW, nz(maxLow, low))
+        if not na(hma) and hma < maxLow and close < low[1]
+            tdir := 1
+            nextTrend := 0
+            minHigh := high
+            ht2line := hiW
+        else
+            tdir := nz(tdir[1], 0)
+            ht2line := loW
+    else
+        minHigh := math.min(hiW, nz(minHigh, high))
+        if not na(lma) and lma > minHigh and close > high[1]
+            tdir := 0
+            nextTrend := 1
+            maxLow := low
+            ht2line := loW
+        else
+            tdir := nz(tdir[1], 0)
+            ht2line := hiW
+else
+    tdir := 0
+    ht2line := low
+
+bull = tdir == 0
+bear = tdir == 1
+htNowBull = tdir == 0
+htNowBear = tdir == 1
+ht2prev = tdir[1] == 0
+ht2bear = tdir[1] == 1
+
+// ---- M30 / H1 HalfTrend (SIZE only) ----
+htDirAmp2() =>
+    var int   d = 0
+    var int   nx = 0
+    var float ml = na
+    var float mh = na
+    hh_ = ta.sma(high, 2)
+    ll_ = ta.sma(low, 2)
+    hi2 = ta.highest(high, 2)
+    lo2 = ta.lowest(low, 2)
+    if bar_index >= 2
+        if nx == 1
+            ml := math.max(lo2, nz(ml, low))
+            if not na(hh_) and hh_ < ml and close < low[1]
+                d := 1
+                nx := 0
+                mh := high
+            else
+                d := nz(d[1], 0)
+        else
+            mh := math.min(hi2, nz(mh, high))
+            if not na(ll_) and ll_ > mh and close > high[1]
+                d := 0
+                nx := 1
+                ml := low
+            else
+                d := nz(d[1], 0)
+    d
+
+ht30 = request.security(syminfo.tickerid, "30", htDirAmp2(), lookahead = barmerge.lookahead_off)
+ht1h = request.security(syminfo.tickerid, "60", htDirAmp2(), lookahead = barmerge.lookahead_off)
+m30Bull = ht30 == 0
+h1Bull  = ht1h == 0
+
+[diPlus, diMinus, adx] = ta.dmi(14, 14)
+tr = math.max(high - low, math.max(math.abs(high - close[1]), math.abs(low - close[1])))
+atrSum = math.sum(tr, 14)
+hh = ta.highest(high, 14)
+ll = ta.lowest(low, 14)
+chop = hh == ll ? na : 100.0 * math.log10(atrSum / (hh - ll)) / math.log10(14.0)
+moveRange = ta.highest(high, movLB) - ta.lowest(low, movLB)
+
+adxOK  = na(adx[1]) ? true  : (adx[1]  >= minADX)
+chopOK = na(chop[1]) ? false : (chop[1] <  chopTh)
+movOK  = moveRange >= movMin
+fok    = adxOK and chopOK and movOK
+
+var int    pos          = 0
+var int    lastEntry    = 0
+var bool   hadBuy       = false
+var bool   hadSell      = false
+var float  entryP       = na
+var bool   tp1Hit       = false
+var int    tp1Bar       = 0
+var float  runnerPeak   = na
+var float  runnerValley = na
+var float  trailSL      = na
+var string lastExitWhy  = ""
+var float  runHH        = na
+var float  runLL        = na
+var float  deadSnapHH   = na
+var float  deadSnapLL   = na
+var int    deadSnapFrom = na
+var float  posOz        = 1.0
+var float  posLots      = 0.01
+var bool   posBoth      = false
+
+var float cash       = startEquity
+var float banked     = 0.0
+var float worstEq    = startEquity
+var float pStartCash = startEquity
+var int   pStartTime = 0
+var int   nTrades    = 0
+var int   nBoth      = 0
+var int   nBase      = 0
+
+bothOk(int side) =>
+    (side == 1 and m30Bull and h1Bull) or (side == -1 and not m30Bull and not h1Bull)
+
+lotsFor(int side) =>
+    isBoth = useBoth and bothOk(side)
+    not useCompound ? (isBoth ? 0.02 : 0.01) : math.max(minLot, math.min(maxLot > 0 ? maxLot : 999.0, math.round((cash * (riskPct / 100.0) * (isBoth ? 2.0 : 1.0) / (slDist * contractOz)) / lotStep) * lotStep))
+
+canEnter  = (bar_index >= 200) and ((bar_index - lastEntry) >= cooldown)
+wantLong  = ht2prev and not hadBuy  and (not noReverse or htNowBull)
+wantShort = ht2bear and not hadSell and (not noReverse or htNowBear)
+
+uPnL = (pos == 0 or tp1Hit) ? 0.0 : (close - entryP) * pos
+usdOk = useBleedUsd and (uPnL <= -bleedUsd)
+yieldFire = useBleedUsd and (not tp1Hit) and pos != 0 and canEnter and fok and ((pos == 1 and wantShort) or (pos == -1 and wantLong)) and usdOk
+
+periodMs = periodDays * 86400000.0
+if pStartTime == 0
+    pStartTime := time
+didPeriod = false
+if useQuarter and pStartTime != 0 and (time - pStartTime >= periodMs)
+    if pos != 0
+        cash := cash + (close - entryP) * pos * posOz
+        nTrades := nTrades + 1
+        lastExitWhy := "PERIOD"
+        pos := 0
+        didPeriod := true
+    profit = cash - pStartCash
+    if profit > 0
+        banked := banked + wdFrac * profit
+        cash := pStartCash + (1.0 - wdFrac) * profit
+    pStartCash := cash
+    pStartTime := time
+
+didYield = false
+if yieldFire
+    didYield := true
+    cash := cash + (close - entryP) * pos * posOz
+    nTrades := nTrades + 1
+    lastExitWhy := "YLD"
+    pos := 0
+    if ht2bear
+        hadBuy := false
+    if ht2prev
+        hadSell := false
+    if wantLong
+        pos := 1
+        lastEntry := bar_index
+        hadBuy := true
+        entryP := open + spreadE + slippage
+        tp1Hit := false
+        tp1Bar := bar_index
+        posBoth := useBoth and bothOk(1)
+        posLots := lotsFor(1)
+        posOz := posLots * contractOz
+        runnerPeak := high
+        trailSL := entryP + beDist
+        runHH := high
+        runLL := low
+        nBoth := posBoth ? nBoth + 1 : nBoth
+        nBase := posBoth ? nBase : nBase + 1
+    else if wantShort
+        pos := -1
+        lastEntry := bar_index
+        hadSell := true
+        entryP := open - spreadE - slippage
+        tp1Hit := false
+        tp1Bar := bar_index
+        posBoth := useBoth and bothOk(-1)
+        posLots := lotsFor(-1)
+        posOz := posLots * contractOz
+        runnerValley := low
+        trailSL := entryP - beDist
+        runHH := high
+        runLL := low
+        nBoth := posBoth ? nBoth + 1 : nBoth
+        nBase := posBoth ? nBase : nBase + 1
+    if ht2bear
+        hadBuy := false
+    if ht2prev
+        hadSell := false
+
+tfMin     = math.max(1.0, timeframe.in_seconds() / 60.0)
+deadBarsN = math.max(1, int(math.round(deadHours * 60.0 / tfMin)))
+if pos != 0 and not tp1Hit
+    runHH := math.max(nz(runHH, high), high)
+    runLL := math.min(nz(runLL, low), low)
+heldN  = pos != 0 ? bar_index - lastEntry + 1 : 0
+rngNow = pos != 0 and not na(runHH) ? runHH - runLL : 0.0
+deadFire = useDeadExit and (not tp1Hit) and pos != 0 and (not didYield) and heldN >= deadBarsN and rngNow < deadRange
+
+didDead = false
+if deadFire
+    didDead := true
+    cash := cash + (close - entryP) * pos * posOz
+    nTrades := nTrades + 1
+    lastExitWhy := "DEAD"
+    deadSnapHH := runHH
+    deadSnapLL := runLL
+    deadSnapFrom := lastEntry
+    pos := 0
+    if ht2bear
+        hadBuy := false
+    if ht2prev
+        hadSell := false
+
+skipSell = not didYield and not didDead and pos == 1 and canEnter and fok and wantShort
+skipBuy  = not didYield and not didDead and pos == -1 and canEnter and fok and wantLong
+skipWhy  = tp1Hit ? "SKIP runner" : "SKIP need -$" + str.tostring(bleedUsd, "#") + "  now " + str.tostring(uPnL, "#.0")
+
+if pos == 0 and canEnter and fok
+    if wantLong
+        pos := 1
+        lastEntry := bar_index
+        hadBuy := true
+        entryP := open + spreadE + slippage
+        tp1Hit := false
+        tp1Bar := bar_index
+        posBoth := useBoth and bothOk(1)
+        posLots := lotsFor(1)
+        posOz := posLots * contractOz
+        runnerPeak := high
+        trailSL := entryP + beDist
+        runHH := high
+        runLL := low
+        nBoth := posBoth ? nBoth + 1 : nBoth
+        nBase := posBoth ? nBase : nBase + 1
+    else if wantShort
+        pos := -1
+        lastEntry := bar_index
+        hadSell := true
+        entryP := open - spreadE - slippage
+        tp1Hit := false
+        tp1Bar := bar_index
+        posBoth := useBoth and bothOk(-1)
+        posLots := lotsFor(-1)
+        posOz := posLots * contractOz
+        runnerValley := low
+        trailSL := entryP - beDist
+        runHH := high
+        runLL := low
+        nBoth := posBoth ? nBoth + 1 : nBoth
+        nBase := posBoth ? nBase : nBase + 1
+    if ht2bear
+        hadBuy := false
+    if ht2prev
+        hadSell := false
+
+if pos == 1
+    if not tp1Hit
+        if low <= entryP - slDist and high >= entryP + tpDist
+            cash := cash + (entryP - slDist - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "TIE SL"
+            pos := 0
+        else if low <= entryP - slDist
+            cash := cash + (entryP - slDist - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "SL"
+            pos := 0
+        else if high >= entryP + tpDist
+            clip = posOz * 0.20
+            cash := cash + tpDist * clip
+            posOz := posOz - clip
+            tp1Hit := true
+            tp1Bar := bar_index
+            runnerPeak := high
+            trailSL := entryP + beDist
+    else
+        bs = bar_index - tp1Bar
+        runnerPeak := math.max(runnerPeak, high)
+        if bs >= delayBars
+            adv = runnerPeak - entryP
+            steps = adv >= trailAdv ? math.floor((adv - trailAdv) / trailAdv) + 1 : 0
+            newSL = entryP + beDist + steps * trailSize
+            trailSL := math.max(trailSL, newSL)
+            trailSL := math.min(trailSL, runnerPeak - minDist)
+        if low <= trailSL
+            cash := cash + (trailSL - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "TRAIL"
+            pos := 0
+        else if bs < delayBars and tdir[1] == 1
+            cash := cash + (close - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "HT"
+            pos := 0
+else if pos == -1
+    if not tp1Hit
+        if high >= entryP + slDist and low <= entryP - tpDist
+            cash := cash + (entryP + slDist - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "TIE SL"
+            pos := 0
+        else if high >= entryP + slDist
+            cash := cash + (entryP + slDist - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "SL"
+            pos := 0
+        else if low <= entryP - tpDist
+            clip = posOz * 0.20
+            cash := cash + tpDist * clip
+            posOz := posOz - clip
+            tp1Hit := true
+            tp1Bar := bar_index
+            runnerValley := low
+            trailSL := entryP - beDist
+    else
+        bs = bar_index - tp1Bar
+        runnerValley := math.min(runnerValley, low)
+        if bs >= delayBars
+            dec = entryP - runnerValley
+            steps = dec >= trailAdv ? math.floor((dec - trailAdv) / trailAdv) + 1 : 0
+            newSL = entryP - beDist - steps * trailSize
+            trailSL := math.min(trailSL, newSL)
+            trailSL := math.max(trailSL, runnerValley + minDist)
+        if high >= trailSL
+            cash := cash + (trailSL - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "TRAIL"
+            pos := 0
+        else if bs < delayBars and tdir[1] == 0
+            cash := cash + (close - entryP) * pos * posOz
+            nTrades := nTrades + 1
+            lastExitWhy := "HT"
+            pos := 0
+
+wp = pos == 0 ? close : (pos == 1 ? low : high)
+eqNow = pos == 0 ? cash : cash + (wp - entryP) * pos * posOz
+if eqNow < worstEq
+    worstEq := eqNow
+
+longSig  = (pos[1] == 0 and pos == 1) or (didYield and pos == 1) or (didDead and pos == 1)
+shortSig = (pos[1] == 0 and pos == -1) or (didYield and pos == -1) or (didDead and pos == -1)
+exitSig  = (pos[1] != 0 and pos == 0) or didYield or didDead or didPeriod
+exitLong = (pos[1] == 1) and exitSig
+exitShort= (pos[1] == -1) and exitSig
+tp1Edge  = tp1Hit and not tp1Hit[1] and pos != 0 and not didYield and not didDead
+
+htCol = bull ? cEntry : cSell
+pHT = plot(showHT2 ? ht2line : na, "HalfTrend", color = htCol, style = plot.style_linebr, linewidth = 3)
+pMid = plot(showCloud ? (ht2line + close) * 0.5 : na, "HT mid", display = display.none, editable = false)
+fill(pHT, pMid, color = showCloud ? (bull ? color.new(cEntry, 88) : color.new(cSell, 88)) : na, title = "HT cloud")
+
+uShow = (pos == 0 or tp1Hit) ? 0.0 : (close - entryP) * pos
+underwater = pos != 0 and not tp1Hit and uShow < 0
+bgcolor(showUwTint and underwater ? color.new(cGold, 88) : showBg ? (bull ? color.new(cBuy, 94) : color.new(cSell, 94)) : na)
+
+fmtPx(float x) => str.tostring(x, format.mintick)
+hardSL = pos == 1 ? entryP - slDist : pos == -1 ? entryP + slDist : na
+unitTP = pos == 1 ? entryP + tpDist : pos == -1 ? entryP - tpDist : na
+yldPx  = pos == 1 ? entryP - bleedUsd : pos == -1 ? entryP + bleedUsd : na
+
+plot(showLevels and pos != 0 ? entryP : na, "Entry", color = cEntry, style = plot.style_steplinebr, linewidth = 2)
+plot(showLevels and pos != 0 and not tp1Hit ? hardSL : na, "Hard SL $24", color = cSell, style = plot.style_steplinebr, linewidth = 2)
+plot(showYldLine and useBleedUsd and pos != 0 and not tp1Hit ? yldPx : na, "YLD $ (not SL)", color = cGold, style = plot.style_steplinebr, linewidth = 2)
+plot(showLevels and pos != 0 and not tp1Hit ? unitTP : na, "Unit-A TP", color = cBuy, style = plot.style_steplinebr, linewidth = 1)
+plot(showLevels and pos != 0 and tp1Hit ? trailSL : na, "Trail SL", color = cTrail, style = plot.style_steplinebr, linewidth = 2)
+
+plotshape(showOrders and longSig  ? low  : na, title = "BUY arrow",  style = shape.triangleup,   location = location.belowbar, color = cBuy,  size = size.tiny)
+plotshape(showOrders and shortSig ? high : na, title = "SELL arrow", style = shape.triangledown, location = location.abovebar, color = cSell, size = size.tiny)
+plotshape(showSkip and skipBuy  ? low  : na, title = "NEXT BUY skipped",  style = shape.diamond, location = location.belowbar, color = cGold, size = size.tiny)
+plotshape(showSkip and skipSell ? high : na, title = "NEXT SELL skipped", style = shape.diamond, location = location.abovebar, color = cGold, size = size.tiny)
+
+szTxt = useCompound ? (posBoth ? "4.8%" : "2.4%") + "  " + str.tostring(posLots, "#.##") + " lot" : (posBoth ? "0.02 lot BOTH" : "0.01 lot")
+
+if showOrders and longSig
+    label.new(bar_index, low,
+         "BUY  " + fmtPx(entryP) + "  " + szTxt + "\nSL " + fmtPx(entryP - slDist) + "   TP " + fmtPx(entryP + tpDist) + "\nYLD " + fmtPx(entryP - bleedUsd) + "  (not SL)",
+         style = label.style_label_up, color = cBuy, textcolor = color.white, size = sz)
+if showOrders and shortSig
+    label.new(bar_index, high,
+         "SELL  " + fmtPx(entryP) + "  " + szTxt + "\nSL " + fmtPx(entryP + slDist) + "   TP " + fmtPx(entryP - tpDist) + "\nYLD " + fmtPx(entryP + bleedUsd) + "  (not SL)",
+         style = label.style_label_down, color = cSell, textcolor = color.white, size = sz)
+
+if showTp1Mark and tp1Edge
+    label.new(bar_index, pos == 1 ? entryP + tpDist : entryP - tpDist, "TP1  20%",
+         style = pos == 1 ? label.style_label_down : label.style_label_up,
+         color = cGold, textcolor = color.black, size = size.small)
+
+var label yldTag = na
+if not na(yldTag)
+    label.delete(yldTag)
+if showYldLine and useBleedUsd and pos != 0 and not tp1Hit
+    yldTag := label.new(bar_index, yldPx,
+         "YLD $" + str.tostring(bleedUsd, "#") + "  (seat, not SL)",
+         style = pos == 1 ? label.style_label_upper_right : label.style_label_lower_right,
+         color = cGold, textcolor = color.black, size = size.small)
+
+if showExits and exitSig
+    col = lastExitWhy == "TRAIL" ? cTrail : lastExitWhy == "HT" ? cEntry : lastExitWhy == "YLD" ? cGold : lastExitWhy == "DEAD" ? cMuted : cSell
+    label.new(bar_index, exitLong ? high : low, lastExitWhy,
+         style = exitLong ? label.style_label_down : label.style_label_up,
+         color = col, textcolor = (lastExitWhy == "YLD" or lastExitWhy == "DEAD") ? color.black : color.white, size = sz)
+
+var box bxTrade = na
+if longSig or shortSig
+    if not na(bxTrade)
+        box.delete(bxTrade)
+    col = longSig ? cBuy : cSell
+    top = math.max(entryP, math.max(nz(hardSL, entryP), nz(unitTP, entryP)))
+    bot = math.min(entryP, math.min(nz(hardSL, entryP), nz(unitTP, entryP)))
+    if showBoxes
+        bxTrade := box.new(bar_index, top, bar_index, bot, bgcolor = color.new(col, 90), border_color = color.new(col, 45), border_width = 1)
+if showBoxes and pos != 0 and not na(bxTrade)
+    box.set_right(bxTrade, bar_index)
+
+deadNow = showDead and pos != 0 and not tp1Hit and heldN >= deadBarsN and rngNow < deadRange
+var box bxDead = na
+if didDead and showDead and not na(deadSnapFrom)
+    bxDead := box.new(deadSnapFrom, deadSnapHH, bar_index, deadSnapLL,
+         bgcolor = color.new(cMuted, 72), border_color = cMuted, border_width = 2,
+         border_style = line.style_dashed)
+if not deadNow and not didDead
+    bxDead := na
+
+bullFlip = bull and not bull[1]
+bearFlip = bear and not bear[1]
+ghostChop = adxOK and movOK and (not chopOK)
+plotshape(showGhost and ghostChop and bullFlip ? low  : na, title = "CHOP block LONG",  style = shape.xcross, location = location.belowbar, color = cMuted, size = size.small)
+plotshape(showGhost and ghostChop and bearFlip ? high : na, title = "CHOP block SHORT", style = shape.xcross, location = location.abovebar, color = cMuted, size = size.small)
+
+cdOK      = (bar_index - lastEntry) >= cooldown
+htWith    = pos == 0 ? true : (pos == 1 and htNowBull) or (pos == -1 and htNowBear)
+againstHT = pos != 0 and not htWith
+moneyOk   = (pos != 0 and not tp1Hit) and usdOk
+oppArmed  = (pos == 1 and wantShort) or (pos == -1 and wantLong)
+sigArmed  = canEnter and fok and oppArmed
+enterBuy  = (pos == 0) and canEnter and fok and wantLong
+enterSell = (pos == 0) and canEnter and fok and wantShort
+act = enterBuy ? "ENTER BUY" : enterSell ? "ENTER SELL" : didDead ? "DON'T HOLD — DEAD, first ticket" : didYield and pos == 1 ? "DON'T HOLD — TAKE BUY" : didYield and pos == -1 ? "DON'T HOLD — TAKE SELL" : didYield ? "DON'T HOLD" : pos != 0 and tp1Hit ? "HOLD runner" : pos != 0 and sigArmed and moneyOk ? (wantShort ? "DON'T HOLD — TAKE SELL" : "DON'T HOLD — TAKE BUY") : pos != 0 and sigArmed ? "HOLD — next ticket, need -$18" : pos != 0 and againstHT ? "HOLD — against HT" : pos != 0 ? "HOLD" : "FLAT — wait"
+
+nxtBoth = useBoth and (enterBuy ? bothOk(1) : enterSell ? bothOk(-1) : posBoth)
+nxtLots = enterBuy ? lotsFor(1) : enterSell ? lotsFor(-1) : posLots
+nxtRisk = useCompound ? (nxtBoth ? riskPct * 2.0 : riskPct) : riskPct
+
+var table dash = table.new(position.top_right, 2, 17, bgcolor = color.new(cPanel, 12), border_color = color.new(cGold, 40), border_width = 1, frame_color = color.new(cGold, 40), frame_width = 1)
+cell(int r, string a, string b, color bc) =>
+    table.cell(dash, 0, r, a, text_color = cMuted, text_halign = text.align_left, text_size = size.small)
+    table.cell(dash, 1, r, b, text_color = bc,     text_halign = text.align_right, text_size = size.small)
+tk(bool ok) => ok ? " ✓" : " ✗"
+
+if barstate.islast and showDash
+    adxV  = nz(adx[1], 0)
+    chopV = nz(chop[1], 0)
+    posTxt = pos == 1 ? "LONG" : pos == -1 ? "SHORT" : "FLAT"
+    posCol = pos == 1 ? cBuy : pos == -1 ? cSell : cMuted
+    actCol = str.startswith(act, "ENTER") ? cBuy : str.startswith(act, "DON'T") ? cGold : str.startswith(act, "HOLD") ? cTrail : cMuted
+    table.cell(dash, 0, 0, "DASH-13 FINAL", text_color = cGold, text_size = size.normal)
+    table.cell(dash, 1, 0, (useCompound ? "2.4%" : "0.01") + (useBoth ? " / 2× if both" : "  all 1×"), text_color = color.white, text_size = size.small)
+    cell(1, "Compound", useCompound ? "ON  % of working" : "OFF  fixed lots", useCompound ? cTrail : cMuted)
+    cell(2, "M30 / H1", (m30Bull ? "BULL" : "BEAR") + " / " + (h1Bull ? "BULL" : "BEAR"), cMuted)
+    cell(3, "2× if both", useBoth ? (nxtBoth ? "ON  YES this ticket" : "ON  no this ticket") : "OFF  all 1×", useBoth ? (nxtBoth ? cBuy : cMuted) : cMuted)
+    cell(4, "Size",     useCompound ? str.tostring(nxtRisk, "#.#") + "%  " + str.tostring(nxtLots, "#.##") + " lot" : str.tostring(nxtLots, "#.##") + " lot", cGold)
+    cell(5, "Quarter",  useQuarter ? "ON  75/25  banked $" + str.tostring(banked, "#") : "OFF", useQuarter ? cTrail : cMuted)
+    cell(6, "Working",  "$" + str.tostring(cash, "#") + "  worst $" + str.tostring(worstEq, "#"), worstEq < 900 ? cSell : cBuy)
+    cell(7, "Trend M5", htNowBull ? "BULL" : "BEAR", htNowBull ? cBuy : cSell)
+    cell(8, "Position", posTxt, posCol)
+    cell(9, "ADX",      str.tostring(adxV, "#.1") + tk(adxOK), adxOK ? cBuy : cSell)
+    cell(10, "CHOP",    str.tostring(chopV, "#.1") + tk(chopOK), chopOK ? cBuy : cSell)
+    cell(11, "MOVE",    str.tostring(moveRange, "#.1") + tk(movOK), movOK ? cBuy : cSell)
+    if pos != 0
+        slNow = tp1Hit ? trailSL : (pos == 1 ? entryP - slDist : entryP + slDist)
+        cell(12, "Entry", fmtPx(entryP) + "  " + str.tostring(posLots, "#.##") + " lot", cEntry)
+        cell(13, tp1Hit ? "Trail" : "SL $24", fmtPx(slNow), tp1Hit ? cTrail : cSell)
+    else
+        cell(12, "Entry", "—", cMuted)
+        cell(13, "SL $24", "—", cMuted)
+    cell(14, "n  1× / 2×", str.tostring(nTrades) + "   " + str.tostring(nBase) + " / " + str.tostring(nBoth), cMuted)
+    table.cell(dash, 0, 15, "ACTION", text_color = cGold, text_size = size.normal)
+    table.cell(dash, 1, 15, act, text_color = actCol, text_size = size.normal)
+    cell(16, "Rules", "$18  DEAD 4h/14  M5 no-rev", cGold)
+
+alertcondition(longSig,  "DASH-13 BUY",   "DASH-13 BUY")
+alertcondition(shortSig, "DASH-13 SELL",  "DASH-13 SELL")
+alertcondition(exitSig,  "DASH-13 EXIT",  "DASH-13 EXIT")
+alertcondition(didYield, "DASH-13 YIELD", "DASH-13 YIELD")
+alertcondition(didDead,  "DASH-13 DEAD",  "DASH-13 DEAD")

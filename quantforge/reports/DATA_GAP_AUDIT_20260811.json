@@ -1,0 +1,1995 @@
+{
+  "generated_utc": "2026-08-11T22:27:19.172026+00:00",
+  "data_files": [
+    {
+      "name": "GOLD h1.txt",
+      "size_kb": 1771.3,
+      "head_sha": "14a4ecf4154a6b14",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2021.06.21\t01:00:00\t1768.64\t1769.90\t1767.27\t1768.55\t2095\t0\t5"
+      },
+      "rows": 29583,
+      "first": "2021-06-21 01:00:00+00:00",
+      "last": "2026-06-23 01:00:00+00:00",
+      "close_min": 1616.69,
+      "close_max": 5562.48
+    },
+    {
+      "name": "GOLD m1.txt",
+      "size_kb": 5948.5,
+      "head_sha": "d7d4b78a2f86e888",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2026.03.11\t01:07:00\t5194.60\t5196.54\t5191.93\t5193.72\t160\t0\t42"
+      },
+      "rows": 100000,
+      "first": "2026-03-11 01:07:00+00:00",
+      "last": "2026-06-23 01:11:00+00:00",
+      "close_min": 4024.58,
+      "close_max": 5221.81
+    },
+    {
+      "name": "GOLD m15.txt",
+      "size_kb": 5947.6,
+      "head_sha": "fa844714f9ca1d89",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2022.03.25\t18:15:00\t1958.59\t1958.77\t1955.55\t1956.77\t2070\t0\t0"
+      },
+      "rows": 100028,
+      "first": "2022-03-25 18:15:00+00:00",
+      "last": "2026-06-23 01:00:00+00:00",
+      "close_min": 1616.69,
+      "close_max": 5586.0
+    },
+    {
+      "name": "GOLD m30.txt",
+      "size_kb": 3524.0,
+      "head_sha": "31a930dec327dbd9",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2021.06.21\t01:00:00\t1768.64\t1769.79\t1767.27\t1768.76\t1215\t0\t7"
+      },
+      "rows": 59124,
+      "first": "2021-06-21 01:00:00+00:00",
+      "last": "2026-06-23 01:00:00+00:00",
+      "close_min": 1616.69,
+      "close_max": 5586.0
+    },
+    {
+      "name": "GOLD m5.txt",
+      "size_kb": 5921.6,
+      "head_sha": "5f9ad7d089a3a3a3",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2025.01.22\t10:35:00\t2751.85\t2753.32\t2750.72\t2752.66\t992\t0\t6"
+      },
+      "rows": 100022,
+      "first": "2025-01-22 10:35:00+00:00",
+      "last": "2026-06-23 01:10:00+00:00",
+      "close_min": 2731.05,
+      "close_max": 5587.66
+    },
+    {
+      "name": "GOLD_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 4.3,
+      "head_sha": "91a4df84b463f10f",
+      "cols": [
+        "**Document Version:** 9.0 (V7.1 LR Slope Breakthrough Edition)  "
+      ],
+      "head0": {
+        "**Document Version:** 9.0 (V7.1 LR Slope Breakthrough Edition)  ": "**Target Asset:** Gold (XAUUSD / GC Futures)  "
+      },
+      "format": "mt5-txt",
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 4, saw 3\n"
+    },
+    {
+      "name": "GOLD_4WAY_COMPARISON_REPORT_ARCHIVE.txt",
+      "size_kb": 4.4,
+      "head_sha": "d8bc2f1e37785f1b",
+      "cols": [
+        "**Document Version:** 8.0 (Master 3-Tier Deposit Suite & TIA HMA 52 Cloud Edition)  "
+      ],
+      "head0": {
+        "**Document Version:** 8.0 (Master 3-Tier Deposit Suite & TIA HMA 52 Cloud Edition)  ": "**Target Asset:** Gold (XAUUSD / GC Futures)  "
+      },
+      "format": "mt5-txt",
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 4, saw 4\n"
+    },
+    {
+      "name": "GOLD_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 6.0,
+      "head_sha": "f7dcca040de0d91a",
+      "cols": [
+        "**Document Version:** 14.0 (V7.1 LR Slope Breakthrough Edition)  "
+      ],
+      "head0": {
+        "**Document Version:** 14.0 (V7.1 LR Slope Breakthrough Edition)  ": "**Target Asset:** Gold (XAUUSD / GC Futures)  "
+      },
+      "format": "mt5-txt",
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 36, saw 2\n"
+    },
+    {
+      "name": "GOLD_DATA_VALIDATOR.txt",
+      "size_kb": 5.5,
+      "head_sha": "7f8a656ab26038ae",
+      "cols": [
+        "\"\nGold Market Data Validator & Standardizer\nExpects: CSV/TXT with time, open, high, low, close, (volume/tickvol)\nHandles: MT5 exports, TradingView exports, duplicate timestamps, gaps\n\""
+      ],
+      "head0": {
+        "\"\nGold Market Data Validator & Standardizer\nExpects: CSV/TXT with time, open, high, low, close, (volume/tickvol)\nHandles: MT5 exports, TradingView exports, duplicate timestamps, gaps\n\"": "import pandas as pd"
+      },
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 64, saw 2\n"
+    },
+    {
+      "name": "GOLD_DATA_VALIDATOR_V2.txt",
+      "size_kb": 4.7,
+      "head_sha": "00f2d95211eda6cf",
+      "cols": [
+        "\"\nGold Data Validator V2 - Fixes ffill deprecated, adds gap detection, parquet fallback to csv\n\""
+      ],
+      "head0": {
+        "\"\nGold Data Validator V2 - Fixes ffill deprecated, adds gap detection, parquet fallback to csv\n\"": "import pandas as pd"
+      },
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 56, saw 3\n"
+    },
+    {
+      "name": "GOLD_DATA_VALIDATOR_V3.txt",
+      "size_kb": 7.6,
+      "head_sha": "6ac7bafe9c659b79",
+      "cols": [
+        "\"\nGold Data Validator V3 - Handles MT5 tab format <DATE> <TIME> <OPEN> etc\n- Strip <>\n- Combine DATE+TIME\n- Handles YYYY.MM.DD\n- Memory safe, parquet fallback\n- Gap detection, ATR Wilder\n\""
+      ],
+      "head0": {
+        "\"\nGold Data Validator V3 - Handles MT5 tab format <DATE> <TIME> <OPEN> etc\n- Strip <>\n- Combine DATE+TIME\n- Handles YYYY.MM.DD\n- Memory safe, parquet fallback\n- Gap detection, ATR Wilder\n\"": "import pandas as pd"
+      },
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 27, saw 2\n"
+    },
+    {
+      "name": "GOLD_V72_4VERSION_FINAL_RULES.txt",
+      "size_kb": 9.6,
+      "head_sha": "3eaf9efbe013be38",
+      "cols": [
+        "# GOLD (XAUUSD) V7.2 \u2014 4-VERSION FINAL CHAMPION STRATEGY"
+      ],
+      "head0": {
+        "# GOLD (XAUUSD) V7.2 \u2014 4-VERSION FINAL CHAMPION STRATEGY": 22.0
+      },
+      "load_error": "Missing OHLC fields: ['time', 'open', 'high', 'low', 'close']; found ['# gold (xauusd) v7.2 \u2014 4-version final champion s"
+    },
+    {
+      "name": "GOLD_V72_4VERSION_SL16_26_FINAL.txt",
+      "size_kb": 6.0,
+      "head_sha": "58396db95bb791ca",
+      "cols": [
+        "# GOLD (XAUUSD) V7.2 \u2014 4-VERSION FINAL (SL 16-26)"
+      ],
+      "head0": {
+        "# GOLD (XAUUSD) V7.2 \u2014 4-VERSION FINAL (SL 16-26)": "022 bars** | **SL constrained to 16-26**"
+      },
+      "load_error": "Missing OHLC fields: ['time', 'open', 'high', 'low', 'close']; found ['# gold (xauusd) v7.2 \u2014 4-version final (sl 16-26)"
+    },
+    {
+      "name": "GOLD_V72_FINAL_30_40_RULES.txt",
+      "size_kb": 7.2,
+      "head_sha": "a8bbb27faccde78f",
+      "cols": [
+        "# GOLD (XAUUSD) V7.2 \u2014 FINAL STRATEGY RULES: 30% & 40% MONTHLY"
+      ],
+      "head0": {
+        "# GOLD (XAUUSD) V7.2 \u2014 FINAL STRATEGY RULES: 30% & 40% MONTHLY": "022 bars** | **16 months**"
+      },
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 210, saw 2\n"
+    },
+    {
+      "name": "GOLD_V72_FINAL_RULES.txt",
+      "size_kb": 14.0,
+      "head_sha": "881e1402acb77dd2",
+      "cols": [
+        "**Document Version:** 1.0 (V7.2 Final Stack)  "
+      ],
+      "head0": {
+        "**Document Version:** 1.0 (V7.2 Final Stack)  ": "**Date:** 2026-07-18  "
+      },
+      "format": "mt5-txt",
+      "load_error": "Error tokenizing data. C error: Expected 1 fields in line 118, saw 4\n"
+    },
+    {
+      "name": "QF_Preflight_PERIOD_M5_Rates.csv",
+      "size_kb": 1059.0,
+      "head_sha": "6470e12319d39e18",
+      "cols": [
+        "server_bar_open",
+        "symbol",
+        "timeframe",
+        "open",
+        "high",
+        "low",
+        "close",
+        "tick_volume",
+        "spread_points",
+        "real_volume"
+      ],
+      "head0": {
+        "server_bar_open": "2026.06.01 04:00",
+        "symbol": "XAUUSD_o",
+        "timeframe": "PERIOD_M5",
+        "open": 4540.82,
+        "high": 4541.52,
+        "low": 4531.81,
+        "close": 4534.3,
+        "tick_volume": 1367,
+        "spread_points": 22,
+        "real_volume": 0
+      },
+      "rows": 14057,
+      "first": "2026-06-01 04:00:00+00:00",
+      "last": "2026-08-11 11:05:00+00:00",
+      "close_min": 3957.47,
+      "close_max": 4539.96,
+      "median_spread": 22.0
+    },
+    {
+      "name": "QF_Preflight_SymbolAudit.csv",
+      "size_kb": 1.6,
+      "head_sha": "9851442f3db03fb8",
+      "cols": [
+        "captured_server_time",
+        "captured_gmt_time",
+        "symbol",
+        "property",
+        "value"
+      ],
+      "head0": {
+        "captured_server_time": "2026.08.11 11:05:50",
+        "captured_gmt_time": "2026.08.11 08:05:50",
+        "symbol": "XAUUSD_o",
+        "property": "SYMBOL_DIGITS",
+        "value": 2.0
+      }
+    },
+    {
+      "name": "QF_Preflight_Ticks.csv",
+      "size_kb": 5229.7,
+      "head_sha": "213750439f487971",
+      "cols": [
+        "server_tick_time_msc",
+        "symbol",
+        "bid",
+        "ask",
+        "last",
+        "volume",
+        "flags",
+        "spread_price"
+      ],
+      "head0": {
+        "server_tick_time_msc": 1786424751186,
+        "symbol": "XAUUSD_o",
+        "bid": 4426.24,
+        "ask": 4426.46,
+        "last": 0.0,
+        "volume": 0,
+        "flags": 1158,
+        "spread_price": 0.2200000000002546
+      }
+    },
+    {
+      "name": "QF_Triple_SR_V1_2_DateRangeBackfill.csv",
+      "size_kb": 31.8,
+      "head_sha": "54131348c159bad5",
+      "cols": [
+        "candidate",
+        "signal_id",
+        "symbol",
+        "timeframe",
+        "action",
+        "direction",
+        "decision_server_open",
+        "decision_utc_open",
+        "entry_eligible_server_open",
+        "entry_eligible_utc_open",
+        "tia_extension_atr",
+        "body_atr",
+        "movement_atr",
+        "source"
+      ],
+      "head0": {
+        "candidate": "TRIPLE_SR_V1_2",
+        "signal_id": 1,
+        "symbol": "XAUUSD_o",
+        "timeframe": "M5",
+        "action": "ENTRY_CANDIDATE",
+        "direction": "LONG",
+        "decision_server_open": "2026.06.01 20:40",
+        "decision_utc_open": "2026.06.01 17:40",
+        "entry_eligible_server_open": "2026.06.01 20:45",
+        "entry_eligible_utc_open": "2026.06.01 17:45",
+        "tia_extension_atr": 0.8044328909726596,
+        "body_atr": 1.6342669392901523,
+        "movement_atr": 3.780654394118093,
+        "source": "LiteFinance MT5 stored history"
+      },
+      "rows": 156
+    },
+    {
+      "name": "QF_Triple_SR_V1_2_HistoricalBackfill.csv",
+      "size_kb": 7.3,
+      "head_sha": "030820c9cf1e3c82",
+      "cols": [
+        "candidate",
+        "signal_id",
+        "symbol",
+        "timeframe",
+        "action",
+        "direction",
+        "decision_server_open",
+        "decision_utc_open",
+        "entry_eligible_server_open",
+        "entry_eligible_utc_open",
+        "tia_extension_atr",
+        "body_atr",
+        "movement_atr",
+        "source"
+      ],
+      "head0": {
+        "candidate": "TRIPLE_SR_V1_2",
+        "signal_id": 1,
+        "symbol": "XAUUSD_o",
+        "timeframe": "M5",
+        "action": "ENTRY_CANDIDATE",
+        "direction": "SHORT",
+        "decision_server_open": "2026.07.27 20:05",
+        "decision_utc_open": "2026.07.27 17:05",
+        "entry_eligible_server_open": "2026.07.27 20:10",
+        "entry_eligible_utc_open": "2026.07.27 17:10",
+        "tia_extension_atr": 0.649080374459629,
+        "body_atr": 0.2767747336608079,
+        "movement_atr": 4.823450272943153,
+        "source": "LiteFinance MT5 stored history"
+      },
+      "rows": 35
+    },
+    {
+      "name": "QF_Triple_SR_V1_2_VirtualBackfill.csv",
+      "size_kb": 45.6,
+      "head_sha": "1774bacf40d7f5e9",
+      "cols": [
+        "event",
+        "server_time",
+        "utc_time",
+        "side",
+        "virtual_price",
+        "entry",
+        "stop",
+        "bars",
+        "runner",
+        "note"
+      ],
+      "head0": {
+        "event": "VIRTUAL_ENTRY",
+        "server_time": "2026.06.01 20:45",
+        "utc_time": "2026.06.01 17:45",
+        "side": "LONG",
+        "virtual_price": 4491.725,
+        "entry": 4491.725,
+        "stop": 4475.725,
+        "bars": 0,
+        "runner": false,
+        "note": "extension=0.804433"
+      },
+      "rows": 422
+    },
+    {
+      "name": "XAUUSD_o_H1_202606010100_202607211300.csv",
+      "size_kb": 51.2,
+      "head_sha": "9a5d5ddba86f916b",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2026.06.01\t01:00:00\t4521.42\t4540.23\t4520.13\t4535.12\t6792\t0\t47"
+      },
+      "rows_mt5": 833
+    },
+    {
+      "name": "XAUUSD_o_M15_202606010100_202607211345.csv",
+      "size_kb": 201.8,
+      "head_sha": "52f67a19f92efe66",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2026.06.01\t01:00:00\t4521.42\t4535.17\t4520.13\t4534.59\t1516\t0\t47"
+      },
+      "rows_mt5": 3332
+    },
+    {
+      "name": "XAUUSD_o_M30_202606010100_202607211330.csv",
+      "size_kb": 101.2,
+      "head_sha": "ce47e04b69f10707",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2026.06.01\t01:00:00\t4521.42\t4536.40\t4520.13\t4533.02\t3698\t0\t47"
+      },
+      "rows_mt5": 1666
+    },
+    {
+      "name": "XAUUSD_o_M5_202606010105_202607211355.csv",
+      "size_kb": 600.5,
+      "head_sha": "76ed8e3bfabeea4e",
+      "cols": [
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
+      ],
+      "head0": {
+        "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>": "2026.06.01\t01:05:00\t4521.42\t4527.15\t4520.13\t4525.64\t610\t0\t47"
+      },
+      "rows_mt5": 9986
+    }
+  ],
+  "missing_from_validated_manifest": [
+    "QF_Preflight_PERIOD_M5_Rates.csv",
+    "QF_Preflight_SymbolAudit.csv",
+    "QF_Preflight_Ticks.csv",
+    "QF_Triple_SR_V1_2_DateRangeBackfill.csv",
+    "QF_Triple_SR_V1_2_HistoricalBackfill.csv",
+    "QF_Triple_SR_V1_2_VirtualBackfill.csv"
+  ],
+  "textual_research_docs": [
+    {
+      "name": "00_PROMPT_MASTER.txt",
+      "size_kb": 7.8,
+      "head_sha": "98fe0aefae2be48d",
+      "is_research_doc": true
+    },
+    {
+      "name": "00_PROMPT_MASTER_RECOVERY.txt",
+      "size_kb": 7.8,
+      "head_sha": "98fe0aefae2be48d",
+      "is_research_doc": true
+    },
+    {
+      "name": "3candidate_validation.txt",
+      "size_kb": 3.6,
+      "head_sha": "67d99e807e093814",
+      "is_research_doc": true
+    },
+    {
+      "name": "ACCOUNT_SIZING_AND_MARGIN_MANUAL.txt",
+      "size_kb": 3.8,
+      "head_sha": "02c199c2537c035c",
+      "is_research_doc": true
+    },
+    {
+      "name": "ALL_INDICATORS_BIAS_RESEARCH.txt",
+      "size_kb": 0.6,
+      "head_sha": "5e5dd9127390469d",
+      "is_research_doc": true
+    },
+    {
+      "name": "ALL_INDICATORS_BIAS_RESEARCH_REPORT.txt",
+      "size_kb": 6.6,
+      "head_sha": "9ba9e1b35d65dc5b",
+      "is_research_doc": true
+    },
+    {
+      "name": "BACKTEST_RULES.txt",
+      "size_kb": 8.6,
+      "head_sha": "256897d880be12d0",
+      "is_research_doc": true
+    },
+    {
+      "name": "BDIE_ALL_ENGINES_AUDIT.txt",
+      "size_kb": 58.5,
+      "head_sha": "b27de8edf4ef007d",
+      "is_research_doc": true
+    },
+    {
+      "name": "BDIE_AUDIT_REPORT.txt",
+      "size_kb": 8.3,
+      "head_sha": "f37836ffd3385aa9",
+      "is_research_doc": true
+    },
+    {
+      "name": "BDIE_V2_AUDIT_REPORT.txt",
+      "size_kb": 1.6,
+      "head_sha": "af8f6af820e9c7b2",
+      "is_research_doc": true
+    },
+    {
+      "name": "BEST_CANDIDATE_ANALYSIS.txt",
+      "size_kb": 5.6,
+      "head_sha": "924a452c811fa609",
+      "is_research_doc": true
+    },
+    {
+      "name": "BIAS_BOTTLENECK_RESEARCH_LOG.txt",
+      "size_kb": 49.4,
+      "head_sha": "7fd241f7e711e700",
+      "is_research_doc": true
+    },
+    {
+      "name": "BIAS_BUG_DETECTION_PROTOCOL.txt",
+      "size_kb": 32.4,
+      "head_sha": "ac5c8f3a0cd8827f",
+      "is_research_doc": true
+    },
+    {
+      "name": "BIAS_BUG_FRAUD_OVERFIT_DETECTION_SYSTEM.txt",
+      "size_kb": 27.9,
+      "head_sha": "b35c633ba7bb4bb0",
+      "is_research_doc": true
+    },
+    {
+      "name": "BIAS_LIVE_SEARCH_LOG.txt",
+      "size_kb": 0.1,
+      "head_sha": "90cd183d6b61c72a",
+      "is_research_doc": true
+    },
+    {
+      "name": "BRENT_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 4.5,
+      "head_sha": "6b65d8d0637b66f0",
+      "is_research_doc": true
+    },
+    {
+      "name": "BRENT_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 4.9,
+      "head_sha": "25a489955390c8fb",
+      "is_research_doc": true
+    },
+    {
+      "name": "CHAMPION.txt",
+      "size_kb": 28.4,
+      "head_sha": "8b21e6d1623620be",
+      "is_research_doc": true
+    },
+    {
+      "name": "CIRCUIT_BREAKER_RULES.txt",
+      "size_kb": 2.2,
+      "head_sha": "07567a6007f188c7",
+      "is_research_doc": true
+    },
+    {
+      "name": "COMPLETE_RESPONSE_MSI_SL_INDICATORS_BIAS_BOTTLENECKS.txt",
+      "size_kb": 13.7,
+      "head_sha": "d71413b8df8f3f62",
+      "is_research_doc": true
+    },
+    {
+      "name": "COMPREHENSIVE_GAP_TEST_ RESULTS.txt",
+      "size_kb": 15.8,
+      "head_sha": "1e0954f9f8e9b02f",
+      "is_research_doc": true
+    },
+    {
+      "name": "CONFIRMATION_INDICATOR_ANALYSIS.txt",
+      "size_kb": 4.9,
+      "head_sha": "af414a5ded00e0d0",
+      "is_research_doc": true
+    },
+    {
+      "name": "CRITICAL_BUG_REPORT_MSI_LOOKAHEAD.txt",
+      "size_kb": 4.9,
+      "head_sha": "52116b04a47d02bd",
+      "is_research_doc": true
+    },
+    {
+      "name": "DEBUG_AUDIT_2026-07-24.txt",
+      "size_kb": 6.9,
+      "head_sha": "deb1efb588712eee",
+      "is_research_doc": true
+    },
+    {
+      "name": "DEEP_MECHANISM_TEST_ RESULTS.txt",
+      "size_kb": 12.8,
+      "head_sha": "6f179c2ee3c176ed",
+      "is_research_doc": true
+    },
+    {
+      "name": "DEEP_RESEARCH_ANALYSIS.txt",
+      "size_kb": 35.3,
+      "head_sha": "b53856265986283a",
+      "is_research_doc": true
+    },
+    {
+      "name": "DIAGNOSTIC_ENGINE_REPORT.txt",
+      "size_kb": 10.5,
+      "head_sha": "713880360715d570",
+      "is_research_doc": true
+    },
+    {
+      "name": "EARLY_EXIT_AND_DYNAMIC_SLTP_ANALYSIS.txt",
+      "size_kb": 5.9,
+      "head_sha": "e7763b80954344af",
+      "is_research_doc": true
+    },
+    {
+      "name": "EROE_RESULTS.txt",
+      "size_kb": 13.2,
+      "head_sha": "9108067a3bb74ccd",
+      "is_research_doc": true
+    },
+    {
+      "name": "EROE_V2_COMPREHENSIVE_RESULTS.txt",
+      "size_kb": 12.4,
+      "head_sha": "d6436fe986f3d524",
+      "is_research_doc": true
+    },
+    {
+      "name": "EROE_V2_FULL_RESULTS.txt",
+      "size_kb": 8.0,
+      "head_sha": "45bcd5578e6d8fc4",
+      "is_research_doc": true
+    },
+    {
+      "name": "FAST_SCALP_BREAKS_VS_V72_COMPARISON.txt",
+      "size_kb": 5.7,
+      "head_sha": "bcbaab18170056a7",
+      "is_research_doc": true
+    },
+    {
+      "name": "FINANCIAL_MANDATE.txt",
+      "size_kb": 4.6,
+      "head_sha": "422b5dc0f7e75da9",
+      "is_research_doc": true
+    },
+    {
+      "name": "FUTURE_LIVE_ROBOT_ROADMAP_AND_AI_MEMORY.txt",
+      "size_kb": 6.7,
+      "head_sha": "b46dfd3b6f795a44",
+      "is_research_doc": true
+    },
+    {
+      "name": "GER40_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 4.3,
+      "head_sha": "b88d78cde783d4d7",
+      "is_research_doc": true
+    },
+    {
+      "name": "GER40_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 5.0,
+      "head_sha": "7c3fabcb72fa29dd",
+      "is_research_doc": true
+    },
+    {
+      "name": "IMPROVEMENT_LOG.txt",
+      "size_kb": 134.9,
+      "head_sha": "087d43f2249b1366",
+      "is_research_doc": true
+    },
+    {
+      "name": "INGESTION_ENGINE.txt",
+      "size_kb": 4.2,
+      "head_sha": "e5c85ec9a1ef865e",
+      "is_research_doc": true
+    },
+    {
+      "name": "INSTITUTIONAL_KILL_SWITCH_AND_CIRCUIT_BREAKER_MANUAL.txt",
+      "size_kb": 9.2,
+      "head_sha": "ec3f654bc9d85f05",
+      "is_research_doc": true
+    },
+    {
+      "name": "INSTITUTIONAL_QUANT_TREATISE_AND_ECONOMETRICS.txt",
+      "size_kb": 11.8,
+      "head_sha": "3adaac6470349421",
+      "is_research_doc": true
+    },
+    {
+      "name": "INSTRUMENT_RANKING_AND_MARKET_SCREENER.txt",
+      "size_kb": 6.2,
+      "head_sha": "c7087118115a0cb3",
+      "is_research_doc": true
+    },
+    {
+      "name": "LINREG_CANDLES_PROTOCOL_REPORT.txt",
+      "size_kb": 13.4,
+      "head_sha": "56cd2d08980c2109",
+      "is_research_doc": true
+    },
+    {
+      "name": "LIVE_VSCODE_AND_MT5_DEPLOYMENT_MANUAL.txt",
+      "size_kb": 5.9,
+      "head_sha": "7e41b8965e93879e",
+      "is_research_doc": true
+    },
+    {
+      "name": "LIVE_WEB_RESEARCH_LOG.txt",
+      "size_kb": 0.2,
+      "head_sha": "ce24d56074b50081",
+      "is_research_doc": true
+    },
+    {
+      "name": "LRC_PROTOCOL_REPORT.txt",
+      "size_kb": 20.5,
+      "head_sha": "ce8a4a5eded0c780",
+      "is_research_doc": true
+    },
+    {
+      "name": "LRI_MOMENTUM_CYCLES_PROTOCOL_REPORT.txt",
+      "size_kb": 8.8,
+      "head_sha": "3ec5336001bb09c1",
+      "is_research_doc": true
+    },
+    {
+      "name": "LRO_PROTOCOL_REPORT.txt",
+      "size_kb": 17.0,
+      "head_sha": "737d368d468fc263",
+      "is_research_doc": true
+    },
+    {
+      "name": "M15A.txt",
+      "size_kb": 6.9,
+      "head_sha": "0872677d0a0b5113",
+      "is_research_doc": true
+    },
+    {
+      "name": "M15B.txt",
+      "size_kb": 7.3,
+      "head_sha": "931f4ec5316c958c",
+      "is_research_doc": true
+    },
+    {
+      "name": "M15_EXPANDED_SWEEP_11520_RESULTS.txt",
+      "size_kb": 3.7,
+      "head_sha": "3e28250d7483827c",
+      "is_research_doc": true
+    },
+    {
+      "name": "M5_7LAYER_OVERFIT_VALIDATION_REPORT.txt",
+      "size_kb": 12.4,
+      "head_sha": "ca305d5487bcb24d",
+      "is_research_doc": true
+    },
+    {
+      "name": "M5_DEEP_SWEEP_11520_RESULTS.txt",
+      "size_kb": 7.1,
+      "head_sha": "71cfce74c57a17d2",
+      "is_research_doc": true
+    },
+    {
+      "name": "MASTER_5ASSET_PORTFOLIO_ACCUMULATION_REPORT.txt",
+      "size_kb": 5.4,
+      "head_sha": "5cba774e52d860a2",
+      "is_research_doc": true
+    },
+    {
+      "name": "MASTER_CORE_FRAMEWORK_INDEX.txt",
+      "size_kb": 15.7,
+      "head_sha": "75acbf4bca897a5c",
+      "is_research_doc": true
+    },
+    {
+      "name": "MASTER_OPERATIONS_MANUAL.txt",
+      "size_kb": 6.5,
+      "head_sha": "828fcbc06ccff492",
+      "is_research_doc": true
+    },
+    {
+      "name": "NASDAQ_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 4.4,
+      "head_sha": "da39dd2d461e532e",
+      "is_research_doc": true
+    },
+    {
+      "name": "NASDAQ_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 4.9,
+      "head_sha": "423d70146e6b31ee",
+      "is_research_doc": true
+    },
+    {
+      "name": "NEW_CHAT_PORTABLE_FRAMEWORK.txt",
+      "size_kb": 7.6,
+      "head_sha": "91f397ede8ef2677",
+      "is_research_doc": true
+    },
+    {
+      "name": "ORDER_MANAGEMENT_REOPTIMIZATION_REPORT.txt",
+      "size_kb": 9.3,
+      "head_sha": "767032cc4f9254f5",
+      "is_research_doc": true
+    },
+    {
+      "name": "PALLADIUM_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 2.8,
+      "head_sha": "32f056ed75fe17cd",
+      "is_research_doc": true
+    },
+    {
+      "name": "PALLADIUM_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 4.9,
+      "head_sha": "0b2d5fd3136cb134",
+      "is_research_doc": true
+    },
+    {
+      "name": "PINE_V3_VS_V72_COMPARISON.txt",
+      "size_kb": 8.2,
+      "head_sha": "ff8178a4b2d27236",
+      "is_research_doc": true
+    },
+    {
+      "name": "PIPELINE_V2_1_MANIFEST.txt",
+      "size_kb": 4.2,
+      "head_sha": "3336439f071859e9",
+      "is_research_doc": true
+    },
+    {
+      "name": "PORTFOLIO_CONSTRUCTION_AND_CAPITAL_ALLOCATION_MANUAL.txt",
+      "size_kb": 5.1,
+      "head_sha": "068235802b47c018",
+      "is_research_doc": true
+    },
+    {
+      "name": "PROJECT_ARCHITECTURE.txt",
+      "size_kb": 6.7,
+      "head_sha": "73fce107f765dbe0",
+      "is_research_doc": true
+    },
+    {
+      "name": "PROJECT_MANIFEST.txt",
+      "size_kb": 4.3,
+      "head_sha": "81349fab27c86faf",
+      "is_research_doc": true
+    },
+    {
+      "name": "QUANT_STRATEGY_DEEP_DIVE.txt",
+      "size_kb": 20.7,
+      "head_sha": "31ee14962c999865",
+      "is_research_doc": true
+    },
+    {
+      "name": "RATING_FRAMEWORK.txt",
+      "size_kb": 2.5,
+      "head_sha": "d09af5ec04a8a2cf",
+      "is_research_doc": true
+    },
+    {
+      "name": "README_4_LAYER.txt",
+      "size_kb": 4.5,
+      "head_sha": "ee4a354bfb563e6f",
+      "is_research_doc": true
+    },
+    {
+      "name": "README_EXPLANATIONS_AND_MANUAL.txt",
+      "size_kb": 9.3,
+      "head_sha": "536266b6ff78e2e0",
+      "is_research_doc": true
+    },
+    {
+      "name": "RESEARCH_LOG_2026-07-23.txt",
+      "size_kb": 4.8,
+      "head_sha": "d5003fb7a4de1ff9",
+      "is_research_doc": true
+    },
+    {
+      "name": "RESEARCH_LOG_2026-07-26.txt",
+      "size_kb": 0.7,
+      "head_sha": "5d9add7bd9ff67af",
+      "is_research_doc": true
+    },
+    {
+      "name": "REVISION_PROTOCOL.txt",
+      "size_kb": 3.9,
+      "head_sha": "dc8b860f430c109e",
+      "is_research_doc": true
+    },
+    {
+      "name": "ROLLING_POC_BIAS_RESEARCH_REPORT.txt",
+      "size_kb": 6.1,
+      "head_sha": "afe9edb0375781bb",
+      "is_research_doc": true
+    },
+    {
+      "name": "ROLLING_POC_PROTOCOL_REPORT.txt",
+      "size_kb": 12.2,
+      "head_sha": "48b3a3568c2b7c44",
+      "is_research_doc": true
+    },
+    {
+      "name": "SILVER_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 2.4,
+      "head_sha": "a6e78e4ff70e168a",
+      "is_research_doc": true
+    },
+    {
+      "name": "SILVER_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 3.0,
+      "head_sha": "1b6e514b3573ffd8",
+      "is_research_doc": true
+    },
+    {
+      "name": "SILVER_M5_RESULTS.txt",
+      "size_kb": 2.9,
+      "head_sha": "9b97a75bb576a3b0",
+      "is_research_doc": true
+    },
+    {
+      "name": "SP500_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 4.3,
+      "head_sha": "c06541861ce02906",
+      "is_research_doc": true
+    },
+    {
+      "name": "SP500_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 4.9,
+      "head_sha": "6c35b716f85e48d9",
+      "is_research_doc": true
+    },
+    {
+      "name": "STATUS_v4.2.txt",
+      "size_kb": 6.7,
+      "head_sha": "204c35f685e875a7",
+      "is_research_doc": true
+    },
+    {
+      "name": "TEST22_COMPLETE_RESULTS.txt",
+      "size_kb": 8.1,
+      "head_sha": "4c87135c5421bd0c",
+      "is_research_doc": true
+    },
+    {
+      "name": "TEST27_CONFIRMATION_EXIT_LEVER_RESULTS.txt",
+      "size_kb": 3.4,
+      "head_sha": "dbf02688e4044c8c",
+      "is_research_doc": true
+    },
+    {
+      "name": "THREE_SESSION_COMPARATIVE_REPORTS.txt",
+      "size_kb": 6.4,
+      "head_sha": "f5150b56e076d1b8",
+      "is_research_doc": true
+    },
+    {
+      "name": "TIA_CLOUD_VS_V72_COMPARISON.txt",
+      "size_kb": 10.8,
+      "head_sha": "af1a6aa06e778c6c",
+      "is_research_doc": true
+    },
+    {
+      "name": "TRIPLE_MERGED_VS_V72_COMPARISON.txt",
+      "size_kb": 7.7,
+      "head_sha": "3b9243a96a733054",
+      "is_research_doc": true
+    },
+    {
+      "name": "UPLOAD_VS_WORKSPACE_GAP_ANALYSIS.txt",
+      "size_kb": 10.9,
+      "head_sha": "6f600c5c2a6f455b",
+      "is_research_doc": true
+    },
+    {
+      "name": "USDJPY_4WAY_COMPARISON_REPORT.txt",
+      "size_kb": 2.5,
+      "head_sha": "1e5cf2586a7b233b",
+      "is_research_doc": true
+    },
+    {
+      "name": "USDJPY_ASYMMETRIC_BARBELL_EXACT_RULES.txt",
+      "size_kb": 4.6,
+      "head_sha": "415443ed7d4f99b2",
+      "is_research_doc": true
+    },
+    {
+      "name": "V50_VALIDATION_REPORT.txt",
+      "size_kb": 10.9,
+      "head_sha": "7309b4cdbaafd35b",
+      "is_research_doc": true
+    },
+    {
+      "name": "V70_CHAMPION_VALIDATED_REPORT.txt",
+      "size_kb": 8.7,
+      "head_sha": "85cdc0780e32bb77",
+      "is_research_doc": true
+    },
+    {
+      "name": "V71_LR_SLOPE_BREAKTHROUGH_REPORT.txt",
+      "size_kb": 7.2,
+      "head_sha": "d004dbcb6c5505c9",
+      "is_research_doc": true
+    },
+    {
+      "name": "V8 BT.txt",
+      "size_kb": 13.9,
+      "head_sha": "9b041cad278c8efe",
+      "is_research_doc": true
+    },
+    {
+      "name": "V8 LIVE.txt",
+      "size_kb": 15.1,
+      "head_sha": "a8407dd930006210",
+      "is_research_doc": true
+    },
+    {
+      "name": "WORKSPACE_GUARDIAN.txt",
+      "size_kb": 13.8,
+      "head_sha": "e79f64e237718157",
+      "is_research_doc": true
+    },
+    {
+      "name": "__init__.txt",
+      "size_kb": 0.0,
+      "head_sha": "cb047f6a625ea70d",
+      "is_research_doc": true
+    },
+    {
+      "name": "audit_orchestrator_v2_1.txt",
+      "size_kb": 9.1,
+      "head_sha": "087329d829fe54a4",
+      "is_research_doc": true
+    },
+    {
+      "name": "auto_session_optimizer.txt",
+      "size_kb": 10.9,
+      "head_sha": "11db7b513ebedb50",
+      "is_research_doc": true
+    },
+    {
+      "name": "automated_alpha_decay_monitor.txt",
+      "size_kb": 6.7,
+      "head_sha": "1ee05997abcf1d37",
+      "is_research_doc": true
+    },
+    {
+      "name": "automated_breakthrough_scanner.txt",
+      "size_kb": 9.5,
+      "head_sha": "426b11436d25b5c2",
+      "is_research_doc": true
+    },
+    {
+      "name": "automated_circuit_breaker_tuner.txt",
+      "size_kb": 8.9,
+      "head_sha": "57463d121979762c",
+      "is_research_doc": true
+    },
+    {
+      "name": "automated_loss_minimizer.txt",
+      "size_kb": 9.0,
+      "head_sha": "52b5f60cec0ebea6",
+      "is_research_doc": true
+    },
+    {
+      "name": "automated_metrics_finder.txt",
+      "size_kb": 10.7,
+      "head_sha": "fc9a9cd3d7550d79",
+      "is_research_doc": true
+    },
+    {
+      "name": "automated_sweet_spot_optimizer.txt",
+      "size_kb": 6.9,
+      "head_sha": "f4087fc8a90dce40",
+      "is_research_doc": true
+    },
+    {
+      "name": "automated_system_watchdog.txt",
+      "size_kb": 6.8,
+      "head_sha": "4cabda2c018474ff",
+      "is_research_doc": true
+    },
+    {
+      "name": "balance_core.py.txt",
+      "size_kb": 2.6,
+      "head_sha": "56fde68305291750",
+      "is_research_doc": true
+    },
+    {
+      "name": "balance_core.txt",
+      "size_kb": 3.2,
+      "head_sha": "19cbf0a6b2e2719b",
+      "is_research_doc": true
+    },
+    {
+      "name": "balance_core_v2.txt",
+      "size_kb": 3.2,
+      "head_sha": "19cbf0a6b2e2719b",
+      "is_research_doc": true
+    },
+    {
+      "name": "bias_bottleneck_research_engine.txt",
+      "size_kb": 24.0,
+      "head_sha": "c09e5df484cf61e3",
+      "is_research_doc": true
+    },
+    {
+      "name": "bias_live_search_engine.txt",
+      "size_kb": 34.5,
+      "head_sha": "74c3ba37bae96964",
+      "is_research_doc": true
+    },
+    {
+      "name": "bias_research_all_indicators.txt",
+      "size_kb": 20.5,
+      "head_sha": "46ca34346b9ad969",
+      "is_research_doc": true
+    },
+    {
+      "name": "bias_research_poc.txt",
+      "size_kb": 11.2,
+      "head_sha": "1098407e7ec1b0b0",
+      "is_research_doc": true
+    },
+    {
+      "name": "breakthrough_combination_sweep.txt",
+      "size_kb": 42.2,
+      "head_sha": "137082f052dd0c03",
+      "is_research_doc": true
+    },
+    {
+      "name": "breakthroughs.txt",
+      "size_kb": 3.2,
+      "head_sha": "a36d56183dbb5f7e",
+      "is_research_doc": true
+    },
+    {
+      "name": "bug_diagnosis_engine.cpython-313.txt",
+      "size_kb": 75.0,
+      "head_sha": "6d5f3ab2902ffe78",
+      "is_research_doc": true
+    },
+    {
+      "name": "bug_diagnosis_engine.txt",
+      "size_kb": 74.4,
+      "head_sha": "f0253058655446e4",
+      "is_research_doc": true
+    },
+    {
+      "name": "clean_code.txt",
+      "size_kb": 8.4,
+      "head_sha": "780e78ff1fcfeb72",
+      "is_research_doc": true
+    },
+    {
+      "name": "comprehensive_gap_test.txt",
+      "size_kb": 75.8,
+      "head_sha": "49434a5131a3a201",
+      "is_research_doc": true
+    },
+    {
+      "name": "comprehensive_gap_test_results.txt",
+      "size_kb": 0.4,
+      "head_sha": "6cbfe65fce1638b8",
+      "is_research_doc": true
+    },
+    {
+      "name": "comprehensive_indicator_matrix_results.txt",
+      "size_kb": 1.5,
+      "head_sha": "a49d5adc4aa5117e",
+      "is_research_doc": true
+    },
+    {
+      "name": "comprehensive_indicator_matrix_test.txt",
+      "size_kb": 49.2,
+      "head_sha": "23ee07035b49b7aa",
+      "is_research_doc": true
+    },
+    {
+      "name": "comprehensive_optimization_results.txt",
+      "size_kb": 421.7,
+      "head_sha": "d528a9783033c426",
+      "is_research_doc": true
+    },
+    {
+      "name": "comprehensive_optimization_sweep.txt",
+      "size_kb": 34.8,
+      "head_sha": "fe629ec7418ca206",
+      "is_research_doc": true
+    },
+    {
+      "name": "confirmation_exit_lever_results.txt",
+      "size_kb": 15.5,
+      "head_sha": "81ebf5edf3c843bc",
+      "is_research_doc": true
+    },
+    {
+      "name": "confirmation_exit_lever_test.txt",
+      "size_kb": 43.9,
+      "head_sha": "64e086cebc6b5dd7",
+      "is_research_doc": true
+    },
+    {
+      "name": "confirmation_retest_33.txt",
+      "size_kb": 44.1,
+      "head_sha": "0f0c389f2a4d22a9",
+      "is_research_doc": true
+    },
+    {
+      "name": "deep_diagnostic_autopsy.txt",
+      "size_kb": 15.4,
+      "head_sha": "f168cd4b9d0a122e",
+      "is_research_doc": true
+    },
+    {
+      "name": "deep_mechanism_test_engine.txt",
+      "size_kb": 50.6,
+      "head_sha": "9beabe82437857c5",
+      "is_research_doc": true
+    },
+    {
+      "name": "deep_mechanism_test_results.txt",
+      "size_kb": 46.8,
+      "head_sha": "69b9e3ce6dc4afe3",
+      "is_research_doc": true
+    },
+    {
+      "name": "deep_tpm_msi_optimize.txt",
+      "size_kb": 40.6,
+      "head_sha": "252f742207911932",
+      "is_research_doc": true
+    },
+    {
+      "name": "diagnostic_engine_results.txt",
+      "size_kb": 1.0,
+      "head_sha": "178ec4e771c9f044",
+      "is_research_doc": true
+    },
+    {
+      "name": "diagnostic_solution_engine.txt",
+      "size_kb": 39.9,
+      "head_sha": "ec1f4dfaf5cc5c2b",
+      "is_research_doc": true
+    },
+    {
+      "name": "eroe_v2.txt",
+      "size_kb": 76.0,
+      "head_sha": "1e3f0ed0d836c98f",
+      "is_research_doc": true
+    },
+    {
+      "name": "eroe_v2_proven.cpython-313.txt",
+      "size_kb": 58.3,
+      "head_sha": "ea46bac0e37bf26f",
+      "is_research_doc": true
+    },
+    {
+      "name": "eroe_v2_proven.txt",
+      "size_kb": 55.1,
+      "head_sha": "88cc999b76bd690a",
+      "is_research_doc": true
+    },
+    {
+      "name": "eroe_v2_silver.cpython-313.txt",
+      "size_kb": 58.7,
+      "head_sha": "f59c520e2016abed",
+      "is_research_doc": true
+    },
+    {
+      "name": "eroe_v2_silver.txt",
+      "size_kb": 55.2,
+      "head_sha": "3c2dec4350634a26",
+      "is_research_doc": true
+    },
+    {
+      "name": "execution_risk_optimization_engine.txt",
+      "size_kb": 42.5,
+      "head_sha": "2c9cb22ff247ce9d",
+      "is_research_doc": true
+    },
+    {
+      "name": "final_stacked_optimization.txt",
+      "size_kb": 57.4,
+      "head_sha": "f91b21796dd9b0ad",
+      "is_research_doc": true
+    },
+    {
+      "name": "final_stacked_results.txt",
+      "size_kb": 6.6,
+      "head_sha": "53041c2723d48d42",
+      "is_research_doc": true
+    },
+    {
+      "name": "gold_m5_champion_config.txt",
+      "size_kb": 7.8,
+      "head_sha": "b1b4ef1c9a847960",
+      "is_research_doc": true
+    },
+    {
+      "name": "gold_synced_signal_extract.txt",
+      "size_kb": 24.0,
+      "head_sha": "cbe910f554cf86f4",
+      "is_research_doc": true
+    },
+    {
+      "name": "ht2_stress_test.txt",
+      "size_kb": 47.5,
+      "head_sha": "9320b7f534f9f7c1",
+      "is_research_doc": true
+    },
+    {
+      "name": "ht4_full_sweep_results.txt",
+      "size_kb": 29.5,
+      "head_sha": "c015b59fa41dce46",
+      "is_research_doc": true
+    },
+    {
+      "name": "ht4_mtf_creative_sweep.txt",
+      "size_kb": 52.0,
+      "head_sha": "5664957ab3900fd7",
+      "is_research_doc": true
+    },
+    {
+      "name": "ht4_trail_tuned_results.txt",
+      "size_kb": 43.8,
+      "head_sha": "e632ae6f1474b4c7",
+      "is_research_doc": true
+    },
+    {
+      "name": "ht4_verdict.txt",
+      "size_kb": 33.8,
+      "head_sha": "53cbbe3af712ff8c",
+      "is_research_doc": true
+    },
+    {
+      "name": "kelly_deep_dive.txt",
+      "size_kb": 11.8,
+      "head_sha": "f48bdec63caf8dcd",
+      "is_research_doc": true
+    },
+    {
+      "name": "layer1_pine_audit.txt",
+      "size_kb": 5.1,
+      "head_sha": "f930ad5b4d5ab1ac",
+      "is_research_doc": true
+    },
+    {
+      "name": "layer2_bias_audit.txt",
+      "size_kb": 5.7,
+      "head_sha": "345dbe319a416de9",
+      "is_research_doc": true
+    },
+    {
+      "name": "layer3_quant_metrics.txt",
+      "size_kb": 5.4,
+      "head_sha": "6a2a7a315c8a7396",
+      "is_research_doc": true
+    },
+    {
+      "name": "layer4_friction_audit.txt",
+      "size_kb": 2.5,
+      "head_sha": "609424dcf6bfef22",
+      "is_research_doc": true
+    },
+    {
+      "name": "layer5_guard_engines.txt",
+      "size_kb": 7.4,
+      "head_sha": "8e1e204b03f376b7",
+      "is_research_doc": true
+    },
+    {
+      "name": "linreg_candles_protocol_test.txt",
+      "size_kb": 38.9,
+      "head_sha": "d299459ce0369fe6",
+      "is_research_doc": true
+    },
+    {
+      "name": "linreg_candles_test_results.txt",
+      "size_kb": 3.0,
+      "head_sha": "e991a5ee362797d2",
+      "is_research_doc": true
+    },
+    {
+      "name": "live mock.txt",
+      "size_kb": 5.1,
+      "head_sha": "fb2c7e33ec28f2b8",
+      "is_research_doc": true
+    },
+    {
+      "name": "live_search_engine.txt",
+      "size_kb": 4.9,
+      "head_sha": "8d0657c9fa8fe58a",
+      "is_research_doc": true
+    },
+    {
+      "name": "live_web_research_engine.txt",
+      "size_kb": 25.3,
+      "head_sha": "35029333591973ce",
+      "is_research_doc": true
+    },
+    {
+      "name": "lr_deep_optimization_results.txt",
+      "size_kb": 1.3,
+      "head_sha": "4e50800cf4c8022d",
+      "is_research_doc": true
+    },
+    {
+      "name": "lr_integration_test_results.txt",
+      "size_kb": 4.3,
+      "head_sha": "7ba6d33fa5ad6521",
+      "is_research_doc": true
+    },
+    {
+      "name": "lrc_protocol_test.txt",
+      "size_kb": 41.6,
+      "head_sha": "bc94a6e16485a118",
+      "is_research_doc": true
+    },
+    {
+      "name": "lrc_supplementary_results.txt",
+      "size_kb": 1.9,
+      "head_sha": "26ab98c2f100a492",
+      "is_research_doc": true
+    },
+    {
+      "name": "lrc_supplementary_test.txt",
+      "size_kb": 29.8,
+      "head_sha": "8cea783086c34b60",
+      "is_research_doc": true
+    },
+    {
+      "name": "lrc_test_results.txt",
+      "size_kb": 2.0,
+      "head_sha": "fd3533a0b319ede3",
+      "is_research_doc": true
+    },
+    {
+      "name": "lri_momentum_full_protocol.txt",
+      "size_kb": 40.4,
+      "head_sha": "f3278d4720359f27",
+      "is_research_doc": true
+    },
+    {
+      "name": "lri_momentum_test.txt",
+      "size_kb": 47.3,
+      "head_sha": "933a249a7e51ec08",
+      "is_research_doc": true
+    },
+    {
+      "name": "lri_momentum_test_results.txt",
+      "size_kb": 1.6,
+      "head_sha": "4d8dd12d3ea27d29",
+      "is_research_doc": true
+    },
+    {
+      "name": "lro_protocol_test.txt",
+      "size_kb": 63.7,
+      "head_sha": "accecd7fc3efbc12",
+      "is_research_doc": true
+    },
+    {
+      "name": "lro_supplementary_results.txt",
+      "size_kb": 4.0,
+      "head_sha": "762d74cb7c7d4cee",
+      "is_research_doc": true
+    },
+    {
+      "name": "lro_supplementary_test.txt",
+      "size_kb": 26.1,
+      "head_sha": "1eed8e2c76d9dcdb",
+      "is_research_doc": true
+    },
+    {
+      "name": "lro_test_results.txt",
+      "size_kb": 2.5,
+      "head_sha": "f9582ff8929ad19d",
+      "is_research_doc": true
+    },
+    {
+      "name": "m15_corrected_sweep_results.txt",
+      "size_kb": 656.5,
+      "head_sha": "cc34787995a9b89c",
+      "is_research_doc": true
+    },
+    {
+      "name": "m15_expanded_sweep.txt",
+      "size_kb": 10.3,
+      "head_sha": "f8265adedfee4f7a",
+      "is_research_doc": true
+    },
+    {
+      "name": "m15_expanded_sweep_results.txt",
+      "size_kb": 5160.5,
+      "head_sha": "25402533b57ba5ca",
+      "is_research_doc": true
+    },
+    {
+      "name": "m15_full_8640_results.txt",
+      "size_kb": 5297.6,
+      "head_sha": "f6b59e3f467457f7",
+      "is_research_doc": true
+    },
+    {
+      "name": "m5_7layer_overfit_test.txt",
+      "size_kb": 4.8,
+      "head_sha": "0e3659cdb4c9af9c",
+      "is_research_doc": true
+    },
+    {
+      "name": "m5_corrected_sweep_results.txt",
+      "size_kb": 653.1,
+      "head_sha": "8f10140c692550fc",
+      "is_research_doc": true
+    },
+    {
+      "name": "m5_deep_sweep.txt",
+      "size_kb": 17.7,
+      "head_sha": "6a6806e335a5a543",
+      "is_research_doc": true
+    },
+    {
+      "name": "m5_deep_sweep_results.txt",
+      "size_kb": 6908.0,
+      "head_sha": "e8ad77bcc8f04b6b",
+      "is_research_doc": true
+    },
+    {
+      "name": "m5v2 A.txt",
+      "size_kb": 9.9,
+      "head_sha": "2d1c64de1a7b1acb",
+      "is_research_doc": true
+    },
+    {
+      "name": "m5v2 B.txt",
+      "size_kb": 10.7,
+      "head_sha": "9d36c90eb3ab8946",
+      "is_research_doc": true
+    },
+    {
+      "name": "m5v2 C.txt",
+      "size_kb": 10.7,
+      "head_sha": "c1158033e5bcf02b",
+      "is_research_doc": true
+    },
+    {
+      "name": "master_autonomous_pipeline.txt",
+      "size_kb": 11.4,
+      "head_sha": "927f63e6c2660d2b",
+      "is_research_doc": true
+    },
+    {
+      "name": "master_portfolio_supervisor.txt",
+      "size_kb": 5.8,
+      "head_sha": "4f5ebfe032fda07c",
+      "is_research_doc": true
+    },
+    {
+      "name": "maximize_wr_profit_v2_results.txt",
+      "size_kb": 7.5,
+      "head_sha": "456c4b7a99fd011c",
+      "is_research_doc": true
+    },
+    {
+      "name": "memory_safe_tuner.txt",
+      "size_kb": 2.7,
+      "head_sha": "232d20fb2d8476aa",
+      "is_research_doc": true
+    },
+    {
+      "name": "multi_tf_champion_results.txt",
+      "size_kb": 2.9,
+      "head_sha": "7ab03fc1b0720571",
+      "is_research_doc": true
+    },
+    {
+      "name": "multi_tf_optimizer.txt",
+      "size_kb": 12.3,
+      "head_sha": "e91431a47b8b5fd0",
+      "is_research_doc": true
+    },
+    {
+      "name": "order_core.py.txt",
+      "size_kb": 3.2,
+      "head_sha": "ad782e5d0c14a6dc",
+      "is_research_doc": true
+    },
+    {
+      "name": "order_core.txt",
+      "size_kb": 3.3,
+      "head_sha": "3478da74a1745685",
+      "is_research_doc": true
+    },
+    {
+      "name": "order_core_v2.txt",
+      "size_kb": 3.3,
+      "head_sha": "3478da74a1745685",
+      "is_research_doc": true
+    },
+    {
+      "name": "order_management_sweep.txt",
+      "size_kb": 56.5,
+      "head_sha": "0d916b471340bd6f",
+      "is_research_doc": true
+    },
+    {
+      "name": "order_management_sweep_results.txt",
+      "size_kb": 62.0,
+      "head_sha": "0eafa3a1db1eea63",
+      "is_research_doc": true
+    },
+    {
+      "name": "order_mgmt_full_results.txt",
+      "size_kb": 38.3,
+      "head_sha": "29ad548eaff1e700",
+      "is_research_doc": true
+    },
+    {
+      "name": "order_mgmt_stage1_results.txt",
+      "size_kb": 21.3,
+      "head_sha": "9fa80061a1a1ef39",
+      "is_research_doc": true
+    },
+    {
+      "name": "parity_core.py.txt",
+      "size_kb": 5.1,
+      "head_sha": "096467ce65854e5c",
+      "is_research_doc": true
+    },
+    {
+      "name": "parity_core.txt",
+      "size_kb": 9.6,
+      "head_sha": "321313ef9e4d69d7",
+      "is_research_doc": true
+    },
+    {
+      "name": "parity_core_v2.txt",
+      "size_kb": 5.0,
+      "head_sha": "4c6956e847a5c857",
+      "is_research_doc": true
+    },
+    {
+      "name": "parity_core_v2_backup.txt",
+      "size_kb": 5.0,
+      "head_sha": "4c6956e847a5c857",
+      "is_research_doc": true
+    },
+    {
+      "name": "parity_core_v3.txt",
+      "size_kb": 9.6,
+      "head_sha": "321313ef9e4d69d7",
+      "is_research_doc": true
+    },
+    {
+      "name": "pine_guard_template.txt",
+      "size_kb": 9.6,
+      "head_sha": "dc358372cbe7c0c8",
+      "is_research_doc": true
+    },
+    {
+      "name": "quick_sweep.txt",
+      "size_kb": 12.1,
+      "head_sha": "c8bb32f1b95258eb",
+      "is_research_doc": true
+    },
+    {
+      "name": "quick_sweep_light.txt",
+      "size_kb": 7.7,
+      "head_sha": "21176c7cf9c9fe60",
+      "is_research_doc": true
+    },
+    {
+      "name": "revised_triple_merged_hybrid.txt",
+      "size_kb": 2.5,
+      "head_sha": "5a6b70c8c29b2269",
+      "is_research_doc": true
+    },
+    {
+      "name": "rolling_poc_protocol_test.txt",
+      "size_kb": 20.2,
+      "head_sha": "014dac19d5a181e0",
+      "is_research_doc": true
+    },
+    {
+      "name": "rolling_poc_test_results.txt",
+      "size_kb": 6.1,
+      "head_sha": "71d21e37a716c195",
+      "is_research_doc": true
+    },
+    {
+      "name": "run_5_layer_audit.txt",
+      "size_kb": 3.4,
+      "head_sha": "376a71f92487643c",
+      "is_research_doc": true
+    },
+    {
+      "name": "run_9_layer_combined.txt",
+      "size_kb": 14.6,
+      "head_sha": "83ecda6d6ca9ed2c",
+      "is_research_doc": true
+    },
+    {
+      "name": "run_all_layers.txt",
+      "size_kb": 6.2,
+      "head_sha": "46623faa6e16036c",
+      "is_research_doc": true
+    },
+    {
+      "name": "sl_sweep_results.txt",
+      "size_kb": 185.4,
+      "head_sha": "9d2c5f5fa15cef6d",
+      "is_research_doc": true
+    },
+    {
+      "name": "sl_sweep_test.txt",
+      "size_kb": 27.4,
+      "head_sha": "ba502a35ec30120d",
+      "is_research_doc": true
+    },
+    {
+      "name": "strategy_engine.txt",
+      "size_kb": 22.7,
+      "head_sha": "249450b80f6741cb",
+      "is_research_doc": true
+    },
+    {
+      "name": "test33_part1_tia.txt",
+      "size_kb": 32.2,
+      "head_sha": "025a5902e55407b9",
+      "is_research_doc": true
+    },
+    {
+      "name": "test33_part1_tia_results.txt",
+      "size_kb": 29.4,
+      "head_sha": "d7b5913b66f9bac5",
+      "is_research_doc": true
+    },
+    {
+      "name": "test33_part2_msi_rsi_m15.txt",
+      "size_kb": 35.4,
+      "head_sha": "75551b488cf9ed03",
+      "is_research_doc": true
+    },
+    {
+      "name": "test33_part2_results.txt",
+      "size_kb": 4.2,
+      "head_sha": "4360f1d4e5dfb2af",
+      "is_research_doc": true
+    },
+    {
+      "name": "test_all_4x3.txt",
+      "size_kb": 21.9,
+      "head_sha": "df8337ae901bf155",
+      "is_research_doc": true
+    },
+    {
+      "name": "test_layer1_normal.txt",
+      "size_kb": 7.0,
+      "head_sha": "a2f20b22afca3a46",
+      "is_research_doc": true
+    },
+    {
+      "name": "test_layer2_forward.txt",
+      "size_kb": 9.3,
+      "head_sha": "01e11929e15e3507",
+      "is_research_doc": true
+    },
+    {
+      "name": "test_layer3_live_mock.txt",
+      "size_kb": 12.8,
+      "head_sha": "d174a0740451adb7",
+      "is_research_doc": true
+    },
+    {
+      "name": "test_layer4_quant.txt",
+      "size_kb": 15.1,
+      "head_sha": "f8dbdd0d2860576d",
+      "is_research_doc": true
+    },
+    {
+      "name": "test_layer5_guards.txt",
+      "size_kb": 1.3,
+      "head_sha": "ed2f1833776270cd",
+      "is_research_doc": true
+    },
+    {
+      "name": "tp_sweep_results.txt",
+      "size_kb": 175.6,
+      "head_sha": "e1ad83b45f3160c1",
+      "is_research_doc": true
+    },
+    {
+      "name": "tp_sweep_test.txt",
+      "size_kb": 28.6,
+      "head_sha": "0d0e2457c8e4682e",
+      "is_research_doc": true
+    },
+    {
+      "name": "tpm_limited_tracker.txt",
+      "size_kb": 5.7,
+      "head_sha": "a628bd2f05f5d16d",
+      "is_research_doc": true
+    },
+    {
+      "name": "trail_optimization_results.txt",
+      "size_kb": 46.5,
+      "head_sha": "88e5b4be5545930b",
+      "is_research_doc": true
+    },
+    {
+      "name": "trail_optimization_test.txt",
+      "size_kb": 35.2,
+      "head_sha": "a1075068d45d2673",
+      "is_research_doc": true
+    },
+    {
+      "name": "trailing_stop_optimize.txt",
+      "size_kb": 53.0,
+      "head_sha": "a4b72936bb5cb2e4",
+      "is_research_doc": true
+    },
+    {
+      "name": "triple merged.txt",
+      "size_kb": 12.3,
+      "head_sha": "41b3431748e076bf",
+      "is_research_doc": true
+    },
+    {
+      "name": "unified_sweep_engine.txt",
+      "size_kb": 39.6,
+      "head_sha": "2e92e2fa97220763",
+      "is_research_doc": true
+    },
+    {
+      "name": "unified_sweep_order_mgmt_results.txt",
+      "size_kb": 50.2,
+      "head_sha": "722e9df09baadca2",
+      "is_research_doc": true
+    },
+    {
+      "name": "v21_vs_v31_SIGNAL_TRADE_REPORT.txt",
+      "size_kb": 5.4,
+      "head_sha": "d4abf403df63f189",
+      "is_research_doc": true
+    },
+    {
+      "name": "v21_vs_v31_signal_comparison.txt",
+      "size_kb": 1.1,
+      "head_sha": "fab228a3f63d6450",
+      "is_research_doc": true
+    },
+    {
+      "name": "v50_validation_results.txt",
+      "size_kb": 13.5,
+      "head_sha": "6c63cf1c0d2ade9b",
+      "is_research_doc": true
+    },
+    {
+      "name": "v50_validation_suite.txt",
+      "size_kb": 52.4,
+      "head_sha": "dc5d41f23789f71f",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_4version_sl16_26.txt",
+      "size_kb": 14.5,
+      "head_sha": "8894c67af4dcf1f1",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_4version_sl16_26_fast.txt",
+      "size_kb": 11.7,
+      "head_sha": "9c711ede342c02d8",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_4version_sl16_26_results.txt",
+      "size_kb": 6.5,
+      "head_sha": "4c7b40105417efac",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_balanced_4version.txt",
+      "size_kb": 19.4,
+      "head_sha": "e82a8a7895b89f3b",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_balanced_4version_results.txt",
+      "size_kb": 6.7,
+      "head_sha": "cec4b9398566e12a",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_balanced_4version_v2.txt",
+      "size_kb": 17.2,
+      "head_sha": "0f3798734bf91634",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_comprehensive_stacking.txt",
+      "size_kb": 25.9,
+      "head_sha": "835dec9edce801ea",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_definitive_final.txt",
+      "size_kb": 22.2,
+      "head_sha": "55bc5e6f1c585d98",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_final_30_40.txt",
+      "size_kb": 20.6,
+      "head_sha": "e592306b2d0484b9",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_final_30_40_results.txt",
+      "size_kb": 3.3,
+      "head_sha": "fb13254c5cb69152",
+      "is_research_doc": true
+    },
+    {
+      "name": "v72_final_results.txt",
+      "size_kb": 4.1,
+      "head_sha": "5098a047c3b38340",
+      "is_research_doc": true
+    },
+    {
+      "name": "validation_framework.txt",
+      "size_kb": 8.4,
+      "head_sha": "031c1d1edc223de0",
+      "is_research_doc": true
+    },
+    {
+      "name": "validation_v22_results.txt",
+      "size_kb": 9.9,
+      "head_sha": "d423d0ce55495673",
+      "is_research_doc": true
+    }
+  ],
+  "screenshots": 62,
+  "coverage": {
+    "M5_available": [
+      {
+        "name": "GOLD h1.txt",
+        "first": "2021-06-21 01:00:00+00:00",
+        "last": "2026-06-23 01:00:00+00:00",
+        "rows": 29583
+      },
+      {
+        "name": "GOLD m1.txt",
+        "first": "2026-03-11 01:07:00+00:00",
+        "last": "2026-06-23 01:11:00+00:00",
+        "rows": 100000
+      },
+      {
+        "name": "GOLD m15.txt",
+        "first": "2022-03-25 18:15:00+00:00",
+        "last": "2026-06-23 01:00:00+00:00",
+        "rows": 100028
+      },
+      {
+        "name": "GOLD m30.txt",
+        "first": "2021-06-21 01:00:00+00:00",
+        "last": "2026-06-23 01:00:00+00:00",
+        "rows": 59124
+      },
+      {
+        "name": "GOLD m5.txt",
+        "first": "2025-01-22 10:35:00+00:00",
+        "last": "2026-06-23 01:10:00+00:00",
+        "rows": 100022
+      },
+      {
+        "name": "QF_Preflight_PERIOD_M5_Rates.csv",
+        "first": "2026-06-01 04:00:00+00:00",
+        "last": "2026-08-11 11:05:00+00:00",
+        "rows": 14057
+      }
+    ]
+  },
+  "copy_check": {
+    "identical": [
+      "GOLD h1.txt",
+      "GOLD m1.txt",
+      "GOLD m15.txt",
+      "GOLD m30.txt",
+      "GOLD m5.txt",
+      "XAUUSD_o_H1_202606010100_202607211300.csv",
+      "XAUUSD_o_M15_202606010100_202607211345.csv",
+      "XAUUSD_o_M30_202606010100_202607211330.csv",
+      "XAUUSD_o_M5_202606010105_202607211355.csv"
+    ],
+    "divergent": []
+  }
+}

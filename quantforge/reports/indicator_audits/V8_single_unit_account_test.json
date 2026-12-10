@@ -1,0 +1,51 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "V8 quality candidate with LiteFinance mock baseline. Single runner uses no Unit-A partial; target16 activates the sole position trail. Risk shown as 1.6% to model $1k min 0.01-lot stop risk.",
+  "results": [
+    {
+      "profile": "single_fixed_16_16",
+      "trades": 999,
+      "return_pct": 13.633500000010379,
+      "max_drawdown_pct": 37.37789992777511,
+      "win_rate": 0.3983983983983984,
+      "profit_factor": 1.0188930908949971,
+      "open_position_at_end": false,
+      "tpm": 58.08139534883721,
+      "monthly_net_pct": 0.7926453488378128,
+      "risk_pct": 0.016
+    },
+    {
+      "profile": "single_runner_activation_16_d5",
+      "trades": 1165,
+      "return_pct": 527.6970000000182,
+      "max_drawdown_pct": 13.345327870197202,
+      "win_rate": 0.47296137339055794,
+      "profit_factor": 1.7190218957514731,
+      "open_position_at_end": true,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 30.680058139535944,
+      "risk_pct": 0.016
+    },
+    {
+      "profile": "barbell_20_80_reference",
+      "trades": 1113,
+      "return_pct": 216.41596874999877,
+      "max_drawdown_pct": 8.380314604076862,
+      "win_rate": 0.5031446540880503,
+      "profit_factor": 1.578253831177099,
+      "open_position_at_end": true,
+      "tpm": 64.7093023255814,
+      "monthly_net_pct": 12.582323764534813,
+      "risk_pct": 0.0075
+    }
+  ]
+}

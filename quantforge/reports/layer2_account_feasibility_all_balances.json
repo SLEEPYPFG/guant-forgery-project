@@ -1,0 +1,765 @@
+{
+  "important_note": "A cent-denominated balance alone does not reduce real USD P&L risk. Only a broker-specific smaller contract size or volume unit does. Micro contract simulations below use a hypothetical 10 oz/lot contract and must be replaced by actual LiteFinance symbol metadata.",
+  "scenarios": [
+    {
+      "account": {
+        "balance": 100,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 0.75,
+      "desired_lots": 0.0004678727386150967,
+      "unit_lots": [
+        0.01
+      ],
+      "total_lots": 0.01,
+      "actual_stop_risk_usd": 16.03,
+      "actual_risk_pct": 16.03,
+      "estimated_margin_usd": 9.0,
+      "margin_pct": 9.0,
+      "execution_safe": false,
+      "target_precision_available": false,
+      "reasons": [
+        "actual_risk_exceeds_cap",
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 100,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 0.75,
+      "desired_lots": 0.0004678727386150967,
+      "unit_lots": [
+        0.01,
+        0.01
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 32.06,
+      "actual_risk_pct": 32.06,
+      "estimated_margin_usd": 18.0,
+      "margin_pct": 18.0,
+      "execution_safe": false,
+      "target_precision_available": false,
+      "reasons": [
+        "barbell_split_distorted_by_minimum_lot",
+        "actual_risk_exceeds_cap",
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 500,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 3.75,
+      "desired_lots": 0.0023393636930754834,
+      "unit_lots": [
+        0.01
+      ],
+      "total_lots": 0.01,
+      "actual_stop_risk_usd": 16.03,
+      "actual_risk_pct": 3.2060000000000004,
+      "estimated_margin_usd": 9.0,
+      "margin_pct": 1.7999999999999998,
+      "execution_safe": false,
+      "target_precision_available": false,
+      "reasons": [
+        "actual_risk_exceeds_cap",
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 500,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 3.75,
+      "desired_lots": 0.0023393636930754834,
+      "unit_lots": [
+        0.01,
+        0.01
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 32.06,
+      "actual_risk_pct": 6.412000000000001,
+      "estimated_margin_usd": 18.0,
+      "margin_pct": 3.5999999999999996,
+      "execution_safe": false,
+      "target_precision_available": false,
+      "reasons": [
+        "barbell_split_distorted_by_minimum_lot",
+        "actual_risk_exceeds_cap",
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 1000,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 7.5,
+      "desired_lots": 0.004678727386150967,
+      "unit_lots": [
+        0.01
+      ],
+      "total_lots": 0.01,
+      "actual_stop_risk_usd": 16.03,
+      "actual_risk_pct": 1.6030000000000002,
+      "estimated_margin_usd": 9.0,
+      "margin_pct": 0.8999999999999999,
+      "execution_safe": true,
+      "target_precision_available": false,
+      "reasons": [
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 1000,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 7.5,
+      "desired_lots": 0.004678727386150967,
+      "unit_lots": [
+        0.01,
+        0.01
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 32.06,
+      "actual_risk_pct": 3.2060000000000004,
+      "estimated_margin_usd": 18.0,
+      "margin_pct": 1.7999999999999998,
+      "execution_safe": false,
+      "target_precision_available": false,
+      "reasons": [
+        "barbell_split_distorted_by_minimum_lot",
+        "actual_risk_exceeds_cap",
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 5000,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 37.5,
+      "desired_lots": 0.023393636930754833,
+      "unit_lots": [
+        0.02
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 32.06,
+      "actual_risk_pct": 0.6412,
+      "estimated_margin_usd": 18.0,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 5000,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 37.5,
+      "desired_lots": 0.023393636930754833,
+      "unit_lots": [
+        0.01,
+        0.01
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 32.06,
+      "actual_risk_pct": 0.6412,
+      "estimated_margin_usd": 18.0,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": false,
+      "reasons": [
+        "barbell_split_distorted_by_minimum_lot"
+      ],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 10000,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 75.0,
+      "desired_lots": 0.046787273861509666,
+      "unit_lots": [
+        0.04
+      ],
+      "total_lots": 0.04,
+      "actual_stop_risk_usd": 64.12,
+      "actual_risk_pct": 0.6412,
+      "estimated_margin_usd": 36.0,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 10000,
+        "leverage": 500.0,
+        "contract_size": 100.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 75.0,
+      "desired_lots": 0.046787273861509666,
+      "unit_lots": [
+        0.01,
+        0.03
+      ],
+      "total_lots": 0.04,
+      "actual_stop_risk_usd": 64.12,
+      "actual_risk_pct": 0.6412,
+      "estimated_margin_usd": 36.0,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Classic standard contract (100 oz)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 100,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 0.75,
+      "desired_lots": 0.004678727386150967,
+      "unit_lots": [
+        0.01
+      ],
+      "total_lots": 0.01,
+      "actual_stop_risk_usd": 1.6030000000000002,
+      "actual_risk_pct": 1.6030000000000002,
+      "estimated_margin_usd": 0.9,
+      "margin_pct": 0.9000000000000001,
+      "execution_safe": true,
+      "target_precision_available": false,
+      "reasons": [
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 100,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 0.75,
+      "desired_lots": 0.004678727386150967,
+      "unit_lots": [
+        0.01,
+        0.01
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 3.2060000000000004,
+      "actual_risk_pct": 3.2060000000000004,
+      "estimated_margin_usd": 1.8,
+      "margin_pct": 1.8000000000000003,
+      "execution_safe": false,
+      "target_precision_available": false,
+      "reasons": [
+        "barbell_split_distorted_by_minimum_lot",
+        "actual_risk_exceeds_cap",
+        "requested_risk_below_minimum_lot"
+      ],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 500,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 3.75,
+      "desired_lots": 0.023393636930754833,
+      "unit_lots": [
+        0.02
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 3.2060000000000004,
+      "actual_risk_pct": 0.6412000000000001,
+      "estimated_margin_usd": 1.8,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 500,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 3.75,
+      "desired_lots": 0.023393636930754833,
+      "unit_lots": [
+        0.01,
+        0.01
+      ],
+      "total_lots": 0.02,
+      "actual_stop_risk_usd": 3.2060000000000004,
+      "actual_risk_pct": 0.6412000000000001,
+      "estimated_margin_usd": 1.8,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": false,
+      "reasons": [
+        "barbell_split_distorted_by_minimum_lot"
+      ],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 1000,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 7.5,
+      "desired_lots": 0.046787273861509666,
+      "unit_lots": [
+        0.04
+      ],
+      "total_lots": 0.04,
+      "actual_stop_risk_usd": 6.412000000000001,
+      "actual_risk_pct": 0.6412000000000001,
+      "estimated_margin_usd": 3.6,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 1000,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 7.5,
+      "desired_lots": 0.046787273861509666,
+      "unit_lots": [
+        0.01,
+        0.03
+      ],
+      "total_lots": 0.04,
+      "actual_stop_risk_usd": 6.412000000000001,
+      "actual_risk_pct": 0.6412000000000001,
+      "estimated_margin_usd": 3.6,
+      "margin_pct": 0.36,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 5000,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 37.5,
+      "desired_lots": 0.23393636930754833,
+      "unit_lots": [
+        0.23
+      ],
+      "total_lots": 0.23,
+      "actual_stop_risk_usd": 36.86900000000001,
+      "actual_risk_pct": 0.7373800000000001,
+      "estimated_margin_usd": 20.700000000000003,
+      "margin_pct": 0.41400000000000003,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 5000,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 37.5,
+      "desired_lots": 0.23393636930754833,
+      "unit_lots": [
+        0.04,
+        0.19
+      ],
+      "total_lots": 0.23,
+      "actual_stop_risk_usd": 36.86900000000001,
+      "actual_risk_pct": 0.7373800000000001,
+      "estimated_margin_usd": 20.700000000000003,
+      "margin_pct": 0.41400000000000003,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "20/80 intended barbell"
+    },
+    {
+      "account": {
+        "balance": 10000,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 1,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 75.0,
+      "desired_lots": 0.46787273861509665,
+      "unit_lots": [
+        0.46
+      ],
+      "total_lots": 0.46,
+      "actual_stop_risk_usd": 73.73800000000001,
+      "actual_risk_pct": 0.7373800000000001,
+      "estimated_margin_usd": 41.400000000000006,
+      "margin_pct": 0.41400000000000003,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "single unit"
+    },
+    {
+      "account": {
+        "balance": 10000,
+        "leverage": 500.0,
+        "contract_size": 10.0,
+        "min_lot": 0.01,
+        "lot_step": 0.01,
+        "reference_price": 4500.0,
+        "spread": 0.35,
+        "slippage": 0.03,
+        "commission_per_lot": 0.0
+      },
+      "strategy": {
+        "stop_distance": 16,
+        "requested_risk_pct": 0.0075,
+        "units": 2,
+        "unit_a_fraction": 0.2,
+        "max_actual_risk_pct": 0.02,
+        "max_margin_pct": 0.25
+      },
+      "desired_risk_usd": 75.0,
+      "desired_lots": 0.46787273861509665,
+      "unit_lots": [
+        0.09,
+        0.37
+      ],
+      "total_lots": 0.45999999999999996,
+      "actual_stop_risk_usd": 73.738,
+      "actual_risk_pct": 0.7373799999999999,
+      "estimated_margin_usd": 41.4,
+      "margin_pct": 0.414,
+      "execution_safe": true,
+      "target_precision_available": true,
+      "reasons": [],
+      "account_model": "Micro contract simulation (10 oz; verify broker)",
+      "structure": "20/80 intended barbell"
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+//@version=6
+// ============================================================================
+//  IQE V8-30 STRATEGY INDICATOR  (TradingView / Pine v6)  — ALIGNED TO BOT
+// ----------------------------------------------------------------------------
+//  Makes the on-chart ENTRY/EXIT labels match the live Python bot (DASH-13 /
+//  mt5_v8_bot.py) EXACTLY:
+//    • ENTRY: fire on the FIRST bar of a bull/bear regime where ALL filters pass
+//      (prev-bar ADX>=15, CHOP<58, MOV>=9, cooldown clear) — NOT only on the
+//      exact HT2 flip bar. This fixes "great legs missed / signals not firing"
+//      (e.g. the 2026-07-21 leg: both nearby flip bars had CHOP>=58, so the old
+//      indicator stayed silent while the bot took +288).
+//    • EXIT: full barbell (unit-A TP + trailing unit-B) mirrored from the bot,
+//      so EXIT labels land on the bot's real trade closes.
+//
+//  FILE TAG: IQE-V8-BT-SL8TP8-v3   (entry/exit == python live_hardened.LiveV8 backtest: sl8/tp8, delay=0, trail adv3/step4, ADX>=15/CHOP<58/MOV>=9)
+// ============================================================================
+
+indicator("IQE V8-30 Strategy [HT2+ADX+CHOP+Move] ALIGNED", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500)
+
+// ---------------- inputs: STRATEGY PARAMS ----------------
+grpParam = "═══ STRATEGY PARAMS (editable) ═══"
+amplitude   = input.int(2,    "HalfTrend Amplitude",      minval=1,   group=grpParam)
+minADX      = input.int(15,   "ADX Min (trend strength)", minval=1,   group=grpParam)
+chopTh      = input.float(58.0,"Choppiness Max (trending only)", minval=1.0, group=grpParam)
+movLB       = input.int(15,   "Movement Lookback (bars)", minval=1,   group=grpParam)
+movMin      = input.float(9.0, "Movement Min (points)",   minval=0.0, group=grpParam)
+cooldown    = input.int(5,    "Cooldown (bars)",          minval=0,   group=grpParam)
+useLaRSI    = input.bool(false, "Use LaRSI gate (V8-40 style)", group=grpParam)
+larsiAlpha  = input.float(0.82, "LaRSI Alpha",            minval=0.5, maxval=0.95, group=grpParam)
+
+// ---------------- inputs: EXECUTION (match bot for exit-level fidelity) ----------------
+grpExec = "═══ EXECUTION (match bot) ═══"
+spreadE = input.float(0.30, "Spread Entry",  group=grpExec)
+slippage= input.float(0.10, "Slippage",      group=grpExec)
+slDist  = input.float(8.0,  "Stop Loss (pts)",   group=grpExec)
+tpDist  = input.float(8.0,  "Unit-A TP (pts)",   group=grpExec)
+unitAPct= input.float(0.20, "Unit A %",          group=grpExec)
+beDist  = input.float(1.0,  "BE distance (pts)", group=grpExec)
+trailAdv= input.float(3.0,  "Trail advance (pts)",group=grpExec)
+trailSize=input.float(4.0,  "Trail step (pts)",  group=grpExec)
+minDist = input.float(1.0,  "Min dist from peak",group=grpExec)
+delayBars=input.int(0,      "Delay bars (TP->trail)", group=grpExec)
+
+// ---------------- inputs: DISPLAY ----------------
+grpDisp = "═══ DISPLAY ═══"
+showHT2     = input.bool(true,  "Show HalfTrend line",   group=grpDisp)
+showArrows  = input.bool(true,  "Show Entry Arrows",     group=grpDisp)
+showExits   = input.bool(true,  "Show HT2 Exit Markers", group=grpDisp)
+showDash    = input.bool(true,  "Show Dashboard Box",    group=grpDisp)
+showGhost   = input.bool(false, "Show REMOVED-leg ghosts (chop only)", group=grpDisp)
+
+// ---------------- inputs: LIVE / NEWS FILTER (mirror bot news_blackout) ----------------
+// Pine has no news feed -> approximate the bot's high-impact blackout with the clock:
+// block the first/last minutes of each hour (most releases hit on the hour/half-hour)
+// and the broker's low-liquidity session break. Tune to your broker's server time.
+grpLive = "═══ LIVE / NEWS FILTER ═══"
+useNewsF     = input.bool(true,  "Avoid news windows (clock)", group=grpLive)
+newsBlkStart = input.int(15, "Block first N min of hour", minval=0, maxval=59, group=grpLive)
+newsBlkEnd   = input.int(5,  "Block last N min of hour",  minval=0, maxval=59, group=grpLive)
+avoidBreak   = input.bool(true, "Avoid weekend/session break", group=grpLive)
+
+// ---------------- HalfTrend (stateful) ----------------
+var int   tdir      = 0
+var int   nextTrend = 0
+var float maxLow    = na
+var float minHigh   = na
+var float ht2line   = na
+
+hma = ta.sma(high, amplitude)
+lma = ta.sma(low, amplitude)
+hiW = ta.highest(high, amplitude)
+loW = ta.lowest(low, amplitude)
+
+if bar_index >= amplitude
+    if nextTrend == 1
+        maxLow := math.max(loW, nz(maxLow, low))
+        if not na(hma) and hma < maxLow and close < low[1]
+            tdir := 1, nextTrend := 0, minHigh := high, ht2line := hiW
+        else
+            tdir := nz(tdir[1], 0), ht2line := loW
+    else
+        minHigh := math.min(hiW, nz(minHigh, high))
+        if not na(lma) and lma > minHigh and close > high[1]
+            tdir := 0, nextTrend := 1, maxLow := low, ht2line := loW
+        else
+            tdir := nz(tdir[1], 0), ht2line := hiW
+else
+    tdir := 0
+    ht2line := low
+
+bull = tdir == 0
+bear = tdir == 1
+
+// ---------------- filters (prev-bar values, matching bot) ----------------
+// Pine v6: ta.adx() removed -> use ta.dmi() which returns [+DI, -DI, ADX]
+[diPlus, diMinus, adx] = ta.dmi(14, 14)
+// True range computed manually (version-safe)
+tr = math.max(high - low, math.max(math.abs(high - close[1]), math.abs(low - close[1])))
+atrSum = math.sum(tr, 14)
+hh = ta.highest(high, 14)
+ll = ta.lowest(low, 14)
+chop = hh == ll ? na : 100.0 * math.log10(atrSum / (hh - ll)) / math.log10(14.0)
+// moveRange INCLUDES current bar (matches bot's [i-movLB+1 : i])
+moveRange = ta.highest(high, movLB) - ta.lowest(low, movLB)
+
+// previous-bar halftrend (bot uses ht2[idx] = tdir[i-1])
+ht2prev = tdir[1] == 0   // True = bull regime last bar
+ht2bear = tdir[1] == 1   // True = bear regime last bar
+
+// bot gate semantics:
+//   ADX: block only if (not nan) AND (< min)  -> nan ADX proceeds
+//   CHOP: block if nan OR (>= th)
+//   MOV : block if (< min)  (nan -> -inf -> blocks)
+adxOK  = na(adx[1]) ? true  : (adx[1]  >= minADX)
+chopOK = na(chop[1]) ? false : (chop[1] <  chopTh)
+movOK  = moveRange >= movMin
+fok    = adxOK and chopOK and movOK
+
+// ---- LIVE / NEWS filter (clock approximation of the bot's news blackout) ----
+m = minute
+hr = hour
+newsBlocked = useNewsF and (m < newsBlkStart or m > (60 - newsBlkEnd))
+sessBreak   = avoidBreak and (hr == 21 or hr == 22)   // broker low-liquidity window
+liveBlocked = newsBlocked or sessBreak
+
+// ---------------- optional LaRSI (Laguerre RSI) ----------------
+gamma = 1.0 - larsiAlpha
+var float L0 = 0.0, L1 = 0.0, L2 = 0.0, L3 = 0.0
+cu = 0.0, cd = 0.0
+L0 := (1.0 - gamma) * close + gamma * L0[1]
+L1 := -gamma * L0 + L0[1] + gamma * L1[1]
+L2 := -gamma * L1 + L1[1] + gamma * L2[1]
+L3 := -gamma * L2 + L2[1] + gamma * L3[1]
+cu := (L0 >= L1 ? L0 - L1 : 0.0) + (L1 >= L2 ? L1 - L2 : 0.0) + (L2 >= L3 ? L2 - L3 : 0.0)
+cd := (L0 < L1 ? L1 - L0 : 0.0) + (L1 < L2 ? L2 - L1 : 0.0) + (L2 < L3 ? L3 - L2 : 0.0)
+larsi = (cu + cd) > 0 ? cu / (cu + cd) : 0.0
+
+// ---------------- position + exit state ----------------
+var int   pos       = 0
+var int   lastEntry = 0
+var bool  hadBuy    = false
+var bool  hadSell   = false
+var float entryP    = na
+var bool  tp1Hit    = false
+var int   tp1Bar    = 0
+var float runnerPeak   = na
+var float runnerValley = na
+var float trailSL   = na
+
+canEnter = (bar_index >= 200) and ((bar_index - lastEntry) >= cooldown)
+
+// ENTRY (mirror bot: first bull/bear bar after regime where gates pass)
+if pos == 0 and canEnter and fok and not liveBlocked
+    if ht2prev and not hadBuy and (not useLaRSI or nz(larsi[1], 0) < 0.5)
+        pos := 1
+        lastEntry := bar_index
+        hadBuy := true
+        entryP := open + spreadE + slippage
+        tp1Hit := false
+        tp1Bar := bar_index
+        runnerPeak := high
+        trailSL := entryP + beDist
+    else if ht2bear and not hadSell and (not useLaRSI or nz(larsi[1], 0) > 0.5)
+        pos := -1
+        lastEntry := bar_index
+        hadSell := true
+        entryP := open - spreadE - slippage
+        tp1Hit := false
+        tp1Bar := bar_index
+        runnerValley := low
+        trailSL := entryP - beDist
+    // latch reset (mirror bot: runs because gates passed & flat)
+    if ht2bear
+        hadBuy := false
+    if ht2prev
+        hadSell := false
+
+// EXIT (mirror bot barbell)
+if pos == 1
+    if not tp1Hit
+        if low <= entryP - slDist and high >= entryP + tpDist
+            pos := 0
+        else if low <= entryP - slDist
+            pos := 0
+        else if high >= entryP + tpDist
+            tp1Hit := true
+            tp1Bar := bar_index
+            runnerPeak := high
+            trailSL := entryP + beDist
+    else
+        bs = bar_index - tp1Bar
+        runnerPeak := math.max(runnerPeak, high)
+        if bs >= delayBars
+            adv = runnerPeak - entryP
+            steps = adv >= trailAdv ? math.floor((adv - trailAdv) / trailAdv) + 1 : 0
+            newSL = entryP + beDist + steps * trailSize
+            trailSL := math.max(trailSL, newSL)
+            trailSL := math.min(trailSL, runnerPeak - minDist)
+        if low <= trailSL
+            pos := 0
+        else if bs < delayBars and tdir[1] == 1
+            pos := 0
+else if pos == -1
+    if not tp1Hit
+        if high >= entryP + slDist and low <= entryP - tpDist
+            pos := 0
+        else if high >= entryP + slDist
+            pos := 0
+        else if low <= entryP - tpDist
+            tp1Hit := true
+            tp1Bar := bar_index
+            runnerValley := low
+            trailSL := entryP - beDist
+    else
+        bs = bar_index - tp1Bar
+        runnerValley := math.min(runnerValley, low)
+        if bs >= delayBars
+            dec = entryP - runnerValley
+            steps = dec >= trailAdv ? math.floor((dec - trailAdv) / trailAdv) + 1 : 0
+            newSL = entryP - beDist - steps * trailSize
+            trailSL := math.min(trailSL, newSL)
+            trailSL := math.max(trailSL, runnerValley + minDist)
+        if high >= trailSL
+            pos := 0
+        else if bs < delayBars and tdir[1] == 0
+            pos := 0
+
+// ---------------- signal edges (for labels) ----------------
+longSig  = pos[1] == 0 and pos == 1
+shortSig = pos[1] == 0 and pos == -1
+exitSig  = pos[1] != 0 and pos == 0
+exitLong = exitSig and pos[1] == 1
+exitShort= exitSig and pos[1] == -1
+
+// ---------------- plots ----------------
+plot(showHT2 ? ht2line : na, "HalfTrend", color = bull ? color.new(color.blue, 0) : color.new(color.red, 0), style=plot.style_linebr, linewidth=2)
+bgcolor(bull ? color.new(color.green, 92) : color.new(color.red, 92))
+
+plotshape(showArrows and longSig  ? low  : na, title="LONG",  style=shape.triangleup,   location=location.belowbar, color=color.green, size=size.small)
+plotshape(showArrows and shortSig ? high : na, title="SHORT", style=shape.triangledown, location=location.abovebar, color=color.red,   size=size.small)
+plotshape(showArrows and longSig  ? low  : na, title="BUY",  text="BUY",  style=shape.labelup,   location=location.belowbar, color=color.green, textcolor=color.white, size=size.small)
+plotshape(showArrows and shortSig ? high : na, title="SELL", text="SELL", style=shape.labeldown, location=location.abovebar, color=color.red,   textcolor=color.white, size=size.small)
+
+plotshape(showExits and exitLong  ? high : na, title="Exit Long",  text="EXIT", style=shape.labeldown, location=location.abovebar, color=color.red,   textcolor=color.white, size=size.small)
+plotshape(showExits and exitShort ? low  : na, title="Exit Short", text="EXIT", style=shape.labelup,   location=location.belowbar, color=color.green, textcolor=color.white, size=size.small)
+plotshape(showExits and exitLong  ? high : na, title="ExitCircleL", style=shape.circle, location=location.abovebar, color=color.red,   size=size.small)
+plotshape(showExits and exitShort ? low  : na, title="ExitCircleS", style=shape.circle, location=location.belowbar, color=color.green, size=size.small)
+
+// ---------------- GHOST overlay (chop-blocked legs) ----------------
+bullFlip = bull and not bull[1]
+bearFlip = bear and not bear[1]
+ghostArmed = (pos == 0) and canEnter and adxOK and movOK and (not chopOK)
+plotshape(showGhost and ghostArmed and bullFlip ? low  : na, title="GHOST LONG",  style=shape.xcross, location=location.belowbar, color=color.new(color.gray, 0), size=size.tiny)
+plotshape(showGhost and ghostArmed and bearFlip ? high : na, title="GHOST SHORT", style=shape.xcross, location=location.abovebar, color=color.new(color.gray, 0), size=size.tiny)
+
+// ---------------- trade counter ----------------
+var int tradeCount = 0
+if longSig or shortSig
+    tradeCount := tradeCount + 1
+var table cntTbl = table.new(position.bottom_right, 1, 2, bgcolor=color.black)
+table.cell(cntTbl, 0, 0, "V8-30 entries", text_color=color.white)
+table.cell(cntTbl, 0, 1, str.tostring(tradeCount), text_color=color.yellow)
+
+// ---------------- DASHBOARD (latest bar) ----------------
+var table dash = table.new(position.top_right, 2, 10, bgcolor=color.new(#0b0e1a, 80), border_color=color.gray, border_width=1)
+if barstate.islast and showDash
+    adxV   = nz(adx[1], 0)
+    chopV  = nz(chop[1], 0)
+    movV   = moveRange
+    posTxt = pos == 1 ? "LONG" : (pos == -1 ? "SHORT" : "FLAT")
+    posCol = pos == 1 ? color.green : (pos == -1 ? color.red : color.gray)
+    trTxt  = bull ? "BULL" : "BEAR"
+    trCol  = bull ? color.green : color.red
+    adxCol = adxOK ? color.green : color.red
+    chopCol= chopOK ? color.green : color.red
+    movCol = movOK ? color.green : color.red
+    cdCol  = ((bar_index - lastEntry) >= cooldown) ? color.green : color.red
+    armed  = (pos == 0) and canEnter and fok
+    fStr  = (adxOK ? "A" : "-") + (chopOK ? "C" : "-") + (movOK ? "M" : "-") + (((bar_index - lastEntry) >= cooldown) ? "D" : "-") + (useLaRSI ? "L" : "-") + (showGhost ? "G" : "-") + (liveBlocked ? "N" : "-")
+    table.cell(dash, 0, 0, "IQE V8-30", text_color=color.yellow)
+    table.cell(dash, 1, 0, "LATEST", text_color=color.white)
+    table.cell(dash, 0, 1, "Trend", text_color=color.gray)
+    table.cell(dash, 1, 1, trTxt, text_color=trCol)
+    table.cell(dash, 0, 2, "Position", text_color=color.gray)
+    table.cell(dash, 1, 2, posTxt, text_color=posCol)
+    table.cell(dash, 0, 3, "ADX", text_color=color.gray)
+    table.cell(dash, 1, 3, str.tostring(adxV, "#.1") + " / " + str.tostring(minADX), text_color=adxCol)
+    table.cell(dash, 0, 4, "CHOP", text_color=color.gray)
+    table.cell(dash, 1, 4, str.tostring(chopV, "#.1") + " / " + str.tostring(chopTh, "#"), text_color=chopCol)
+    table.cell(dash, 0, 5, "MOVE", text_color=color.gray)
+    table.cell(dash, 1, 5, str.tostring(movV, "#.1") + " / " + str.tostring(movMin, "#"), text_color=movCol)
+    table.cell(dash, 0, 6, "COOLDOWN", text_color=color.gray)
+    table.cell(dash, 1, 6, str.tostring(bar_index - lastEntry) + " / " + str.tostring(cooldown), text_color=cdCol)
+    table.cell(dash, 0, 7, "ENTRY", text_color=color.gray)
+    table.cell(dash, 1, 7, armed ? "ARMED" : "—", text_color=armed ? color.yellow : color.gray)
+    table.cell(dash, 0, 8, "FILTERS", text_color=color.gray)
+    table.cell(dash, 1, 8, fStr, text_color=color.blue)
+    table.cell(dash, 0, 9, "TAG", text_color=color.gray)
+    table.cell(dash, 1, 9, liveBlocked ? "DASH-13-ALIGNED-NB" : "DASH-13-ALIGNED-v2", text_color=color.gray)
+
+// ---------------- alerts ----------------
+alertcondition(longSig,  "IQE V8-30 LONG",  "IQE V8-30 LONG entry")
+alertcondition(shortSig, "IQE V8-30 SHORT", "IQE V8-30 SHORT entry")

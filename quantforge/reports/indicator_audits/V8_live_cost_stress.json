@@ -1,0 +1,42 @@
+[
+  {
+    "profile": "live_8_8",
+    "trades": 3161,
+    "return_pct": 371.20812499998397,
+    "max_drawdown_pct": 6.554954101485401,
+    "win_rate": 0.45397026257513445,
+    "profit_factor": 1.4705832483572825,
+    "open_position_at_end": false,
+    "friction_multiplier": 1
+  },
+  {
+    "profile": "live_8_8",
+    "trades": 3169,
+    "return_pct": 274.144250000015,
+    "max_drawdown_pct": 11.069086859516577,
+    "win_rate": 0.43704638687283054,
+    "profit_factor": 1.3262740792479808,
+    "open_position_at_end": false,
+    "friction_multiplier": 2
+  },
+  {
+    "profile": "live_8_8",
+    "trades": 3186,
+    "return_pct": 174.1779999999806,
+    "max_drawdown_pct": 26.841315621815877,
+    "win_rate": 0.4209039548022599,
+    "profit_factor": 1.1944189576845008,
+    "open_position_at_end": false,
+    "friction_multiplier": 3
+  },
+  {
+    "profile": "live_8_8",
+    "trades": 3204,
+    "return_pct": -14.671499999999938,
+    "max_drawdown_pct": 99.74137660538356,
+    "win_rate": 0.39419475655430714,
+    "profit_factor": 0.9852565797531082,
+    "open_position_at_end": false,
+    "friction_multiplier": 5
+  }
+]

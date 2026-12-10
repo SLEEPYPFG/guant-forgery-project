@@ -1,0 +1,89 @@
+{
+  "method": "All signals are generated from completed bars. PaperBroker permits exactly one open position at a time. Cooldown filters are applied before broker entry. The opposite-direction exception is symmetric but can only create a fresh entry once the existing position is closed; reversal-at-open is tested separately before promotion.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 8914.97071120783,
+      "return_pct": -10.850292887921697,
+      "max_drawdown_pct": 20.027732847691095,
+      "trades": 553,
+      "open_position_at_end": false,
+      "win_rate": 0.3309222423146474,
+      "profit_factor": 0.9386681905190591,
+      "avg_r": -0.03924156559826984,
+      "indicator": "m5v2_A",
+      "policy": "one_open_position_only",
+      "accepted_signals": 3632
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8914.97071120783,
+      "return_pct": -10.850292887921697,
+      "max_drawdown_pct": 20.027732847691095,
+      "trades": 553,
+      "open_position_at_end": false,
+      "win_rate": 0.3309222423146474,
+      "profit_factor": 0.9386681905190591,
+      "avg_r": -0.03924156559826984,
+      "indicator": "m5v2_A",
+      "policy": "10-bar cooldown, opposite direction allowed",
+      "accepted_signals": 3632
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8914.97071120783,
+      "return_pct": -10.850292887921697,
+      "max_drawdown_pct": 20.027732847691095,
+      "trades": 553,
+      "open_position_at_end": false,
+      "win_rate": 0.3309222423146474,
+      "profit_factor": 0.9386681905190591,
+      "avg_r": -0.03924156559826984,
+      "indicator": "m5v2_A",
+      "policy": "20-bar cooldown, opposite direction allowed",
+      "accepted_signals": 3632
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8344.70694457426,
+      "return_pct": -16.552930554257404,
+      "max_drawdown_pct": 20.21619275780704,
+      "trades": 349,
+      "open_position_at_end": false,
+      "win_rate": 0.30659025787965616,
+      "profit_factor": 0.8402645174236612,
+      "avg_r": -0.09485920088399667,
+      "indicator": "m5v2_B",
+      "policy": "one_open_position_only",
+      "accepted_signals": 1045
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8361.196388447353,
+      "return_pct": -16.38803611552646,
+      "max_drawdown_pct": 20.058537058183312,
+      "trades": 356,
+      "open_position_at_end": false,
+      "win_rate": 0.3089887640449438,
+      "profit_factor": 0.8472626143847866,
+      "avg_r": -0.09206761862655272,
+      "indicator": "m5v2_B",
+      "policy": "10-bar cooldown, opposite direction allowed",
+      "accepted_signals": 500
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8344.50857933566,
+      "return_pct": -16.55491420664341,
+      "max_drawdown_pct": 20.21808932937812,
+      "trades": 331,
+      "open_position_at_end": false,
+      "win_rate": 0.3081570996978852,
+      "profit_factor": 0.8311788363147644,
+      "avg_r": -0.1000296930915009,
+      "indicator": "m5v2_B",
+      "policy": "20-bar cooldown, opposite direction allowed",
+      "accepted_signals": 426
+    }
+  ]
+}

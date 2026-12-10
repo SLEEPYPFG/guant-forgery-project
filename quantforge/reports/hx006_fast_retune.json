@@ -1,0 +1,16 @@
+{
+  "causal": "shift(1)",
+  "evals": 51,
+  "elapsed_s": 33.028616189956665,
+  "best_is": {
+    "sl": 12,
+    "tp": 8,
+    "lock": 1.0,
+    "delay": 12,
+    "trig": 3.0,
+    "step": 4.0,
+    "mb": 60,
+    "er": 0.25
+  },
+  "note": "Coordinate descent; single-split OOS (Jul22-Aug11); needs WF before promotion"
+}

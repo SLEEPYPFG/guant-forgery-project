@@ -1,0 +1,15 @@
+{
+  "symbol": "XAUUSD",
+  "SYMBOL_POINT": "UNVERIFIED",
+  "SYMBOL_DIGITS": "UNVERIFIED",
+  "SYMBOL_TRADE_TICK_SIZE": "UNVERIFIED",
+  "SYMBOL_TRADE_TICK_VALUE": "UNVERIFIED",
+  "SYMBOL_TRADE_CONTRACT_SIZE": "UNVERIFIED",
+  "SYMBOL_VOLUME_MIN": "UNVERIFIED",
+  "SYMBOL_VOLUME_STEP": "UNVERIFIED",
+  "swap_long": "UNVERIFIED",
+  "swap_short": "UNVERIFIED",
+  "server_timezone": "UNVERIFIED",
+  "captured_utc": "UNVERIFIED",
+  "source": "MT5 symbol specification / terminal output"
+}

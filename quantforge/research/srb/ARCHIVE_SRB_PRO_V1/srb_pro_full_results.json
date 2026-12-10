@@ -1,0 +1,1492 @@
+{
+  "M5_baseline": [
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 365,
+      "n_wins": 147,
+      "n_losses": 218,
+      "wr": 40.3,
+      "pf": 1.15,
+      "total_pnl": 495.24,
+      "max_dd": 224.86,
+      "avg_win": 26.18,
+      "avg_loss": -15.38,
+      "best": 160.6,
+      "worst": -58.51,
+      "avg_bars": 47.6,
+      "tpm": 21.2,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "tp": 99,
+        "sl": 192,
+        "eod": 74
+      },
+      "sides": {
+        "long": 207,
+        "short": 158
+      },
+      "expectancy": 1.36
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "NewYork",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 340,
+      "n_wins": 165,
+      "n_losses": 175,
+      "wr": 48.5,
+      "pf": 1.2,
+      "total_pnl": 535.71,
+      "max_dd": 299.29,
+      "avg_win": 19.7,
+      "avg_loss": -15.51,
+      "best": 196.72,
+      "worst": -72.43,
+      "avg_bars": 56.4,
+      "tpm": 19.8,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "eod": 233,
+        "sl": 74,
+        "tp": 33
+      },
+      "sides": {
+        "long": 182,
+        "short": 158
+      },
+      "expectancy": 1.58
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "Overlap",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 357,
+      "n_wins": 154,
+      "n_losses": 203,
+      "wr": 43.1,
+      "pf": 0.94,
+      "total_pnl": -174.61,
+      "max_dd": 459.05,
+      "avg_win": 16.79,
+      "avg_loss": -13.6,
+      "best": 100.4,
+      "worst": -90.83,
+      "avg_bars": 16.3,
+      "tpm": 20.8,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "sl": 132,
+        "eod": 158,
+        "tp": 67
+      },
+      "sides": {
+        "short": 168,
+        "long": 189
+      },
+      "expectancy": -0.49
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London_to_NY",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 357,
+      "n_wins": 159,
+      "n_losses": 198,
+      "wr": 44.5,
+      "pf": 1.14,
+      "total_pnl": 549.49,
+      "max_dd": 382.6,
+      "avg_win": 27.61,
+      "avg_loss": -19.39,
+      "best": 160.6,
+      "worst": -90.32,
+      "avg_bars": 65.1,
+      "tpm": 20.8,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "sl": 127,
+        "eod": 165,
+        "tp": 65
+      },
+      "sides": {
+        "short": 168,
+        "long": 189
+      },
+      "expectancy": 1.54
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 364,
+      "n_wins": 158,
+      "n_losses": 206,
+      "wr": 43.4,
+      "pf": 1.33,
+      "total_pnl": 992.58,
+      "max_dd": 212.99,
+      "avg_win": 25.55,
+      "avg_loss": -14.78,
+      "best": 160.6,
+      "worst": -56.31,
+      "avg_bars": 45.8,
+      "tpm": 21.2,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "tp": 105,
+        "sl": 182,
+        "eod": 77
+      },
+      "sides": {
+        "long": 208,
+        "short": 156
+      },
+      "expectancy": 2.73
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "NewYork",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 334,
+      "n_wins": 178,
+      "n_losses": 156,
+      "wr": 53.3,
+      "pf": 1.52,
+      "total_pnl": 1229.88,
+      "max_dd": 213.72,
+      "avg_win": 20.09,
+      "avg_loss": -15.04,
+      "best": 196.72,
+      "worst": -72.44,
+      "avg_bars": 55.4,
+      "tpm": 19.4,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "eod": 235,
+        "sl": 64,
+        "tp": 35
+      },
+      "sides": {
+        "long": 181,
+        "short": 153
+      },
+      "expectancy": 3.68
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "Overlap",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 354,
+      "n_wins": 170,
+      "n_losses": 184,
+      "wr": 48.0,
+      "pf": 1.21,
+      "total_pnl": 488.55,
+      "max_dd": 293.42,
+      "avg_win": 16.51,
+      "avg_loss": -12.6,
+      "best": 100.4,
+      "worst": -90.49,
+      "avg_bars": 15.9,
+      "tpm": 20.6,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "sl": 121,
+        "eod": 159,
+        "tp": 74
+      },
+      "sides": {
+        "short": 170,
+        "long": 184
+      },
+      "expectancy": 1.38
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 354,
+      "n_wins": 166,
+      "n_losses": 188,
+      "wr": 46.9,
+      "pf": 1.29,
+      "total_pnl": 1058.06,
+      "max_dd": 385.98,
+      "avg_win": 28.09,
+      "avg_loss": -19.17,
+      "best": 160.6,
+      "worst": -75.62,
+      "avg_bars": 63.8,
+      "tpm": 20.6,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "sl": 121,
+        "eod": 165,
+        "tp": 68
+      },
+      "sides": {
+        "short": 165,
+        "long": 189
+      },
+      "expectancy": 2.99
+    }
+  ],
+  "M5_all_default_ta360": [
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 345,
+      "n_wins": 160,
+      "n_losses": 185,
+      "wr": 46.4,
+      "pf": 1.21,
+      "total_pnl": 667.47,
+      "max_dd": 213.9,
+      "avg_win": 23.83,
+      "avg_loss": -17.0,
+      "best": 160.6,
+      "worst": -60.34,
+      "avg_bars": 37.2,
+      "tpm": 20.2,
+      "n_boxes": 365,
+      "skipped": 5132,
+      "reasons": {
+        "sl": 129,
+        "eod": 116,
+        "tp": 100
+      },
+      "sides": {
+        "long": 187,
+        "short": 158
+      },
+      "expectancy": 1.93
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "NewYork",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 280,
+      "n_wins": 136,
+      "n_losses": 144,
+      "wr": 48.6,
+      "pf": 1.29,
+      "total_pnl": 633.73,
+      "max_dd": 344.61,
+      "avg_win": 20.81,
+      "avg_loss": -15.26,
+      "best": 196.72,
+      "worst": -75.71,
+      "avg_bars": 55.7,
+      "tpm": 16.3,
+      "n_boxes": 365,
+      "skipped": 4854,
+      "reasons": {
+        "sl": 40,
+        "eod": 216,
+        "tp": 24
+      },
+      "sides": {
+        "long": 157,
+        "short": 123
+      },
+      "expectancy": 2.26
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "Overlap",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 276,
+      "n_wins": 137,
+      "n_losses": 139,
+      "wr": 49.6,
+      "pf": 1.27,
+      "total_pnl": 453.25,
+      "max_dd": 210.05,
+      "avg_win": 15.44,
+      "avg_loss": -11.96,
+      "best": 100.4,
+      "worst": -41.45,
+      "avg_bars": 14.7,
+      "tpm": 16.1,
+      "n_boxes": 365,
+      "skipped": 3374,
+      "reasons": {
+        "sl": 56,
+        "eod": 168,
+        "tp": 52
+      },
+      "sides": {
+        "long": 144,
+        "short": 132
+      },
+      "expectancy": 1.64
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 339,
+      "n_wins": 170,
+      "n_losses": 169,
+      "wr": 50.1,
+      "pf": 1.33,
+      "total_pnl": 1144.79,
+      "max_dd": 268.3,
+      "avg_win": 27.28,
+      "avg_loss": -20.67,
+      "best": 160.6,
+      "worst": -94.61,
+      "avg_bars": 63.3,
+      "tpm": 19.8,
+      "n_boxes": 365,
+      "skipped": 6048,
+      "reasons": {
+        "sl": 87,
+        "eod": 185,
+        "tp": 67
+      },
+      "sides": {
+        "long": 178,
+        "short": 161
+      },
+      "expectancy": 3.38
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 343,
+      "n_wins": 170,
+      "n_losses": 173,
+      "wr": 49.6,
+      "pf": 1.41,
+      "total_pnl": 1149.23,
+      "max_dd": 173.73,
+      "avg_win": 23.39,
+      "avg_loss": -16.34,
+      "best": 160.6,
+      "worst": -61.86,
+      "avg_bars": 36.9,
+      "tpm": 20.1,
+      "n_boxes": 365,
+      "skipped": 5363,
+      "reasons": {
+        "sl": 124,
+        "eod": 115,
+        "tp": 104
+      },
+      "sides": {
+        "long": 181,
+        "short": 162
+      },
+      "expectancy": 3.35
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "NewYork",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 275,
+      "n_wins": 144,
+      "n_losses": 131,
+      "wr": 52.4,
+      "pf": 1.51,
+      "total_pnl": 1009.98,
+      "max_dd": 230.21,
+      "avg_win": 20.77,
+      "avg_loss": -15.12,
+      "best": 196.72,
+      "worst": -70.32,
+      "avg_bars": 54.8,
+      "tpm": 16.1,
+      "n_boxes": 365,
+      "skipped": 5183,
+      "reasons": {
+        "eod": 211,
+        "sl": 37,
+        "tp": 27
+      },
+      "sides": {
+        "short": 124,
+        "long": 151
+      },
+      "expectancy": 3.67
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "Overlap",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 272,
+      "n_wins": 146,
+      "n_losses": 126,
+      "wr": 53.7,
+      "pf": 1.5,
+      "total_pnl": 739.03,
+      "max_dd": 159.18,
+      "avg_win": 15.09,
+      "avg_loss": -11.62,
+      "best": 100.4,
+      "worst": -38.54,
+      "avg_bars": 14.2,
+      "tpm": 16.0,
+      "n_boxes": 365,
+      "skipped": 3480,
+      "reasons": {
+        "eod": 163,
+        "tp": 57,
+        "sl": 52
+      },
+      "sides": {
+        "short": 129,
+        "long": 143
+      },
+      "expectancy": 2.72
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 336,
+      "n_wins": 178,
+      "n_losses": 158,
+      "wr": 53.0,
+      "pf": 1.53,
+      "total_pnl": 1690.85,
+      "max_dd": 216.25,
+      "avg_win": 27.43,
+      "avg_loss": -20.2,
+      "best": 160.6,
+      "worst": -90.36,
+      "avg_bars": 62.7,
+      "tpm": 19.6,
+      "n_boxes": 365,
+      "skipped": 6259,
+      "reasons": {
+        "sl": 84,
+        "eod": 178,
+        "tp": 74
+      },
+      "sides": {
+        "long": 177,
+        "short": 159
+      },
+      "expectancy": 5.03
+    }
+  ],
+  "M5_all_short_ta84": [
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 352,
+      "n_wins": 158,
+      "n_losses": 194,
+      "wr": 44.9,
+      "pf": 1.16,
+      "total_pnl": 546.98,
+      "max_dd": 247.47,
+      "avg_win": 24.86,
+      "avg_loss": -17.43,
+      "best": 160.6,
+      "worst": -60.34,
+      "avg_bars": 39.4,
+      "tpm": 20.5,
+      "n_boxes": 365,
+      "skipped": 3524,
+      "reasons": {
+        "tp": 101,
+        "sl": 145,
+        "eod": 106
+      },
+      "sides": {
+        "short": 159,
+        "long": 193
+      },
+      "expectancy": 1.55
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "NewYork",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 299,
+      "n_wins": 144,
+      "n_losses": 155,
+      "wr": 48.2,
+      "pf": 1.16,
+      "total_pnl": 409.44,
+      "max_dd": 382.47,
+      "avg_win": 20.12,
+      "avg_loss": -16.05,
+      "best": 196.72,
+      "worst": -75.71,
+      "avg_bars": 56.4,
+      "tpm": 17.4,
+      "n_boxes": 365,
+      "skipped": 3770,
+      "reasons": {
+        "eod": 225,
+        "sl": 49,
+        "tp": 25
+      },
+      "sides": {
+        "long": 162,
+        "short": 137
+      },
+      "expectancy": 1.37
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "Overlap",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 301,
+      "n_wins": 145,
+      "n_losses": 156,
+      "wr": 48.2,
+      "pf": 1.18,
+      "total_pnl": 336.07,
+      "max_dd": 228.16,
+      "avg_win": 15.32,
+      "avg_loss": -12.09,
+      "best": 100.4,
+      "worst": -40.63,
+      "avg_bars": 14.8,
+      "tpm": 17.5,
+      "n_boxes": 365,
+      "skipped": 2744,
+      "reasons": {
+        "eod": 177,
+        "sl": 67,
+        "tp": 57
+      },
+      "sides": {
+        "long": 151,
+        "short": 150
+      },
+      "expectancy": 1.12
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 342,
+      "n_wins": 167,
+      "n_losses": 175,
+      "wr": 48.8,
+      "pf": 1.19,
+      "total_pnl": 729.49,
+      "max_dd": 390.5,
+      "avg_win": 26.89,
+      "avg_loss": -21.49,
+      "best": 160.6,
+      "worst": -94.61,
+      "avg_bars": 63.0,
+      "tpm": 19.9,
+      "n_boxes": 365,
+      "skipped": 4768,
+      "reasons": {
+        "sl": 100,
+        "eod": 174,
+        "tp": 68
+      },
+      "sides": {
+        "short": 166,
+        "long": 176
+      },
+      "expectancy": 2.13
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 352,
+      "n_wins": 163,
+      "n_losses": 189,
+      "wr": 46.3,
+      "pf": 1.26,
+      "total_pnl": 820.71,
+      "max_dd": 228.16,
+      "avg_win": 24.36,
+      "avg_loss": -16.66,
+      "best": 160.6,
+      "worst": -61.86,
+      "avg_bars": 39.0,
+      "tpm": 20.5,
+      "n_boxes": 365,
+      "skipped": 3648,
+      "reasons": {
+        "tp": 101,
+        "sl": 144,
+        "eod": 107
+      },
+      "sides": {
+        "short": 164,
+        "long": 188
+      },
+      "expectancy": 2.33
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "NewYork",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 296,
+      "n_wins": 155,
+      "n_losses": 141,
+      "wr": 52.4,
+      "pf": 1.36,
+      "total_pnl": 808.48,
+      "max_dd": 282.02,
+      "avg_win": 19.88,
+      "avg_loss": -16.12,
+      "best": 196.72,
+      "worst": -70.32,
+      "avg_bars": 55.7,
+      "tpm": 17.2,
+      "n_boxes": 365,
+      "skipped": 4024,
+      "reasons": {
+        "eod": 225,
+        "sl": 44,
+        "tp": 27
+      },
+      "sides": {
+        "long": 157,
+        "short": 139
+      },
+      "expectancy": 2.73
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "Overlap",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 297,
+      "n_wins": 157,
+      "n_losses": 140,
+      "wr": 52.9,
+      "pf": 1.41,
+      "total_pnl": 677.32,
+      "max_dd": 200.6,
+      "avg_win": 14.96,
+      "avg_loss": -11.93,
+      "best": 100.4,
+      "worst": -40.08,
+      "avg_bars": 14.2,
+      "tpm": 17.3,
+      "n_boxes": 365,
+      "skipped": 2847,
+      "reasons": {
+        "eod": 171,
+        "tp": 64,
+        "sl": 62
+      },
+      "sides": {
+        "long": 151,
+        "short": 146
+      },
+      "expectancy": 2.28
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 14
+      },
+      "n_trades": 339,
+      "n_wins": 169,
+      "n_losses": 170,
+      "wr": 49.9,
+      "pf": 1.29,
+      "total_pnl": 1020.09,
+      "max_dd": 391.67,
+      "avg_win": 26.97,
+      "avg_loss": -20.81,
+      "best": 160.6,
+      "worst": -90.36,
+      "avg_bars": 62.7,
+      "tpm": 19.7,
+      "n_boxes": 365,
+      "skipped": 4856,
+      "reasons": {
+        "sl": 101,
+        "eod": 170,
+        "tp": 68
+      },
+      "sides": {
+        "short": 163,
+        "long": 176
+      },
+      "expectancy": 3.01
+    }
+  ],
+  "M5_ha_l2ny_ablation": [
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 354,
+      "n_wins": 166,
+      "n_losses": 188,
+      "wr": 46.9,
+      "pf": 1.29,
+      "total_pnl": 1058.06,
+      "max_dd": 385.98,
+      "avg_win": 28.09,
+      "avg_loss": -19.17,
+      "best": 160.6,
+      "worst": -75.62,
+      "avg_bars": 63.8,
+      "tpm": 20.6,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "sl": 121,
+        "eod": 165,
+        "tp": 68
+      },
+      "sides": {
+        "short": 165,
+        "long": 189
+      },
+      "expectancy": 2.99
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 352,
+      "n_wins": 175,
+      "n_losses": 177,
+      "wr": 49.7,
+      "pf": 1.45,
+      "total_pnl": 1486.43,
+      "max_dd": 241.83,
+      "avg_win": 27.48,
+      "avg_loss": -18.77,
+      "best": 160.6,
+      "worst": -75.62,
+      "avg_bars": 64.1,
+      "tpm": 20.5,
+      "n_boxes": 365,
+      "skipped": 6615,
+      "reasons": {
+        "eod": 179,
+        "sl": 103,
+        "tp": 70
+      },
+      "sides": {
+        "long": 192,
+        "short": 160
+      },
+      "expectancy": 4.22
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": false,
+        "hma": true,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 354,
+      "n_wins": 166,
+      "n_losses": 188,
+      "wr": 46.9,
+      "pf": 1.29,
+      "total_pnl": 1041.42,
+      "max_dd": 385.98,
+      "avg_win": 28.03,
+      "avg_loss": -19.21,
+      "best": 160.6,
+      "worst": -75.62,
+      "avg_bars": 64.0,
+      "tpm": 20.6,
+      "n_boxes": 365,
+      "skipped": 4754,
+      "reasons": {
+        "sl": 121,
+        "eod": 166,
+        "tp": 67
+      },
+      "sides": {
+        "short": 165,
+        "long": 189
+      },
+      "expectancy": 2.94
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": true,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 352,
+      "n_wins": 170,
+      "n_losses": 182,
+      "wr": 48.3,
+      "pf": 1.31,
+      "total_pnl": 1073.85,
+      "max_dd": 391.62,
+      "avg_win": 27.02,
+      "avg_loss": -19.34,
+      "best": 160.6,
+      "worst": -90.36,
+      "avg_bars": 65.1,
+      "tpm": 20.5,
+      "n_boxes": 365,
+      "skipped": 8362,
+      "reasons": {
+        "sl": 109,
+        "eod": 177,
+        "tp": 66
+      },
+      "sides": {
+        "short": 166,
+        "long": 186
+      },
+      "expectancy": 3.05
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 347,
+      "n_wins": 165,
+      "n_losses": 182,
+      "wr": 47.6,
+      "pf": 1.28,
+      "total_pnl": 1004.28,
+      "max_dd": 385.98,
+      "avg_win": 27.97,
+      "avg_loss": -19.84,
+      "best": 160.6,
+      "worst": -75.62,
+      "avg_bars": 61.7,
+      "tpm": 20.2,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "sl": 115,
+        "eod": 164,
+        "tp": 68
+      },
+      "sides": {
+        "short": 166,
+        "long": 181
+      },
+      "expectancy": 2.89
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 352,
+      "n_wins": 176,
+      "n_losses": 176,
+      "wr": 50.0,
+      "pf": 1.48,
+      "total_pnl": 1584.08,
+      "max_dd": 242.86,
+      "avg_win": 27.67,
+      "avg_loss": -18.67,
+      "best": 160.6,
+      "worst": -75.62,
+      "avg_bars": 64.2,
+      "tpm": 20.5,
+      "n_boxes": 365,
+      "skipped": 9123,
+      "reasons": {
+        "eod": 180,
+        "sl": 102,
+        "tp": 70
+      },
+      "sides": {
+        "long": 193,
+        "short": 159
+      },
+      "expectancy": 4.5
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": false,
+        "ravand": true,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 350,
+      "n_wins": 179,
+      "n_losses": 171,
+      "wr": 51.1,
+      "pf": 1.53,
+      "total_pnl": 1704.31,
+      "max_dd": 200.61,
+      "avg_win": 27.42,
+      "avg_loss": -18.73,
+      "best": 160.6,
+      "worst": -90.36,
+      "avg_bars": 64.9,
+      "tpm": 20.4,
+      "n_boxes": 365,
+      "skipped": 10734,
+      "reasons": {
+        "eod": 187,
+        "sl": 92,
+        "tp": 71
+      },
+      "sides": {
+        "long": 190,
+        "short": 160
+      },
+      "expectancy": 4.87
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": false,
+        "ravand": false,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 343,
+      "n_wins": 175,
+      "n_losses": 168,
+      "wr": 51.0,
+      "pf": 1.45,
+      "total_pnl": 1482.21,
+      "max_dd": 254.14,
+      "avg_win": 27.35,
+      "avg_loss": -19.67,
+      "best": 160.6,
+      "worst": -75.62,
+      "avg_bars": 62.1,
+      "tpm": 20.1,
+      "n_boxes": 365,
+      "skipped": 3455,
+      "reasons": {
+        "sl": 96,
+        "eod": 175,
+        "tp": 72
+      },
+      "sides": {
+        "long": 182,
+        "short": 161
+      },
+      "expectancy": 4.32
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": false,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 339,
+      "n_wins": 170,
+      "n_losses": 169,
+      "wr": 50.1,
+      "pf": 1.29,
+      "total_pnl": 1040.0,
+      "max_dd": 391.62,
+      "avg_win": 26.87,
+      "avg_loss": -20.88,
+      "best": 160.6,
+      "worst": -90.36,
+      "avg_bars": 62.7,
+      "tpm": 19.7,
+      "n_boxes": 365,
+      "skipped": 4799,
+      "reasons": {
+        "sl": 101,
+        "eod": 170,
+        "tp": 68
+      },
+      "sides": {
+        "short": 163,
+        "long": 176
+      },
+      "expectancy": 3.07
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ha",
+        "session": "London_to_NY",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 336,
+      "n_wins": 178,
+      "n_losses": 158,
+      "wr": 53.0,
+      "pf": 1.53,
+      "total_pnl": 1690.85,
+      "max_dd": 216.25,
+      "avg_win": 27.43,
+      "avg_loss": -20.2,
+      "best": 160.6,
+      "worst": -90.36,
+      "avg_bars": 62.7,
+      "tpm": 19.6,
+      "n_boxes": 365,
+      "skipped": 6259,
+      "reasons": {
+        "sl": 84,
+        "eod": 178,
+        "tp": 74
+      },
+      "sides": {
+        "long": 177,
+        "short": 159
+      },
+      "expectancy": 5.03
+    }
+  ],
+  "M5_ca_london_ablation": [
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": false,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 365,
+      "n_wins": 147,
+      "n_losses": 218,
+      "wr": 40.3,
+      "pf": 1.15,
+      "total_pnl": 495.24,
+      "max_dd": 224.86,
+      "avg_win": 26.18,
+      "avg_loss": -15.38,
+      "best": 160.6,
+      "worst": -58.51,
+      "avg_bars": 47.6,
+      "tpm": 21.2,
+      "n_boxes": 365,
+      "skipped": 0,
+      "reasons": {
+        "tp": 99,
+        "sl": 192,
+        "eod": 74
+      },
+      "sides": {
+        "long": 207,
+        "short": 158
+      },
+      "expectancy": 1.36
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": true,
+        "hma": false,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 360,
+      "n_wins": 156,
+      "n_losses": 204,
+      "wr": 43.3,
+      "pf": 1.17,
+      "total_pnl": 557.55,
+      "max_dd": 209.1,
+      "avg_win": 24.19,
+      "avg_loss": -15.76,
+      "best": 160.6,
+      "worst": -56.38,
+      "avg_bars": 43.5,
+      "tpm": 21.0,
+      "n_boxes": 365,
+      "skipped": 5173,
+      "reasons": {
+        "sl": 162,
+        "tp": 99,
+        "eod": 99
+      },
+      "sides": {
+        "long": 197,
+        "short": 163
+      },
+      "expectancy": 1.55
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": false,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 360,
+      "n_wins": 157,
+      "n_losses": 203,
+      "wr": 43.6,
+      "pf": 1.18,
+      "total_pnl": 592.09,
+      "max_dd": 209.1,
+      "avg_win": 24.26,
+      "avg_loss": -15.84,
+      "best": 160.6,
+      "worst": -56.38,
+      "avg_bars": 43.3,
+      "tpm": 21.0,
+      "n_boxes": 365,
+      "skipped": 6823,
+      "reasons": {
+        "sl": 161,
+        "tp": 100,
+        "eod": 99
+      },
+      "sides": {
+        "long": 197,
+        "short": 163
+      },
+      "expectancy": 1.64
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": true,
+        "hma": false,
+        "ravand": true,
+        "chop": false,
+        "ta_len": 60
+      },
+      "n_trades": 359,
+      "n_wins": 159,
+      "n_losses": 200,
+      "wr": 44.3,
+      "pf": 1.19,
+      "total_pnl": 604.27,
+      "max_dd": 216.67,
+      "avg_win": 23.67,
+      "avg_loss": -15.8,
+      "best": 160.6,
+      "worst": -60.34,
+      "avg_bars": 42.0,
+      "tpm": 21.0,
+      "n_boxes": 365,
+      "skipped": 8745,
+      "reasons": {
+        "sl": 153,
+        "tp": 100,
+        "eod": 106
+      },
+      "sides": {
+        "long": 197,
+        "short": 162
+      },
+      "expectancy": 1.68
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": true,
+        "hma": false,
+        "ravand": false,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 355,
+      "n_wins": 162,
+      "n_losses": 193,
+      "wr": 45.6,
+      "pf": 1.21,
+      "total_pnl": 657.28,
+      "max_dd": 213.69,
+      "avg_win": 23.82,
+      "avg_loss": -16.59,
+      "best": 160.6,
+      "worst": -56.38,
+      "avg_bars": 39.1,
+      "tpm": 20.8,
+      "n_boxes": 365,
+      "skipped": 2792,
+      "reasons": {
+        "sl": 142,
+        "eod": 108,
+        "tp": 105
+      },
+      "sides": {
+        "long": 192,
+        "short": 163
+      },
+      "expectancy": 1.85
+    },
+    {
+      "config": {
+        "tf": "M5",
+        "candle_type": "ca",
+        "session": "London",
+        "trend_ali": true,
+        "hma": true,
+        "ravand": true,
+        "chop": true,
+        "ta_len": 60
+      },
+      "n_trades": 345,
+      "n_wins": 160,
+      "n_losses": 185,
+      "wr": 46.4,
+      "pf": 1.21,
+      "total_pnl": 667.47,
+      "max_dd": 213.9,
+      "avg_win": 23.83,
+      "avg_loss": -17.0,
+      "best": 160.6,
+      "worst": -60.34,
+      "avg_bars": 37.2,
+      "tpm": 20.2,
+      "n_boxes": 365,
+      "skipped": 5132,
+      "reasons": {
+        "sl": 129,
+        "eod": 116,
+        "tp": 100
+      },
+      "sides": {
+        "long": 187,
+        "short": 158
+      },
+      "expectancy": 1.93
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "V8 LIVE entries; score>=4 prerequisite. Leg-age and EMA20/ATR extension are evaluated on completed signal bar and shifted before execution.",
+  "results": [
+    {
+      "profile": "quality_runner_d5",
+      "trades": 2000,
+      "return_pct": 190.31062500000013,
+      "max_drawdown_pct": 4.619630530654229,
+      "win_rate": 0.416,
+      "profit_factor": 1.5059463824477026,
+      "open_position_at_end": true,
+      "test": "q4_no_state",
+      "signals": 2896,
+      "tpm": 116.27906976744187,
+      "monthly_net_pct": 11.06457122093024
+    },
+    {
+      "profile": "quality_runner_d5",
+      "trades": 1718,
+      "return_pct": 170.37787499999973,
+      "max_drawdown_pct": 4.651138126100661,
+      "win_rate": 0.42607683352735737,
+      "profit_factor": 1.518171527848376,
+      "open_position_at_end": true,
+      "test": "fresh_leg_3",
+      "signals": 2402,
+      "tpm": 99.88372093023256,
+      "monthly_net_pct": 9.90569040697673
+    },
+    {
+      "profile": "quality_runner_d5",
+      "trades": 1888,
+      "return_pct": 181.3244374999999,
+      "max_drawdown_pct": 4.833193951248293,
+      "win_rate": 0.4231991525423729,
+      "profit_factor": 1.5092569480648055,
+      "open_position_at_end": true,
+      "test": "fresh_leg_8",
+      "signals": 2688,
+      "tpm": 109.76744186046513,
+      "monthly_net_pct": 10.542118459302321
+    },
+    {
+      "profile": "quality_runner_d5",
+      "trades": 1165,
+      "return_pct": 125.7990624999982,
+      "max_drawdown_pct": 7.9057702637067,
+      "win_rate": 0.4695278969957081,
+      "profit_factor": 1.5409265532471559,
+      "open_position_at_end": true,
+      "test": "ema_ext_1",
+      "signals": 1474,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 7.313898982558035
+    },
+    {
+      "profile": "quality_runner_d5",
+      "trades": 1139,
+      "return_pct": 120.9061874999982,
+      "max_drawdown_pct": 8.890104943471052,
+      "win_rate": 0.4723441615452151,
+      "profit_factor": 1.5293384155684682,
+      "open_position_at_end": true,
+      "test": "fresh8_ext1",
+      "signals": 1432,
+      "tpm": 66.22093023255815,
+      "monthly_net_pct": 7.029429505813849
+    },
+    {
+      "profile": "quality_runner_d5",
+      "trades": 1489,
+      "return_pct": 140.5656249999991,
+      "max_drawdown_pct": 4.656881065797993,
+      "win_rate": 0.4425789120214909,
+      "profit_factor": 1.4951989448907776,
+      "open_position_at_end": true,
+      "test": "fresh8_ext15",
+      "signals": 2037,
+      "tpm": 86.56976744186046,
+      "monthly_net_pct": 8.172420058139483
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "profile": "locked M5A q4 extension<=1.5 30/70",
+  "windows": [
+    {
+      "profile": "M5A_q4_ext15_30_70",
+      "trades": 164,
+      "return_pct": 9.446118749999016,
+      "max_drawdown_pct": 7.45960320755686,
+      "win_rate": 0.4634146341463415,
+      "profit_factor": 1.1945837903811165,
+      "open_position_at_end": false,
+      "monthly_net_pct": 3.0802561141301137,
+      "tpm": 53.47826086956521,
+      "start": "2025-03-01 00:00:00+00:00",
+      "window_pass": false
+    },
+    {
+      "profile": "M5A_q4_ext15_30_70",
+      "trades": 131,
+      "return_pct": 7.308881249999291,
+      "max_drawdown_pct": 3.9443717020291404,
+      "win_rate": 0.5419847328244275,
+      "profit_factor": 1.2957586931615237,
+      "open_position_at_end": true,
+      "monthly_net_pct": 2.383330842391073,
+      "tpm": 42.71739130434782,
+      "start": "2025-06-01 00:00:00+00:00",
+      "window_pass": false
+    },
+    {
+      "profile": "M5A_q4_ext15_30_70",
+      "trades": 204,
+      "return_pct": 24.999074999999664,
+      "max_drawdown_pct": 6.723490012937069,
+      "win_rate": 0.46078431372549017,
+      "profit_factor": 1.377261601930889,
+      "open_position_at_end": false,
+      "monthly_net_pct": 8.241453296703186,
+      "tpm": 67.25274725274726,
+      "start": "2025-09-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "M5A_q4_ext15_30_70",
+      "trades": 259,
+      "return_pct": 63.28096875000243,
+      "max_drawdown_pct": 7.509916182371117,
+      "win_rate": 0.42857142857142855,
+      "profit_factor": 1.6489756714765136,
+      "open_position_at_end": false,
+      "monthly_net_pct": 21.09365625000081,
+      "tpm": 86.33333333333333,
+      "start": "2025-12-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "M5A_q4_ext15_30_70",
+      "trades": 288,
+      "return_pct": 73.95073125000286,
+      "max_drawdown_pct": 6.2908008940005855,
+      "win_rate": 0.40625,
+      "profit_factor": 1.6091358665351123,
+      "open_position_at_end": false,
+      "monthly_net_pct": 24.114368885870498,
+      "tpm": 93.91304347826086,
+      "start": "2026-03-01 00:00:00+00:00",
+      "window_pass": true
+    }
+  ],
+  "pass_rate": 0.6
+}

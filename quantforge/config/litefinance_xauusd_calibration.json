@@ -1,0 +1,58 @@
+{
+  "status": "terminal_symbol_api_verified_2026-08-08; actual_demo_fill_reconciliation_pending",
+  "account_type": "LiteFinance MT5 Demo, Hedge",
+  "symbol": "XAUUSD_o",
+  "canonical_timezone": "UTC",
+  "raw_MT5_export_timestamp_semantics": "broker server time UTC+3; normalize to UTC by subtracting 3 hours",
+  "broker_server_timezone": "UTC+3",
+  "user_display_timezone": "Asia/Tehran",
+  "terminal_verified": {
+    "digits": 2,
+    "point_size": 0.01,
+    "tick_size": 0.01,
+    "tick_value_per_1_lot_per_tick_usd": 1.0,
+    "contract_size_oz_per_lot": 100.0,
+    "min_lot": 0.01,
+    "max_lot": 100.0,
+    "lot_step": 0.01,
+    "spread": "floating",
+    "stops_level_points": 0,
+    "freeze_level_points": 0,
+    "margin_currency": "USD",
+    "profit_currency": "USD",
+    "calculation_mode_enum": 2,
+    "execution_mode_enum": 2,
+    "filling_mode_enum": 1,
+    "margin_buy_0_01_usd_at_audited_tick": 8.68,
+    "commission_per_deal_per_lot_usd": 5.0,
+    "commission_schedule_terminal_text": "5 USD per lot (min 0.01), instant by deal volume",
+    "swap_mode_enum": 1,
+    "swap_mode_interpretation": "points",
+    "swap_long_points_per_lot_per_day": -89.136,
+    "swap_short_points_per_lot_per_day": 3.45,
+    "triple_swap_day_enum": 3,
+    "triple_swap_day_interpretation": "Wednesday",
+    "quote_sessions_server_time": "Mon-Fri 01:00-23:59",
+    "trade_sessions_server_time": "Mon-Fri 01:06-23:59"
+  },
+  "derived_for_0_01_lot": {
+    "usd_per_0_01_price_move": 0.01,
+    "gross_loss_at_16_price_unit_stop_usd": 16.0,
+    "gross_loss_at_16_price_unit_stop_pct_of_1000": 1.6,
+    "commission_round_turn_usd": 0.1,
+    "long_swap_usd_per_rollover": -0.89136,
+    "short_swap_usd_per_rollover": 0.0345,
+    "long_swap_usd_on_wednesday_rollover": -2.67408,
+    "short_swap_usd_on_wednesday_rollover": 0.1035
+  },
+  "spread_scenarios": {
+    "terminal_snapshot_price_spread": 0.12,
+    "historical_m5_median_points": 8,
+    "recent_m5_median_points": 22,
+    "paper_mock_points": 35,
+    "stress_multipliers": [2, 3]
+  },
+  "remaining_external_evidence": [
+    "actual demo deal commissions", "actual demo swap debits/credits", "four-week fill reconciliation"
+  ]
+}

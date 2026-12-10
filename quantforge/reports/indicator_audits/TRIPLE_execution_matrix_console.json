@@ -1,0 +1,86 @@
+{
+  "start_equity": 10000,
+  "end_equity": 8418.633546166287,
+  "return_pct": -15.813664538337125,
+  "max_drawdown_pct": 20.286399180318693,
+  "trades": 686,
+  "open_position_at_end": false,
+  "win_rate": 0.31924198250728864,
+  "profit_factor": 0.9160092736359935,
+  "avg_r": -0.04610397824587846,
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signals": 1363,
+  "method": "Chart-timeframe EMA52 Heikin-Ashi TIA proxy plus dual HalfTrend. Next-bar execution; no MTF signal claim."
+}
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signal_stream": "Triple Merged chart-timeframe TIA proxy + dual HT + movement; MTF mode excluded pending parity rebuild",
+  "results": [
+    {
+      "profile": "single_8_8",
+      "trades": 1155,
+      "return_pct": 44.9071875000117,
+      "max_drawdown_pct": 42.549354702270456,
+      "win_rate": 0.19480519480519481,
+      "profit_factor": 1.0654172550455114,
+      "open_position_at_end": false,
+      "tpm": 67.15116279069768,
+      "monthly_net_pct": 2.610882994186727,
+      "signals": 1363
+    },
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 1361,
+      "return_pct": 356.26031250000887,
+      "max_drawdown_pct": 10.065918611436086,
+      "win_rate": 0.4709772226304188,
+      "profit_factor": 1.6599137448239858,
+      "open_position_at_end": false,
+      "tpm": 79.12790697674419,
+      "monthly_net_pct": 20.712808866279588,
+      "signals": 1363
+    },
+    {
+      "profile": "barbell_20_80_16_16_d5",
+      "trades": 1227,
+      "return_pct": 330.6761250000068,
+      "max_drawdown_pct": 5.674996096356157,
+      "win_rate": 0.508557457212714,
+      "profit_factor": 1.7704204294393662,
+      "open_position_at_end": true,
+      "tpm": 71.33720930232559,
+      "monthly_net_pct": 19.225356104651556,
+      "signals": 1363
+    },
+    {
+      "profile": "barbell_30_70_20_40_d5",
+      "trades": 941,
+      "return_pct": 224.06673750000223,
+      "max_drawdown_pct": 7.147302794916258,
+      "win_rate": 0.4250797024442083,
+      "profit_factor": 1.6368949745406902,
+      "open_position_at_end": false,
+      "tpm": 54.7093023255814,
+      "monthly_net_pct": 13.027135901162922,
+      "signals": 1363
+    }
+  ]
+}

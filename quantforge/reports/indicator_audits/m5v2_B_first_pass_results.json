@@ -1,0 +1,71 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "Causal reconstruction: all decisions on completed bar t-1; confirmed pivots released after 10 right-side bars; next-bar paper entry; conservative costs and stop-first ties. Pine dashboard claims are not used.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 9337.677251737618,
+      "return_pct": -6.623227482623828,
+      "max_drawdown_pct": 20.25657574402262,
+      "trades": 642,
+      "open_position_at_end": false,
+      "win_rate": 0.3364485981308411,
+      "profit_factor": 0.9697049621565557,
+      "avg_r": -0.020633107422504262,
+      "name": "Base filters, no S/R/session/toxic",
+      "signals": 13835,
+      "causality_pass": true
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8325.150099202394,
+      "return_pct": -16.748499007976058,
+      "max_drawdown_pct": 20.403175906739413,
+      "trades": 197,
+      "open_position_at_end": false,
+      "win_rate": 0.27918781725888325,
+      "profit_factor": 0.736456342438104,
+      "avg_r": -0.1700355229236138,
+      "name": "Base + session + toxic",
+      "signals": 3484,
+      "causality_pass": true
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8344.70694457426,
+      "return_pct": -16.552930554257404,
+      "max_drawdown_pct": 20.21619275780704,
+      "trades": 349,
+      "open_position_at_end": false,
+      "win_rate": 0.30659025787965616,
+      "profit_factor": 0.8402645174236612,
+      "avg_r": -0.09485920088399667,
+      "name": "Full disclosed design (pivot/Donchian proxy)",
+      "signals": 1045,
+      "causality_pass": true
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 9720.259032887156,
+      "return_pct": -2.797409671128448,
+      "max_drawdown_pct": 20.22606624499046,
+      "trades": 417,
+      "open_position_at_end": false,
+      "win_rate": 0.3501199040767386,
+      "profit_factor": 0.9801218014170952,
+      "avg_r": -0.013416832955052615,
+      "name": "S/R only, no session/toxic",
+      "signals": 3737,
+      "causality_pass": true
+    }
+  ]
+}

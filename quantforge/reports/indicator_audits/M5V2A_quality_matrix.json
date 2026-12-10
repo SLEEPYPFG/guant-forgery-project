@@ -1,0 +1,70 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "results": [
+    {
+      "profile": "M5A_quality_30_70",
+      "trades": 1382,
+      "return_pct": 208.9874625000012,
+      "max_drawdown_pct": 14.355726108467081,
+      "win_rate": 0.4312590448625181,
+      "profit_factor": 1.4308414668558258,
+      "open_position_at_end": true,
+      "q": 0,
+      "max_extension": 999,
+      "tpm": 80.34883720930233,
+      "monthly_net_pct": 12.150433866279139,
+      "signals": 3632
+    },
+    {
+      "profile": "M5A_quality_30_70",
+      "trades": 1324,
+      "return_pct": 239.07337500000185,
+      "max_drawdown_pct": 10.970982191215297,
+      "win_rate": 0.44033232628398794,
+      "profit_factor": 1.5263388625983805,
+      "open_position_at_end": true,
+      "q": 4,
+      "max_extension": 999,
+      "tpm": 76.97674418604652,
+      "monthly_net_pct": 13.899614825581503,
+      "signals": 3255
+    },
+    {
+      "profile": "M5A_quality_30_70",
+      "trades": 997,
+      "return_pct": 114.46483125000154,
+      "max_drawdown_pct": 11.6744825988199,
+      "win_rate": 0.4182547642928786,
+      "profit_factor": 1.3156881979766406,
+      "open_position_at_end": true,
+      "q": 4,
+      "max_extension": 1,
+      "tpm": 57.96511627906977,
+      "monthly_net_pct": 6.6549320494186945,
+      "signals": 1663
+    },
+    {
+      "profile": "M5A_quality_30_70",
+      "trades": 1151,
+      "return_pct": 187.13049375000122,
+      "max_drawdown_pct": 7.5863335355836305,
+      "win_rate": 0.4456993918331885,
+      "profit_factor": 1.4719354649562857,
+      "open_position_at_end": true,
+      "q": 4,
+      "max_extension": 1.5,
+      "tpm": 66.9186046511628,
+      "monthly_net_pct": 10.879679869186118,
+      "signals": 2402
+    }
+  ]
+}

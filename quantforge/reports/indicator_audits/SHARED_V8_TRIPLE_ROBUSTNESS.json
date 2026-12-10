@@ -1,0 +1,232 @@
+{
+  "purpose": "Same fixed-profile robustness diagnostics on supplied GOLD M5 data. No retuning or candidate selection occurs in this suite.",
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "execution": "SL16 / 20-80 target16 runner / +1 lock / delayed 3-4 step trail / 72 bars / ignore opposite / provisional Classic mock costs",
+  "candidates": {
+    "V8_quality_gated_no_churn": {
+      "full_sample_sensitivity": {
+        "canonical": {
+          "trades": 1113,
+          "return_pct": 211.1987812499987,
+          "monthly_net_pct": 12.443414344632709,
+          "max_drawdown_pct": 8.648568007011924,
+          "win_rate": 0.5022461814914645,
+          "profit_factor": 1.5604275374306835,
+          "tpm": 65.5757579831029,
+          "signals": 1474
+        },
+        "one_full_bar_delay": {
+          "trades": 1113,
+          "return_pct": 194.3714999999977,
+          "monthly_net_pct": 11.45198422534819,
+          "max_drawdown_pct": 7.357481882362291,
+          "win_rate": 0.4968553459119497,
+          "profit_factor": 1.5089388495279359,
+          "tpm": 65.5757579831029,
+          "signals": 1474
+        },
+        "post_gap_entry_removed": {
+          "trades": 1112,
+          "return_pct": 210.47315624999868,
+          "monthly_net_pct": 12.400661955246823,
+          "max_drawdown_pct": 8.648568007011924,
+          "win_rate": 0.5017985611510791,
+          "profit_factor": 1.5585020517368677,
+          "tpm": 65.51683996155474,
+          "signals": 1473
+        }
+      },
+      "chronological_windows": [
+        {
+          "trades": 159,
+          "return_pct": 31.982812499998015,
+          "monthly_net_pct": 10.943919680497409,
+          "max_drawdown_pct": 3.9980247548814734,
+          "win_rate": 0.5345911949685535,
+          "profit_factor": 1.6669142873898801,
+          "tpm": 54.406823327347965,
+          "start": "2025-03-01",
+          "end": "2025-06-01",
+          "window_pass": true
+        },
+        {
+          "trades": 121,
+          "return_pct": 0.8638593749987544,
+          "monthly_net_pct": 0.29559650563038026,
+          "max_drawdown_pct": 11.012259490220867,
+          "win_rate": 0.5041322314049587,
+          "profit_factor": 1.0254424717673762,
+          "tpm": 41.403934733390585,
+          "start": "2025-06-01",
+          "end": "2025-09-01",
+          "window_pass": false
+        },
+        {
+          "trades": 206,
+          "return_pct": 51.43959374999878,
+          "monthly_net_pct": 17.630570801239024,
+          "max_drawdown_pct": 6.881883383000159,
+          "win_rate": 0.5097087378640777,
+          "profit_factor": 1.7368464167489102,
+          "tpm": 70.60509852987175,
+          "start": "2025-09-01",
+          "end": "2025-12-01",
+          "window_pass": true
+        },
+        {
+          "trades": 255,
+          "return_pct": 50.21414062500327,
+          "monthly_net_pct": 17.182338852321752,
+          "max_drawdown_pct": 4.318134248531071,
+          "win_rate": 0.4745098039215686,
+          "profit_factor": 1.5336696059383634,
+          "tpm": 87.25622609102975,
+          "start": "2025-12-01",
+          "end": "2026-03-01",
+          "window_pass": true
+        },
+        {
+          "trades": 277,
+          "return_pct": 67.91325000000339,
+          "monthly_net_pct": 23.238642731674204,
+          "max_drawdown_pct": 5.421560325152326,
+          "win_rate": 0.5234657039711191,
+          "profit_factor": 1.6895429829258561,
+          "tpm": 94.7842142243735,
+          "start": "2026-03-01",
+          "end": "2026-06-01",
+          "window_pass": true
+        }
+      ],
+      "window_pass_rate": 0.8,
+      "sequence_bootstrap": {
+        "paths": 1000,
+        "seed": 20260808,
+        "return_pct_p05": 154.3573523437528,
+        "return_pct_p50": 209.41073437500296,
+        "return_pct_p95": 268.15020000000305,
+        "max_dd_pct_p50": 6.601454977368954,
+        "max_dd_pct_p95": 11.539941095695857,
+        "max_dd_pct_p99": 14.737845674288717,
+        "note": "IID bootstrap of historical closed-trade P&L; ignores regime order and is not a forecast."
+      }
+    },
+    "TRIPLE_native_extension_quality": {
+      "full_sample_sensitivity": {
+        "canonical": {
+          "trades": 892,
+          "return_pct": 248.80256250000218,
+          "monthly_net_pct": 14.658954738612737,
+          "max_drawdown_pct": 5.354227356276599,
+          "win_rate": 0.515695067264574,
+          "profit_factor": 1.7950176107628502,
+          "tpm": 52.554875220959374,
+          "signals": 963
+        },
+        "one_full_bar_delay": {
+          "trades": 885,
+          "return_pct": 246.22875000000158,
+          "monthly_net_pct": 14.507310798276777,
+          "max_drawdown_pct": 4.8668525215319836,
+          "win_rate": 0.503954802259887,
+          "profit_factor": 1.7693979722465767,
+          "tpm": 52.142449070122254,
+          "signals": 963
+        },
+        "post_gap_entry_removed": {
+          "trades": 891,
+          "return_pct": 247.45837500000198,
+          "monthly_net_pct": 14.579757870522958,
+          "max_drawdown_pct": 5.354227356276599,
+          "win_rate": 0.5151515151515151,
+          "profit_factor": 1.7907224269675979,
+          "tpm": 52.495957199411215,
+          "signals": 962
+        }
+      },
+      "chronological_windows": [
+        {
+          "trades": 80,
+          "return_pct": 19.264265624998945,
+          "monthly_net_pct": 6.591871046480629,
+          "max_drawdown_pct": 3.3767229412311237,
+          "win_rate": 0.5375,
+          "profit_factor": 1.7579204588416129,
+          "tpm": 27.37450230306816,
+          "start": "2025-03-01",
+          "end": "2025-06-01",
+          "window_pass": true
+        },
+        {
+          "trades": 19,
+          "return_pct": 2.0123906249997603,
+          "monthly_net_pct": 0.6886023974841088,
+          "max_drawdown_pct": 2.6830888741248744,
+          "win_rate": 0.42105263157894735,
+          "profit_factor": 1.303581656825628,
+          "tpm": 6.501444296978687,
+          "start": "2025-06-01",
+          "end": "2025-09-01",
+          "window_pass": false
+        },
+        {
+          "trades": 159,
+          "return_pct": 52.07920312499941,
+          "monthly_net_pct": 17.84979256309606,
+          "max_drawdown_pct": 6.329660267014344,
+          "win_rate": 0.5534591194968553,
+          "profit_factor": 2.0075661116552364,
+          "tpm": 54.49616828276509,
+          "start": "2025-09-01",
+          "end": "2025-12-01",
+          "window_pass": true
+        },
+        {
+          "trades": 260,
+          "return_pct": 94.51945312500258,
+          "monthly_net_pct": 32.34278734068908,
+          "max_drawdown_pct": 4.5632917613491335,
+          "win_rate": 0.5115384615384615,
+          "profit_factor": 2.017841368553407,
+          "tpm": 88.96713248497151,
+          "start": "2025-12-01",
+          "end": "2026-03-01",
+          "window_pass": true
+        },
+        {
+          "trades": 314,
+          "return_pct": 62.61501562500407,
+          "monthly_net_pct": 21.42568611791653,
+          "max_drawdown_pct": 6.2430411523962555,
+          "win_rate": 0.4872611464968153,
+          "profit_factor": 1.5250817622918968,
+          "tpm": 107.44492153954252,
+          "start": "2026-03-01",
+          "end": "2026-06-01",
+          "window_pass": true
+        }
+      ],
+      "window_pass_rate": 0.8,
+      "sequence_bootstrap": {
+        "paths": 1000,
+        "seed": 20260808,
+        "return_pct_p05": 183.33545156250537,
+        "return_pct_p50": 248.6363437500048,
+        "return_pct_p95": 315.2253000000043,
+        "max_dd_pct_p50": 5.87265997612181,
+        "max_dd_pct_p95": 10.389690007420436,
+        "max_dd_pct_p99": 13.345831602833222,
+        "note": "IID bootstrap of historical closed-trade P&L; ignores regime order and is not a forecast."
+      }
+    }
+  }
+}

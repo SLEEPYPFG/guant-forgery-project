@@ -1,0 +1,104 @@
+{
+  "timestamp": "2026-08-05T08:22:54.188438+00:00",
+  "config": {
+    "strategy": "kama_adx_chop_trend",
+    "risk": {
+      "initial_equity": 10000.0,
+      "risk_pct": 0.005,
+      "max_drawdown_pct": 0.15,
+      "daily_loss_pct": 0.03,
+      "max_lots": 2.0,
+      "contract_size": 100.0,
+      "min_lot": 0.01,
+      "lot_step": 0.01
+    },
+    "execution": {
+      "spread": 0.3,
+      "slippage": 0.1,
+      "commission_per_lot": 5.0,
+      "partial_fraction": 0.3,
+      "breakeven_r": 1.0,
+      "trail_atr": 1.5,
+      "max_bars": 120
+    }
+  },
+  "data": {
+    "source": "synthetic demonstration only",
+    "rows_valid": 2500,
+    "data_hash": "demo"
+  },
+  "result": {
+    "summary": {
+      "start_equity": 10000.0,
+      "end_equity": 9489.446750416231,
+      "return_pct": -5.105532495837684,
+      "max_drawdown_pct": 8.464657881261129,
+      "trades": 52,
+      "open_position_at_end": false,
+      "win_rate": 0.2692307692307692,
+      "profit_factor": 0.6990200822494014,
+      "avg_r": -0.1963666344552864
+    },
+    "causality_pass": true,
+    "cost_stress": [
+      {
+        "multiplier": 1,
+        "start_equity": 10000.0,
+        "end_equity": 9489.446750416231,
+        "return_pct": -5.105532495837684,
+        "max_drawdown_pct": 8.464657881261129,
+        "trades": 52,
+        "open_position_at_end": false,
+        "win_rate": 0.2692307692307692,
+        "profit_factor": 0.6990200822494014,
+        "avg_r": -0.1963666344552864
+      },
+      {
+        "multiplier": 2,
+        "start_equity": 10000.0,
+        "end_equity": 9391.04241510674,
+        "return_pct": -6.089575848932604,
+        "max_drawdown_pct": 9.362109309018562,
+        "trades": 53,
+        "open_position_at_end": false,
+        "win_rate": 0.2641509433962264,
+        "profit_factor": 0.6528693837285362,
+        "avg_r": -0.22979531505406534
+      },
+      {
+        "multiplier": 3,
+        "start_equity": 10000.0,
+        "end_equity": 9335.598813427785,
+        "return_pct": -6.644011865722154,
+        "max_drawdown_pct": 9.845713190213745,
+        "trades": 53,
+        "open_position_at_end": false,
+        "win_rate": 0.2641509433962264,
+        "profit_factor": 0.62527794907745,
+        "avg_r": -0.2507174288951712
+      },
+      {
+        "multiplier": 5,
+        "start_equity": 10000.0,
+        "end_equity": 9028.594145769011,
+        "return_pct": -9.714058542309889,
+        "max_drawdown_pct": 12.710664616866596,
+        "trades": 56,
+        "open_position_at_end": false,
+        "win_rate": 0.23214285714285715,
+        "profit_factor": 0.5152519797137172,
+        "avg_r": -0.34693066222535573
+      }
+    ],
+    "walk_forward_returns": [
+      0.6564552743777208,
+      0.7863076184626783,
+      -0.9692266061932964,
+      1.7604401554924598,
+      0.7294885612469715,
+      -2.683962182036881
+    ],
+    "monte_carlo_p95_dd": 9.43553335673037
+  },
+  "id": "cfd3f912680b4f5c"
+}

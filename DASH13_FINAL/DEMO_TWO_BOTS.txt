@@ -1,0 +1,34 @@
+$14k DEMO — A2 + DASH-13, frozen $1000 size, 24/7 VPS
+=====================================================
+Trading logic unchanged. Reports APPEND (survive restart). Not read-only.
+
+CHARTS (never the same chart)
+  Chart 1  XAUUSD_o M5   A2     magic 260816   QF_V123_A2_Demo.mq5  v1.238
+  Chart 2  XAUUSD_o M5   D13    magic 260914   QF_DASH13_FINAL_Demo.mq5  v1.520
+
+SIZE (both pretend the book is $1000)
+  A2:  InpStartingEquityOverride=1000  compound off  MaxLot=0.02
+       → C=0.01  A=0.02
+  D13: InpQtyOz=1  InpCompound=false  InpQuarter=false  InpUseBoth=false
+       InpMaxLotSize=0.02  → 0.01 (0.02 if you flip UseBoth)
+  Combined worst if both 0.02: 4 oz. Fine on $14k / 1:100.
+
+A2 already trading: after you replace the file, SET InpAllowTrading=true again
+or it will compile to default false and go shadow.
+
+D13: attach AllowTrading=false first. Wait for SHADOW_SIGNAL in Journal.
+Then AllowTrading=true on DEMO only.
+
+FILES (copy off VPS any time; SHARE_READ)
+  A2:   Terminal/MQL5/Files/QF_A2/Ledger.csv
+        Terminal/MQL5/Files/QF_A2/Events.csv
+  D13:  Terminal/MQL5/Files/QF_DASH13_F/Ledger.csv
+        Terminal/MQL5/Files/QF_DASH13_F/Events.csv
+
+Ledger columns (enough to debug):
+  event time magic ticket symbol side lots price entry sl reason
+  pnl equity spread  [D13: tp1 bars cash_track]  [A2: tier runner bars mfe tracked_cash]
+
+Events: INIT REATTACH STOP_MOVED SHADOW REJECT DEINIT
+
+Do not attach SP2L. Do not put TP36 on D13. Do not enable compound.

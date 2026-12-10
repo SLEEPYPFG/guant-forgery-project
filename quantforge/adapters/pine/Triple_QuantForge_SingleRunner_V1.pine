@@ -1,0 +1,169 @@
+//@version=6
+// QuantForge Triple Chart-TF Single Runner V1 — PAPER only.
+// Account-feasible one-unit form: +16 activates runner; it is NOT a TP close.
+strategy("QF Triple Single Runner V1 — PAPER",overlay=true,pyramiding=0,initial_capital=1000,
+ currency=currency.USD,default_qty_type=strategy.fixed,default_qty_value=.01,
+ commission_type=strategy.commission.cash_per_contract,commission_value=0,slippage=3,
+ process_orders_on_close=false,calc_on_order_fills=false)
+
+exec="Frozen account-form execution"
+qty=input.float(.01,"Lots (verify MT5 min/step)",minval=.01,step=.01,group=exec)
+sl=input.float(16,"Initial stop distance",minval=.01,group=exec)
+activation=input.float(16,"Runner activation distance",minval=.01,group=exec)
+lock=input.float(1,"Lock after activation",group=exec)
+delay=input.int(5,"Trail delay bars",minval=0,group=exec)
+trigger=input.float(3,"Trail trigger",minval=.01,group=exec)
+step=input.float(4,"Trail step",minval=.01,group=exec)
+maxBars=input.int(72,"Maximum holding bars",minval=1,group=exec)
+
+sig="Frozen Triple chart-timeframe signal"
+tiaLen=input.int(52,"TIA EMA length",minval=2,group=sig)
+amp1=input.int(2,"Fast HalfTrend amplitude",minval=1,group=sig)
+amp2=input.int(4,"Slow HalfTrend amplitude",minval=1,group=sig)
+moveLen=input.int(10,"Movement lookback",minval=1,group=sig)
+moveMin=input.float(20,"Movement minimum",minval=0,group=sig)
+maxExt=input.float(1.5,"TIA max extension / ATR",minval=.01,group=sig)
+if chart.is_heikinashi or chart.is_renko or chart.is_kagi or chart.is_pnf
+    runtime.error("Use standard XAUUSD candles only.")
+
+// Chart-timeframe HA/TIA is an INPUT filter only. Orders use standard OHLC.
+haClose=(open+high+low+close)/4
+var float haOpen=na
+haOpen:=na(haOpen[1])?(open+close)/2:(haOpen[1]+haClose[1])/2
+tiaOpen=ta.ema(haOpen,tiaLen)
+tiaClose=ta.ema(haClose,tiaLen)
+tiaHigh=ta.ema(math.max(high,math.max(haOpen,haClose)),tiaLen)
+tiaLow=ta.ema(math.min(low,math.min(haOpen,haClose)),tiaLen)
+tiaBull=tiaClose>tiaOpen
+
+// Two separate state machines; no MTF request/security call exists in V1.
+var int d1=0
+var int n1=0
+var float maxL1=na
+var float minH1=na
+h1=ta.sma(high,amp1)
+l1=ta.sma(low,amp1)
+hp1=ta.highest(high,amp1)
+lp1=ta.lowest(low,amp1)
+if n1==1
+    maxL1:=math.max(lp1,nz(maxL1,low))
+    if h1<maxL1 and close<low[1]
+        d1:=1
+        n1:=0
+        minH1:=hp1
+    else
+        d1:=nz(d1[1],0)
+else
+    minH1:=math.min(hp1,nz(minH1,high))
+    if l1>minH1 and close>high[1]
+        d1:=0
+        n1:=1
+        maxL1:=lp1
+    else
+        d1:=nz(d1[1],0)
+var int d2=0
+var int n2=0
+var float maxL2=na
+var float minH2=na
+h2=ta.sma(high,amp2)
+l2=ta.sma(low,amp2)
+hp2=ta.highest(high,amp2)
+lp2=ta.lowest(low,amp2)
+if n2==1
+    maxL2:=math.max(lp2,nz(maxL2,low))
+    if h2<maxL2 and close<low[1]
+        d2:=1
+        n2:=0
+        minH2:=hp2
+    else
+        d2:=nz(d2[1],0)
+else
+    minH2:=math.min(hp2,nz(minH2,high))
+    if l2>minH2 and close>high[1]
+        d2:=0
+        n2:=1
+        maxL2:=lp2
+    else
+        d2:=nz(d2[1],0)
+
+atr=ta.atr(14)
+move=ta.highest(high,moveLen)-ta.lowest(low,moveLen)
+bodyLo=math.min(open,close)
+bodyHi=math.max(open,close)
+longExt=(bodyLo-tiaHigh)/atr
+shortExt=(tiaLow-bodyHi)/atr
+longQuality=d1==0 and d2==0 and tiaBull and bodyLo>tiaClose and bodyLo>tiaHigh and move>moveMin and longExt<=maxExt
+shortQuality=d1==1 and d2==1 and not tiaBull and bodyHi<tiaClose and bodyHi<tiaLow and move>moveMin and shortExt<=maxExt
+
+// Completed-bar decision; default strategy timing sends the order next bar.
+// Active position deliberately ignores opposite conditions.
+longSignal=barstate.isconfirmed and strategy.position_size==0 and longQuality
+shortSignal=barstate.isconfirmed and strategy.position_size==0 and shortQuality
+var int entryBar=na
+var bool runnerActive=false
+var int activationBar=na
+var float runnerExtreme=na
+var float runnerStop=na
+if longSignal
+    strategy.entry("L",strategy.long,qty=qty)
+    entryBar:=bar_index
+if shortSignal
+    strategy.entry("S",strategy.short,qty=qty)
+    entryBar:=bar_index
+if strategy.position_size==0
+    runnerActive:=false
+    activationBar:=na
+    runnerExtreme:=na
+    runnerStop:=na
+entry=strategy.position_avg_price
+if strategy.position_size>0
+    // Existing stop is submitted before this bar can update the runner state.
+    strategy.exit("L protect","L",stop=runnerActive?runnerStop:entry-sl)
+    if not runnerActive and high>=entry+activation
+        runnerActive:=true
+        activationBar:=bar_index
+        runnerExtreme:=high
+        runnerStop:=entry+lock
+    else if runnerActive
+        runnerExtreme:=math.max(nz(runnerExtreme,high),high)
+        if bar_index-activationBar>=delay
+            steps=runnerExtreme-entry>=trigger?math.floor((runnerExtreme-entry)/trigger):0
+            runnerStop:=math.max(runnerStop,math.min(entry+lock+steps*step,runnerExtreme-syminfo.mintick))
+if strategy.position_size<0
+    strategy.exit("S protect","S",stop=runnerActive?runnerStop:entry+sl)
+    if not runnerActive and low<=entry-activation
+        runnerActive:=true
+        activationBar:=bar_index
+        runnerExtreme:=low
+        runnerStop:=entry-lock
+    else if runnerActive
+        runnerExtreme:=math.min(nz(runnerExtreme,low),low)
+        if bar_index-activationBar>=delay
+            steps=entry-runnerExtreme>=trigger?math.floor((entry-runnerExtreme)/trigger):0
+            runnerStop:=math.min(runnerStop,math.max(entry-lock-steps*step,runnerExtreme+syminfo.mintick))
+if strategy.position_size!=0 and not na(entryBar) and bar_index-entryBar>=maxBars
+    strategy.close_all(comment="TIME_72")
+
+plot(tiaClose,"TIA close",tiaBull?color.green:color.red,2)
+plot(tiaHigh,"TIA high",color.new(color.gray,70))
+plot(tiaLow,"TIA low",color.new(color.gray,70))
+plot(runnerStop,"Runner stop",color=color.orange,style=plot.style_linebr)
+plotshape(longSignal,"QF Triple long",shape.triangleup,location.belowbar,color.lime,size=size.tiny)
+plotshape(shortSignal,"QF Triple short",shape.triangledown,location.abovebar,color.red,size=size.tiny)
+var table d=table.new(position.top_right,2,6)
+if barstate.islast
+    n=strategy.closedtrades
+    table.cell(d,0,0,"QF TRIPLE SR V1",text_color=color.yellow)
+    table.cell(d,1,0,"PAPER / NEXT OPEN")
+    table.cell(d,0,1,"Closed")
+    table.cell(d,1,1,str.tostring(n))
+    table.cell(d,0,2,"WR")
+    table.cell(d,1,2,str.tostring(n>0?strategy.wintrades/n*100:na,"#.1")+"%")
+    table.cell(d,0,3,"Net P&L")
+    table.cell(d,1,3,str.tostring(strategy.netprofit,"#.##"))
+    table.cell(d,0,4,"Ext / runner")
+    table.cell(d,1,4,str.tostring(strategy.position_size!=0?(strategy.position_size>0?longExt:shortExt):na,"#.2")+" / "+(runnerActive?"ON":"OFF"))
+    table.cell(d,0,5,"Status")
+    table.cell(d,1,5,"PAPER ONLY")
+alertcondition(longSignal,"QF_TRIPLE_SR_V1_LONG","QF Triple Single Runner V1 LONG")
+alertcondition(shortSignal,"QF_TRIPLE_SR_V1_SHORT","QF Triple Single Runner V1 SHORT")

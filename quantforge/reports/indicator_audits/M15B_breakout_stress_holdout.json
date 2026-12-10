@@ -1,0 +1,54 @@
+{
+  "stress": [
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 1573,
+      "return_pct": 337.6829062499839,
+      "max_drawdown_pct": 9.799021041836836,
+      "win_rate": 0.4780673871582963,
+      "profit_factor": 1.5575689230816796,
+      "open_position_at_end": false,
+      "friction": 1,
+      "monthly_net_pct": 6.53579818548356,
+      "tpm": 30.44516129032258
+    },
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 1578,
+      "return_pct": 302.64131249998354,
+      "max_drawdown_pct": 10.422335318251488,
+      "win_rate": 0.4645120405576679,
+      "profit_factor": 1.4849132220356112,
+      "open_position_at_end": false,
+      "friction": 2,
+      "monthly_net_pct": 5.857573790322262,
+      "tpm": 30.54193548387097
+    },
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 1588,
+      "return_pct": 278.8236562499966,
+      "max_drawdown_pct": 14.807787986655008,
+      "win_rate": 0.4521410579345088,
+      "profit_factor": 1.4318519448895148,
+      "open_position_at_end": false,
+      "friction": 3,
+      "monthly_net_pct": 5.396586895161224,
+      "tpm": 30.735483870967744
+    }
+  ],
+  "holdout": {
+    "profile": "barbell_20_80_8_8_d0",
+    "trades": 42,
+    "return_pct": 18.11868749999952,
+    "max_drawdown_pct": 5.045432982554684,
+    "win_rate": 0.5,
+    "profit_factor": 2.146095000889486,
+    "open_position_at_end": false,
+    "monthly_net_pct": 19.4128794642852,
+    "tpm": 45.0,
+    "signals": 42,
+    "start": "2026-06-23 01:15:00+00:00",
+    "end": "2026-07-21 13:45:00+00:00"
+  }
+}

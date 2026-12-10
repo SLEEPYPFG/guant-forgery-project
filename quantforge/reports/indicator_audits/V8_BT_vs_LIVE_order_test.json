@@ -1,0 +1,33 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "Common causal V8 entry stream. Fixed-risk 20/80 barbell, next-bar entry, cost model, stop-first ties. Newly tightened runner stops only become active on a subsequent bar. This is an order-management comparison, not Pine performance certification.",
+  "results": [
+    {
+      "profile": "V8 BT: SL24 / TP36 / delay7",
+      "trades": 1108,
+      "return_pct": 103.237083333332,
+      "max_drawdown_pct": 14.14592012492136,
+      "win_rate": 0.4575812274368231,
+      "pf": 1.3988034399892946,
+      "end_equity": 20323.708333333198
+    },
+    {
+      "profile": "V8 LIVE: SL8 / TP8 / delay0",
+      "trades": 3039,
+      "return_pct": 175.02924999996193,
+      "max_drawdown_pct": 12.183566213168447,
+      "win_rate": 0.48338269167489306,
+      "pf": 1.219413261628486,
+      "end_equity": 27502.924999996194
+    }
+  ]
+}

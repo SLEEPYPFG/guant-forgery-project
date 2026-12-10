@@ -1,0 +1,164 @@
+[
+  {
+    "file": "quantforge/research/indicators/original/CHAMPION.pine",
+    "sha256": "3356e1fb4f4ece4eac0f1435b6b54070c8005a571c8f07bceddb90a4dbee734d",
+    "bytes": 29612,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [
+      "visual_order_boxes_without_strategy_ledger",
+      "lookahead_on_present"
+    ],
+    "static_audit": {
+      "issues": [
+        "visual_order_boxes_without_strategy_ledger",
+        "lookahead_on_present"
+      ],
+      "status": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/M15A.pine",
+    "sha256": "8dea4556ebbcc2b442115e2fbae2328c58888ca2e63b1015fa574eb47b1e3d21",
+    "bytes": 7233,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [
+      "indicator_contains_strategy_performance_claims",
+      "dashboard_contains_static_percentage_claim",
+      "possible_invalid_version_directive_spacing"
+    ],
+    "static_audit": {
+      "issues": [
+        "indicator_contains_strategy_performance_claims",
+        "dashboard_contains_static_percentage_claim",
+        "possible_invalid_version_directive_spacing"
+      ],
+      "status": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/M15B_Bollinger_EMA.pine",
+    "sha256": "2e1ee0b8314f7b41ca1751b36ef604e1f0ca9ec10801f357aff57d305127aa0c",
+    "bytes": 7586,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [
+      "dashboard_contains_static_percentage_claim",
+      "possible_invalid_version_directive_spacing"
+    ],
+    "static_audit": {
+      "issues": [
+        "dashboard_contains_static_percentage_claim",
+        "possible_invalid_version_directive_spacing"
+      ],
+      "status": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/Triple_Merged.pine",
+    "sha256": "fa28d363936642b2a56ceeccfa0281ac362b5da2ace36fbbc82049c9ac0ccba5",
+    "bytes": 12897,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [
+      "lookahead_on_present"
+    ],
+    "static_audit": {
+      "issues": [
+        "lookahead_on_present"
+      ],
+      "status": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/V8_BT.pine",
+    "sha256": "5873af026636c03c26ce0413d32709563cb413369c60c70a7771bc8606ba9038",
+    "bytes": 14534,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [],
+    "static_audit": {
+      "issues": [],
+      "status": "PASS"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/V8_LIVE.pine",
+    "sha256": "fdcc653d523983b3c7eaf170a8cc833c58e110d861e49e3249b890d046a8e8ff",
+    "bytes": 15760,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [],
+    "static_audit": {
+      "issues": [],
+      "status": "PASS"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/m5v2_A.pine",
+    "sha256": "8abd1c5fc37ba3af159bdda858e4c9dcda509f2f1279b27ebdd2c7c3517f80b3",
+    "bytes": 10476,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [
+      "indicator_contains_strategy_performance_claims",
+      "dashboard_contains_static_percentage_claim",
+      "visual_order_boxes_without_strategy_ledger",
+      "possible_invalid_version_directive_spacing"
+    ],
+    "static_audit": {
+      "issues": [
+        "indicator_contains_strategy_performance_claims",
+        "dashboard_contains_static_percentage_claim",
+        "visual_order_boxes_without_strategy_ledger",
+        "possible_invalid_version_directive_spacing"
+      ],
+      "status": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/m5v2_B.pine",
+    "sha256": "47de0925cfaac9dd09eb438fc826886f86f8d6efe921c81779548fa5db58e85a",
+    "bytes": 11162,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [
+      "indicator_contains_strategy_performance_claims",
+      "dashboard_contains_static_percentage_claim",
+      "visual_order_boxes_without_strategy_ledger",
+      "possible_invalid_version_directive_spacing"
+    ],
+    "static_audit": {
+      "issues": [
+        "indicator_contains_strategy_performance_claims",
+        "dashboard_contains_static_percentage_claim",
+        "visual_order_boxes_without_strategy_ledger",
+        "possible_invalid_version_directive_spacing"
+      ],
+      "status": "REVIEW_REQUIRED"
+    }
+  },
+  {
+    "file": "quantforge/research/indicators/original/m5v2_C.pine",
+    "sha256": "ea919d8ba2f67a8e6e92d3560fb1317b95b09238cc5b3dd17ad06c846aa5c9d0",
+    "bytes": 11164,
+    "category": "pine_indicator",
+    "implementation_status": "deep_scan_complete",
+    "notes": [
+      "indicator_contains_strategy_performance_claims",
+      "dashboard_contains_static_percentage_claim",
+      "visual_order_boxes_without_strategy_ledger",
+      "possible_invalid_version_directive_spacing"
+    ],
+    "static_audit": {
+      "issues": [
+        "indicator_contains_strategy_performance_claims",
+        "dashboard_contains_static_percentage_claim",
+        "visual_order_boxes_without_strategy_ledger",
+        "possible_invalid_version_directive_spacing"
+      ],
+      "status": "REVIEW_REQUIRED"
+    }
+  }
+]

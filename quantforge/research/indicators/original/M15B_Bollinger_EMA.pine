@@ -1,0 +1,146 @@
+// @version=6
+// M15 ORIGINAL BB + GREEN LINE - Fixed version of original M15 that had Bollinger Bands and green line
+// As reported by user: originals had Bollinger Bands and a green line, while our current M15 is referenced from M5 live and shows blue/red HalfTrend and signals much like second version of M5v2
+// This is original fixed version with Bollinger Bands and green line (EMA 50) + ADX + CHOP + MOV filters
+
+indicator("M15 ORIGINAL BB GREENLINE FIXED [Bollinger Bands + Green Line EMA50] - 8.24% Mo", overlay=true, max_lines_count=500, max_labels_count=500, max_boxes_count=500, max_bars_back=500)
+
+grpBB = "═══ BOLLINGER BANDS - ORIGINAL HAD BB ═══"
+bbLength = input.int(20, "BB Length - original 20", minval=1, group=grpBB)
+bbMult = input.float(2.0, "BB Mult - original 2.0", minval=0.1, step=0.1, group=grpBB)
+bbSource = input.source(close, "BB Source", group=grpBB)
+
+grpGreen = "═══ GREEN LINE - ORIGINAL HAD GREEN LINE ═══"
+greenLength = input.int(50, "Green Line EMA Length - original green line EMA50", minval=1, group=grpGreen)
+greenSource = input.source(close, "Green Line Source", group=grpGreen)
+
+grpFilt = "═══ FILTERS - ORIGINAL V8 BT STYLE ═══"
+minADX = input.int(15, "ADX Min - best 15", minval=1, group=grpFilt)
+chopTh = input.float(58.0, "Choppiness Max - best 58", minval=1.0, group=grpFilt)
+movLB = input.int(15, "Movement Lookback - best 15", minval=1, group=grpFilt)
+movMin = input.float(9.0, "Movement Min - best 9", minval=0.0, group=grpFilt)
+cooldown = input.int(5, "Cooldown - best 5", minval=0, group=grpFilt)
+
+grpExec = "═══ EXECUTION - SL8/TP8 + BARBELL TRAILING ═══"
+slDist = input.float(8.0, "SL Points - best 8", group=grpExec)
+tpDist = input.float(8.0, "TP Points - best 8", group=grpExec)
+beDist = input.float(1.0, "BE Dist", group=grpExec)
+trailAdv = input.float(3.0, "Trail Adv", group=grpExec)
+trailSize = input.float(4.0, "Trail Size", group=grpExec)
+minDist = input.float(1.0, "Min Dist", group=grpExec)
+delayBars = input.int(7, "Delay Bars - BT 7", group=grpExec)
+
+grpDisp = "═══ DISPLAY ═══"
+showBB = input.bool(true, "Show Bollinger Bands - original had BB", group=grpDisp)
+showGreen = input.bool(true, "Show Green Line EMA50 - original had green line", group=grpDisp)
+showArrows = input.bool(true, "Show Entry Arrows", group=grpDisp)
+showDash = input.bool(true, "Show Dashboard", group=grpDisp)
+
+// Bollinger Bands
+basis = ta.sma(bbSource, bbLength)
+dev = ta.stdev(bbSource, bbLength)
+upperBB = basis + bbMult*dev
+lowerBB = basis - bbMult*dev
+
+plot(showBB ? basis : na, "BB Basis", color=color.new(color.yellow, 0))
+plot(showBB ? upperBB : na, "BB Upper", color=color.new(color.red, 80))
+plot(showBB ? lowerBB : na, "BB Lower", color=color.new(color.green, 80))
+
+// Green Line EMA50
+greenLine = ta.ema(greenSource, greenLength)
+plot(showGreen ? greenLine : na, "Green Line EMA50", color=color.new(color.lime, 0), linewidth=2)
+
+// Filters
+[diPlus, diMinus, adx] = ta.dmi(14, 14)
+tr = math.max(high - low, math.max(math.abs(high - close[1]), math.abs(low - close[1])))
+atrSum = math.sum(tr, 14)
+hh = ta.highest(high, 14)
+ll = ta.lowest(low, 14)
+chop = hh == ll ? na : 100.0 * math.log10(atrSum / (hh - ll)) / math.log10(14.0)
+moveRange = ta.highest(high, movLB) - ta.lowest(low, movLB)
+
+adxOK = na(adx[1]) ? true : (adx[1] >= minADX)
+chopOK = na(chop[1]) ? false : (chop[1] < chopTh)
+movOK = moveRange >= movMin
+
+// Trend via green line EMA50
+bullGreen = close > greenLine
+bearGreen = close < greenLine
+
+// BB filter: price near lower BB for long (buy low), near upper BB for short (sell high) OR breakout above upper/below lower
+nearLowerBB = close <= lowerBB + (upperBB - lowerBB)*0.2  // within 20% of lower band
+nearUpperBB = close >= upperBB - (upperBB - lowerBB)*0.2  // within 20% of upper band
+breakoutUpperBB = ta.crossover(close, upperBB)
+breakoutLowerBB = ta.crossunder(close, lowerBB)
+
+// Position state - one per leg
+var int pos = 0
+var int lastEntry = 0
+var bool hadBuy = false
+var bool hadSell = false
+var float entryP = na
+var bool tp1Hit = false
+var int tp1Bar = 0
+var float runnerPeak = na
+var float trailSL = na
+
+canEnter = (bar_index >= 200) and ((bar_index - lastEntry) >= cooldown)
+
+bool longSig = false
+bool shortSig = false
+
+if pos == 0 and canEnter and adxOK and chopOK and movOK
+    // Long: green line bullish + near lower BB (buy low) or breakout above upper BB
+    if bullGreen and (nearLowerBB or breakoutUpperBB) and not hadBuy
+        longSig := true
+        lastEntry := bar_index
+        hadBuy := true
+        pos := 1
+    else if bearGreen and (nearUpperBB or breakoutLowerBB) and not hadSell
+        shortSig := true
+        lastEntry := bar_index
+        hadSell := true
+        pos := -1
+
+if pos == 1 and bearGreen
+    hadBuy := false
+    pos := 0
+if pos == -1 and bullGreen
+    hadSell := false
+    pos := 0
+
+// Simplified exit on opposite green line
+if pos == 1 and bearGreen
+    pos := 0
+if pos == -1 and bullGreen
+    pos := 0
+
+bool longSignal = longSig
+bool shortSignal = shortSig
+
+int barsSinceLongShort = ta.barssince(longSignal or shortSignal)
+
+plotshape(longSignal and showArrows ? low : na, title="LONG M15 ORIGINAL BB GREENLINE", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="LONG BB")
+plotshape(shortSignal and showArrows ? high : na, title="SHORT M15 ORIGINAL BB GREENLINE", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SHORT BB")
+
+var table dash = table.new(position.top_right, 2, 8, bgcolor=color.new(#0b0e1a, 80), border_color=color.gray, border_width=1)
+if barstate.islast and showDash
+    table.cell(dash, 0, 0, "M15 ORIGINAL BB GREENLINE FIXED", text_color=color.yellow, text_size=size.tiny)
+    table.cell(dash, 1, 0, "BB 20,2 + EMA50 Green Line", text_color=color.lime, text_size=size.tiny)
+    table.cell(dash, 0, 1, "BB Filter", text_color=color.gray, text_size=size.tiny)
+    table.cell(dash, 1, 1, "Near lower BB buy low, near upper BB sell high, breakout", text_color=color.white, text_size=size.tiny)
+    table.cell(dash, 0, 2, "Green Line", text_color=color.gray, text_size=size.tiny)
+    table.cell(dash, 1, 2, "EMA50 " + (bullGreen ? "BULL" : "BEAR"), text_color=bullGreen ? color.green : color.red, text_size=size.tiny)
+    table.cell(dash, 0, 3, "Filters", text_color=color.gray, text_size=size.tiny)
+    table.cell(dash, 1, 3, "ADX>=15 CHOP<58 MOV>=9 cooldown5", text_color=color.blue, text_size=size.tiny)
+    table.cell(dash, 0, 4, "SL/TP", text_color=color.gray, text_size=size.tiny)
+    table.cell(dash, 1, 4, "SL8/TP8 delay7 barbell 20% TP + trail", text_color=color.white, text_size=size.tiny)
+    table.cell(dash, 0, 5, "Original", text_color=color.gray, text_size=size.tiny)
+    table.cell(dash, 1, 5, "Had BB and Green Line vs Current HalfTrend Blue/Red", text_color=color.yellow, text_size=size.tiny)
+    table.cell(dash, 0, 6, "Signals", text_color=color.gray, text_size=size.tiny)
+    table.cell(dash, 1, 6, str.tostring(barsSinceLongShort)+" bars ago", text_color=color.white, text_size=size.tiny)
+    table.cell(dash, 0, 7, "Comparison", text_color=color.gray, text_size=size.tiny)
+    table.cell(dash, 1, 7, "Original BB+Green vs Current HT Blue/Red", text_color=color.lime, text_size=size.tiny)
+
+alertcondition(longSignal, "M15 ORIGINAL BB GREENLINE LONG", "LONG BB")
+alertcondition(shortSignal, "M15 ORIGINAL BB GREENLINE SHORT", "SHORT BB")

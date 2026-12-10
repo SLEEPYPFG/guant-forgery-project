@@ -1,0 +1,50 @@
+[
+  {
+    "profile": "runner_delay_0",
+    "trades": 2008,
+    "return_pct": 152.66612499999823,
+    "max_drawdown_pct": 5.023878947247613,
+    "win_rate": 0.41434262948207173,
+    "profit_factor": 1.404602479965791,
+    "open_position_at_end": true,
+    "delay": 0,
+    "tpm": 116.74418604651163,
+    "monthly_net_pct": 8.875937499999898
+  },
+  {
+    "profile": "runner_delay_3",
+    "trades": 2006,
+    "return_pct": 173.2284374999995,
+    "max_drawdown_pct": 5.113458445149412,
+    "win_rate": 0.4137587238285145,
+    "profit_factor": 1.4589224081192143,
+    "open_position_at_end": true,
+    "delay": 3,
+    "tpm": 116.62790697674419,
+    "monthly_net_pct": 10.071420784883692
+  },
+  {
+    "profile": "runner_delay_5",
+    "trades": 2000,
+    "return_pct": 190.31062500000013,
+    "max_drawdown_pct": 4.619630530654229,
+    "win_rate": 0.416,
+    "profit_factor": 1.5059463824477026,
+    "open_position_at_end": true,
+    "delay": 5,
+    "tpm": 116.27906976744187,
+    "monthly_net_pct": 11.06457122093024
+  },
+  {
+    "profile": "runner_delay_7",
+    "trades": 1981,
+    "return_pct": 182.37474999999995,
+    "max_drawdown_pct": 6.050163291707065,
+    "win_rate": 0.4139323573952549,
+    "profit_factor": 1.4880685638587696,
+    "open_position_at_end": true,
+    "delay": 7,
+    "tpm": 115.17441860465117,
+    "monthly_net_pct": 10.603183139534881
+  }
+]

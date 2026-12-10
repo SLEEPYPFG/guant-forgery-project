@@ -1,0 +1,39 @@
+DASH-13 FINAL  v1.510  EMERGENCY PROTOCOL
+=========================================
+Magic 260914. Not A2 (260816). Compile QF_DASH13_FINAL_Demo.mq5
+
+WHAT THE BROKER HOLDS (EA can be dead)
+  Always: last SL on the ticket.
+    at open     = entry +/- $24
+    after TP1   = BE (+/- $1)
+    after trail = last STOP_MOVED price
+  Never: TP $36 on the ticket (that would kill the runner).
+  InpCatastrophePts = 0  leave it. Do not set 36.
+
+WHAT DIES IF THE EA IS DOWN
+  TP1 clip / yield $18 / DEAD 4h/14 / HT_FLIP / new tickets / further trail steps
+  Typical MQ VPS hole (~5 min/week) ≈ -$13 on the 17-month book.
+  Whole-month blackout on the BEST month (2026-03) = miss ~$2500, account does not blow.
+
+ON VPS RESTART / SYNCHRONIZE
+  Journal must show:  EMERGENCY REATTACH ...
+  EA picks up the live magic ticket, rebuilds trail peak from bars, does NOT open a second seat.
+  If the broker already stopped you:  EMERGENCY BROKER_FLAT  then flat. No revenge ticket.
+
+AllowTrading
+  OFF = no NEW entries. Open seat is STILL managed (trail / yield / dead).
+  InpFlattenOnDisable = false  (default). Do not turn this on on VPS —
+  a sync that resets AllowTrading would dump the seat.
+
+IF VPS GOES RED
+  1. Do not close the gold ticket from the phone unless SL is missing.
+  2. Check the ticket has an SL. If SL is empty, set SL = entry +/- 24 yourself.
+  3. Do not add a TP of 36.
+  4. When VPS is green, confirm REATTACH in Journal. One seat only.
+
+IF YOU MUST FLATTEN BY HAND
+  Close the 260914 position at market. Do not open a hedge.
+
+STATE
+  MQL5/Files/QF_DASH13_F/state.csv  + GlobalVariables D13F_*
+  Saved on every STOP_MOVED / TP1 / entry / deinit.

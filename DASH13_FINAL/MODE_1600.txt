@@ -1,0 +1,22 @@
+DASH-13 v1.610  — compile QF_DASH13_FINAL_Demo.mq5
+Magic 260914. Other chart than A2 260816.
+
+NEW PACK (both modes)
+  yield $18  — cooldown does NOT block yield (cooldown 5 is for NEW signals only)
+  dead exit 4h/14 ON
+  entry filter: do not enter if last 4h range ≤ $14
+  HT exit OFF  (trail owns the seat after +24)
+  SL24 / TP1 24  no 20% clip  no broker TP
+
+MODE 1  SINGLE  (InpMode = 0, DEFAULT)
+  One 0.01. At +24 SL → BE+$1, trail delay 7.
+  GOLD: 1421 / +$12,077 / DD $234 / floor $929
+
+MODE 2  DOUBLE  (InpMode = 1)
+  Close 0.01 at +24, reopen 0.02 same bar. No 5-bar wait on 2nd ticket.
+  Same trail as Mode 1.
+  GOLD: 2159 / +$19,319 / DD $405 / floor $929
+
+After replace: InpAllowTrading=true  FlattenOnDisable=false  CatastrophePts=0
+ST: QF_DASH13_FINAL_ST.mq5 v1.610  InpMode 0=SINGLE  1=DOUBLE
+A2 not touched.

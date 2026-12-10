@@ -1,0 +1,16 @@
+Trades=1141 Months=18 Net=$4,465.86
+Concentration: top5 trades 20.4% | best month 17.3% | top3 months 45.7% | best single trade 8.9%
+  -> conc PASS
+Monthly: worst=$-15  p25=$40  median=$211  p75=$371  best=$771  pos=83%
+Worst losing streak: 7 trades, $-112.91 -> PASS
+Regime PnL (trades):
+  CHOP        $   980.23  (394 trades)
+  MID         $  1224.07  (413 trades)
+  SPIKE       $   948.86  (66 trades)
+  TREND_DOWN  $   830.26  (170 trades)
+  TREND_UP    $   482.44  (98 trades)
+Stress +spread $0.35              net=$ 4016.06 PF=1.48 WR=51.5% DD=$187
+Stress thin-ATR/synthetic         net=$ 4250.86 PF=1.51 WR=51.7% DD=$182
+Stress 3x slip                    net=$ 4314.51 PF=1.52 WR=51.8% DD=$181
+Stress gate: PASS
+OVERALL: PASS

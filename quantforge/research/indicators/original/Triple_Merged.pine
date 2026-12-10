@@ -1,0 +1,268 @@
+//@version=6
+
+// ============================================================================
+
+// Triple Merged Strategy - Pine v6 port of the MT5 "Triple Merged v9"
+//  1. Trend Indicator A (Heikin-Ashi + MA)  >>> MULTI-TIMEFRAME <<<
+//     Calculated on a selectable TF (blank = chart). Set higher (e.g. 30)
+//     to filter against a higher-TF trend. Non-repaint toggle.
+//  2. Dual HalfTrend (HT1 amp=2, HT2 amp=4)
+//  3. Buy/Sell arrows - filtered by Trend A + both HalfTrends (one per HalfTrend leg).
+//  TIA original logic: DZIV (dzi_v_), CC BY-NC-SA 4.0
+
+// ============================================================================
+
+indicator("Triple Merged MTF (Pine v6)", "TripMrgMTF", overlay = true, max_labels_count = 500, dynamic_requests = false)
+
+// ----------------------------- Inputs -----------------------------
+
+// --- Trend A: Multi-Timeframe
+grpMTF      = "Trend A: Multi-Timeframe"
+tia_tf      = input.timeframe("", "Trend A Timeframe (blank = chart)", group = grpMTF, tooltip = "Blank = follow chart TF. Set '30' for M30 on a 5m chart, etc.")
+non_repaint = input.bool(true, "Non-repainting (confirmed HTF bars)", group = grpMTF, tooltip = "ON: a finished bar's TIA never changes (safe). OFF: follows the live HTF bar; the newest block & its arrows can repaint.")
+
+// --- Trend A: Setup
+grpA        = "Trend A: Setup"
+ma_type     = input.string("EMA", "MA Type", ["ALMA","HMA","SMA","SWMA","VWMA","WMA","ZLEMA","EMA"], group = grpA)
+ma_period   = input.int(52, "MA Period (Length)", 1, group = grpA)
+alma_offset = input.float(0.85, "ALMA Shift", 0, 1, 0.05, group = grpA)
+alma_sigma  = input.int(6, "ALMA Deviation", 1, step = 1, group = grpA)
+
+// --- Trend A: Display
+grpAv       = "Trend A: Display"
+show_close  = input.bool(true,  "Show Close line", group = grpAv)
+show_hl     = input.bool(false, "Show High/Low lines", group = grpAv)
+show_fill   = input.bool(true,  "Show fill (cloud)", group = grpAv)
+col_pos     = input.color(color.new(#26A69A, 0), "Positive (Bullish)", group = grpAv)
+col_neg     = input.color(color.new(#EF5350, 0), "Negative (Bearish)", group = grpAv)
+col_neu     = input.color(color.new(#808080, 0), "Neutral", group = grpAv)
+
+// --- HalfTrend
+grpHT       = "HalfTrend"
+amp1        = input.int(2, "HT1 Amplitude", 1, group = grpHT)
+dev1        = input.int(2, "HT1 Channel Deviation", 1, group = grpHT)
+amp2        = input.int(4, "HT2 Amplitude", 1, group = grpHT)
+dev2        = input.int(2, "HT2 Channel Deviation", 1, group = grpHT)
+show_ht1    = input.bool(true,  "Show HT1 line", group = grpHT)
+show_ht2    = input.bool(true,  "Show HT2 line", group = grpHT)
+
+// --- Signal filter
+grpS        = "Signals"
+use_session = input.bool(false, "Only inside session", group = grpS)
+sess_str    = input.session("1000-2055", "Session (broker time)", group = grpS)
+arrow_dist  = input.float(1.5, "Arrow distance (x ATR)", 0.0, 20.0, 0.1, group = grpS, tooltip = "How far the Buy/Sell arrows sit from the candle, in ATR(14) multiples. Higher = further away / easier to see.")
+mov_lookback= input.int(10,   "Movement lookback (candles)", 1, group = grpS, tooltip = "Rule 4: how many recent candles to measure the price range over.")
+mov_min     = input.float(20, "Min movement (price units)", 0, group = grpS, tooltip = "Rule 4: only signal if (highest high - lowest low) over the lookback exceeds this, in raw price units.")
+
+// --- Label
+grpL        = "On-Chart Label"
+show_label  = input.bool(true, "Show TIA info label", group = grpL)
+label_size  = input.string("normal", "Label size", ["tiny","small","normal","large"], group = grpL)
+
+// ----------------------------- MA function -----------------------------
+
+f_ma(series float x) =>
+    float r = switch ma_type
+        "ALMA"  => ta.alma(x, ma_period, alma_offset, alma_sigma)
+        "HMA"   => ta.hma(x, ma_period)
+        "SMA"   => ta.sma(x, ma_period)
+        "SWMA"  => ta.swma(x)
+        "VWMA"  => ta.vwma(x, ma_period)
+        "WMA"   => ta.wma(x, ma_period)
+        "ZLEMA" => ta.ema(x + x - x[math.floor((ma_period - 1) / 2)], ma_period)
+        =>         ta.ema(x, ma_period)
+    r
+
+// =====================================================================
+// TREND INDICATOR A  (MTF via request.security on Heikin-Ashi)
+// =====================================================================
+ha_ticker = ticker.heikinashi(syminfo.tickerid)
+la        = non_repaint ? barmerge.lookahead_off : barmerge.lookahead_on
+
+tia_o = request.security(ha_ticker, tia_tf, f_ma(open),  lookahead = la)
+tia_c = request.security(ha_ticker, tia_tf, f_ma(close), lookahead = la)
+tia_h = request.security(ha_ticker, tia_tf, f_ma(high),  lookahead = la)
+tia_l = request.security(ha_ticker, tia_tf, f_ma(low),   lookahead = la)
+
+tia_trend = 100.0 * (tia_c - tia_o) / (tia_h - tia_l)
+tia_bull  = tia_trend > 0
+tia_col   = tia_bull ? col_pos : col_neg
+
+// --- plots / clouds (mirror the MT5 masked-buffer look)
+p_open    = plot(tia_o, "TIA Open", na)
+p_close   = plot(show_close ? tia_c : na, "TIA Close line", tia_col, 2)
+p_high    = plot(show_hl ? tia_h : na, "TIA High line", col_neu)
+p_low     = plot(show_hl ? tia_l : na, "TIA Low line",  col_neu)
+p_hbody   = plot(math.max(tia_o, tia_c), "TIA Highest body", na)
+p_lbody   = plot(math.min(tia_o, tia_c), "TIA Lowest body",  na)
+
+fill(p_open, p_close, color.new(tia_col, 50), "TIA Open/Close Cloud")
+fill(p_high, p_hbody, show_fill ? color.new(col_neu, 87) : na, title = "TIA High Cloud")
+fill(p_lbody, p_low,  show_fill ? color.new(col_neu, 87) : na, title = "TIA Low Cloud")
+
+// =====================================================================
+// HALFTREND  (shared ATR(100) RMA; HT1 amp=2, HT2 amp=4)
+// All ta.* calls are computed every bar at the top of the function
+// (v6 lazy-evaluation safe).
+// =====================================================================
+f_halftrend(simple int amplitude) =>
+    var int   trendDir  = 0
+    var int   nextTrend = 0
+    var float maxLow    = low
+    var float minHigh   = high
+    var float up        = 0.0
+    var float down      = 0.0
+    var float htLine    = na
+
+    // hoisted ta.* (run every bar)
+    int   hbarsH  = ta.highestbars(amplitude)
+    int   lbarsL  = ta.lowestbars(amplitude)
+    float highMA  = ta.sma(high, amplitude)
+    float lowMA   = ta.sma(low,  amplitude)
+    float highPrice = high[math.abs(hbarsH)]
+    float lowPrice  = low[math.abs(lbarsL)]
+    float prevLow   = nz(low[1], low)
+    float prevHigh  = nz(high[1], high)
+
+    if nextTrend == 1
+        maxLow := math.max(lowPrice, maxLow)
+        if highMA < maxLow and close < prevLow
+            trendDir  := 1
+            nextTrend := 0
+            minHigh   := highPrice
+    else
+        minHigh := math.min(highPrice, minHigh)
+        if lowMA > minHigh and close > prevHigh
+            trendDir  := 0
+            nextTrend := 1
+            maxLow    := lowPrice
+
+    int prevDir = nz(trendDir[1], 0)
+    if trendDir == 0
+        up := prevDir != 0 ? nz(down[1], maxLow) : math.max(maxLow, nz(up[1], maxLow))
+        htLine := up
+    else
+        down := prevDir != 1 ? nz(up[1], minHigh) : math.min(minHigh, nz(down[1], minHigh))
+        htLine := down
+
+    [htLine, trendDir]
+
+[ht1_line, ht1_dir] = f_halftrend(amp1)
+[ht2_line, ht2_dir] = f_halftrend(amp2)
+
+ht1_blue = ht1_dir == 0
+ht2_blue = ht2_dir == 0
+
+plot(show_ht1 ? ht1_line : na, "HT1 HalfTrend", ht1_blue ? color.blue : color.red, 2)
+plot(show_ht2 ? ht2_line : na, "HT2 HalfTrend", ht2_blue ? color.blue : color.red, 2)
+
+// =====================================================================
+// TIA CLOUD BORDERS  (used for Rule 1 + EA-ready stop-loss levels)
+//   Upper cloud (gray) spans  max(body) .. tia_h
+//   Lower cloud (gray) spans  tia_l .. min(body)
+// =====================================================================
+float tia_bodyTop = math.max(tia_o, tia_c)
+float tia_bodyBot = math.min(tia_o, tia_c)
+float cloudUpper  = tia_h         // top border of the UPPER gray cloud
+float cloudLower  = tia_l         // bottom border of the LOWER gray cloud
+
+// =====================================================================
+// SIGNAL CONDITIONS
+// =====================================================================
+inSession = not use_session or not na(time(timeframe.period, sess_str))
+
+// Rule 1 (BUY): TIA bullish AND full body ABOVE the green close line AND above the UPPER cloud.
+// Rule 1 (SELL): TIA bearish AND full body BELOW the red close line AND below the LOWER cloud.
+trendABull = tia_bull       and (math.min(open, close) > tia_c)
+trendABear = (not tia_bull) and (math.max(open, close) < tia_c)
+
+bodyAboveUpper = math.min(open, close) > cloudUpper   // BUY:  whole body above upper gray cloud
+bodyBelowLower = math.max(open, close) < cloudLower   // SELL: whole body below lower gray cloud
+
+// Rule 5: signal candle color does not matter (no close>open / close<open).
+// Rule 4: only signal if range over the last N candles exceeds the minimum.
+float recentRange = ta.highest(high, mov_lookback) - ta.lowest(low, mov_lookback)
+movOK = recentRange > mov_min
+
+buyNow  = ht1_blue and ht2_blue and trendABull and bodyAboveUpper and movOK and inSession
+sellNow = (not ht1_blue) and (not ht2_blue) and trendABear and bodyBelowLower and movOK and inSession
+
+// =====================================================================
+// ONE SIGNAL PER HALFTREND LEG  (replaces the old red-PSAR-leg rule)
+//   - A "leg" is the agreed HalfTrend color:
+//       1  = both blue  (bullish leg)
+//      -1  = both red   (bearish leg)
+//       0  = mixed      (HT1 and HT2 disagree)
+//   - One arrow per leg; the flag resets once the agreed leg ends.
+// =====================================================================
+int  htLeg     = ht1_blue and ht2_blue ? 1 : (not ht1_blue and not ht2_blue ? -1 : 0)
+var bool hadBuyLeg  = false
+var bool hadSellLeg = false
+
+if htLeg != 1
+    hadBuyLeg := false
+if htLeg != -1
+    hadSellLeg := false
+
+allowBuy  = not hadBuyLeg
+allowSell = not hadSellLeg
+
+fireBuy  = buyNow  and allowBuy
+fireSell = sellNow and allowSell
+
+if fireBuy
+    hadBuyLeg := true
+if fireSell
+    hadSellLeg := true
+
+// =====================================================================
+// EA-READY EXIT / STOP-LOSS LOGIC  (computed, not drawn — for future EA)
+//   Stop A (trend-flip exit): any of these means "get out"
+//     - either HalfTrend changes color
+//     - the two HalfTrends are no longer the same color
+//   Stop B (cloud-border SL):
+//     - BUY  -> SL at the LOWER cloud border (cloudLower)
+//     - SELL -> SL at the UPPER cloud border (cloudUpper)
+// =====================================================================
+ht1Flip       = ht1_blue != ht1_blue[1]
+ht2Flip       = ht2_blue != ht2_blue[1]
+htDisagree    = ht1_blue != ht2_blue
+exitTrendFlip = ht1Flip or ht2Flip or htDisagree   // Stop A
+slBuy         = cloudLower                         // Stop B (long)
+slSell        = cloudUpper                         // Stop B (short)
+// (These vars are intentionally available for an EA build; not plotted.)
+
+// adjustable arrow gap (ATR-based so it scales with volatility)
+float arrAtr  = ta.atr(14)
+float buyY    = low  - arrAtr * arrow_dist
+float sellY   = high + arrAtr * arrow_dist
+
+plotshape(fireBuy  ? buyY  : na, "Buy Signal",  shape.triangleup,   location.absolute, color.aqua, size = size.small)
+plotshape(fireSell ? sellY : na, "Sell Signal", shape.triangledown, location.absolute, color.red,  size = size.small)
+
+alertcondition(fireBuy,  "Buy Signal",  "Triple Merged MTF: BUY")
+alertcondition(fireSell, "Sell Signal", "Triple Merged MTF: SELL")
+
+// =====================================================================
+// ON-CHART LABEL  (TIA timeframe + trend state + repaint mode)
+// =====================================================================
+f_lsize() =>
+    switch label_size
+        "tiny"   => size.tiny
+        "small"  => size.small
+        "large"  => size.large
+        =>          size.normal
+
+var label infoLbl = na
+if show_label and barstate.islast
+    tfTxt   = tia_tf == "" ? "chart(" + timeframe.period + ")" : tia_tf
+    follow  = tia_tf == "" ? "auto" : "fixed"
+    mode    = non_repaint ? "NonRepaint" : "Repaint"
+    stateTx = tia_bull ? "BULLISH" : "BEARISH"
+    stateCl = tia_bull ? col_pos : col_neg
+    txt     = "TIA @ " + tfTxt + " (" + follow + ")  |  " + stateTx + "  |  " + mode
+    if na(infoLbl)
+        infoLbl := label.new(bar_index, high, txt, xloc.bar_index, yloc.price, color.new(color.black, 100), label.style_label_left, stateCl, f_lsize())
+    label.set_xy(infoLbl, bar_index, high)
+    label.set_text(infoLbl, txt)
+    label.set_textcolor(infoLbl, stateCl)

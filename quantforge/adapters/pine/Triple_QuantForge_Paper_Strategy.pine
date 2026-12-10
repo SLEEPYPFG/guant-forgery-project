@@ -1,0 +1,190 @@
+//@version=6
+// QuantForge Triple Chart-TF Paper Strategy Adapter
+// One-piece package: signals, orders, partials and dashboard are generated
+// from this strategy state. Use standard candles. Paper/research only.
+strategy("QuantForge Triple Chart-TF Paper", overlay=true, pyramiding=0,
+     initial_capital=10000, currency=currency.USD,
+     default_qty_type=strategy.fixed, default_qty_value=0.01,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0,
+     slippage=3, process_orders_on_close=false, calc_on_order_fills=false)
+
+// Broker settings must be confirmed in MT5. These are paper assumptions only.
+grpExec="Execution / Paper assumptions"
+qtyA=input.float(0.01,"Unit A lots",minval=0.01,step=0.01,group=grpExec)
+qtyB=input.float(0.01,"Unit B lots",minval=0.01,step=0.01,group=grpExec)
+slDist=input.float(16,"Stop distance",minval=0.01,group=grpExec)
+tpDist=input.float(16,"Unit A target",minval=0.01,group=grpExec)
+beLock=input.float(1,"Runner lock after A",group=grpExec)
+trailDelay=input.int(5,"Runner trail delay bars",minval=0,group=grpExec)
+trailTrigger=input.float(3,"Trail trigger",minval=0.01,group=grpExec)
+trailStep=input.float(4,"Trail step",minval=0.01,group=grpExec)
+maxBars=input.int(72,"Maximum holding bars",minval=1,group=grpExec)
+
+grpSignal="Chart-timeframe signal"
+tiaLen=input.int(52,"TIA EMA length",minval=2,group=grpSignal)
+amp1=input.int(2,"Fast HalfTrend amplitude",minval=1,group=grpSignal)
+amp2=input.int(4,"Slow HalfTrend amplitude",minval=1,group=grpSignal)
+moveLen=input.int(10,"Movement lookback",minval=1,group=grpSignal)
+moveMin=input.float(20,"Minimum movement",minval=0,group=grpSignal)
+
+// Standard-candle only. Chart type checks are defensive; fills always refer to chart OHLC.
+if chart.is_heikinashi or chart.is_renko or chart.is_kagi or chart.is_pnf
+    runtime.error("Use standard candles for QuantForge paper strategy testing.")
+
+// TIA chart-timeframe proxy: HA values are indicator inputs only, never fill prices.
+haClose=(open+high+low+close)/4.0
+var float haOpen=na
+haOpen:=na(haOpen[1])?(open+close)/2.0:(haOpen[1]+haClose[1])/2.0
+tiaOpen=ta.ema(haOpen,tiaLen)
+tiaClose=ta.ema(haClose,tiaLen)
+tiaHigh=ta.ema(math.max(high,math.max(haOpen,haClose)),tiaLen)
+tiaLow=ta.ema(math.min(low,math.min(haOpen,haClose)),tiaLen)
+tiaBull=tiaClose>tiaOpen
+
+// Two explicit HT state machines. No shared function-local state.
+var int d1=0
+var int n1=0
+var float maxL1=na
+var float minH1=na
+hma1=ta.sma(high,amp1)
+lma1=ta.sma(low,amp1)
+hi1=ta.highest(high,amp1)
+lo1=ta.lowest(low,amp1)
+if n1==1
+    maxL1:=math.max(lo1,nz(maxL1,low))
+    if hma1<maxL1 and close<low[1]
+        d1:=1
+        n1:=0
+        minH1:=hi1
+    else
+        d1:=nz(d1[1],0)
+else
+    minH1:=math.min(hi1,nz(minH1,high))
+    if lma1>minH1 and close>high[1]
+        d1:=0
+        n1:=1
+        maxL1:=lo1
+    else
+        d1:=nz(d1[1],0)
+
+var int d2=0
+var int n2=0
+var float maxL2=na
+var float minH2=na
+hma2=ta.sma(high,amp2)
+lma2=ta.sma(low,amp2)
+hi2=ta.highest(high,amp2)
+lo2=ta.lowest(low,amp2)
+if n2==1
+    maxL2:=math.max(lo2,nz(maxL2,low))
+    if hma2<maxL2 and close<low[1]
+        d2:=1
+        n2:=0
+        minH2:=hi2
+    else
+        d2:=nz(d2[1],0)
+else
+    minH2:=math.min(hi2,nz(minH2,high))
+    if lma2>minH2 and close>high[1]
+        d2:=0
+        n2:=1
+        maxL2:=lo2
+    else
+        d2:=nz(d2[1],0)
+
+bothBull=d1==0 and d2==0
+bothBear=d1==1 and d2==1
+move=ta.highest(high,moveLen)-ta.lowest(low,moveLen)
+// Conditions form on current completed bar; strategy order fills next-bar open.
+longSignal=barstate.isconfirmed and bothBull and tiaBull and math.min(open,close)>tiaClose and math.min(open,close)>tiaHigh and move>moveMin
+shortSignal=barstate.isconfirmed and bothBear and not tiaBull and math.max(open,close)<tiaClose and math.max(open,close)<tiaLow and move>moveMin
+
+var int entryBar=na
+var bool aTargetSeen=false
+var int targetBar=na
+var float runnerExtreme=na
+var float runnerStop=na
+
+if strategy.position_size==0
+    aTargetSeen:=false
+    if longSignal
+        strategy.entry("A-L",strategy.long,qty=qtyA)
+        strategy.entry("B-L",strategy.long,qty=qtyB)
+        entryBar:=bar_index
+    else if shortSignal
+        strategy.entry("A-S",strategy.short,qty=qtyA)
+        strategy.entry("B-S",strategy.short,qty=qtyB)
+        entryBar:=bar_index
+
+longPos=strategy.position_size>0
+shortPos=strategy.position_size<0
+entry=strategy.position_avg_price
+if longPos
+    aStop=entry-slDist
+    aLimit=entry+tpDist
+    strategy.exit("A-L exit","A-L",stop=aStop,limit=aLimit)
+    if high>=aLimit and not aTargetSeen
+        aTargetSeen:=true
+        targetBar:=bar_index
+        runnerExtreme:=high
+        runnerStop:=entry+beLock
+    if aTargetSeen
+        runnerExtreme:=math.max(runnerExtreme,high)
+        if bar_index-targetBar>=trailDelay
+            progress=runnerExtreme-entry
+            steps=progress>=trailTrigger?math.floor(progress/trailTrigger):0
+            candidate=entry+beLock+steps*trailStep
+            runnerStop:=math.max(runnerStop,math.min(candidate,runnerExtreme-syminfo.mintick))
+        strategy.exit("B-L exit","B-L",stop=runnerStop)
+    else
+        strategy.exit("B-L initial","B-L",stop=aStop)
+
+if shortPos
+    aStop=entry+slDist
+    aLimit=entry-tpDist
+    strategy.exit("A-S exit","A-S",stop=aStop,limit=aLimit)
+    if low<=aLimit and not aTargetSeen
+        aTargetSeen:=true
+        targetBar:=bar_index
+        runnerExtreme:=low
+        runnerStop:=entry-beLock
+    if aTargetSeen
+        runnerExtreme:=math.min(runnerExtreme,low)
+        if bar_index-targetBar>=trailDelay
+            progress=entry-runnerExtreme
+            steps=progress>=trailTrigger?math.floor(progress/trailTrigger):0
+            candidate=entry-beLock-steps*trailStep
+            runnerStop:=math.min(runnerStop,math.max(candidate,runnerExtreme+syminfo.mintick))
+        strategy.exit("B-S exit","B-S",stop=runnerStop)
+    else
+        strategy.exit("B-S initial","B-S",stop=aStop)
+
+if strategy.position_size!=0 and bar_index-entryBar>=maxBars
+    strategy.close_all(comment="TIME_EXIT")
+
+plot(tiaClose,"TIA close",tiaBull?color.green:color.red,2)
+plot(tiaHigh,"TIA high",color.new(color.gray,70))
+plot(tiaLow,"TIA low",color.new(color.gray,70))
+plotshape(longSignal,style=shape.triangleup,location=location.belowbar,color=color.green,size=size.tiny,title="QF Long")
+plotshape(shortSignal,style=shape.triangledown,location=location.abovebar,color=color.red,size=size.tiny,title="QF Short")
+
+// Dashboard reads strategy state, not static claims.
+var table dash=table.new(position.top_right,2,6,bgcolor=color.new(color.black,15))
+if barstate.islast
+    closed=strategy.closedtrades
+    wr=closed>0?strategy.wintrades/closed*100:na
+    table.cell(dash,0,0,"QF Triple Paper",text_color=color.yellow)
+    table.cell(dash,1,0,"UTC / NEXT OPEN",text_color=color.white)
+    table.cell(dash,0,1,"Closed")
+    table.cell(dash,1,1,str.tostring(closed))
+    table.cell(dash,0,2,"Win rate")
+    table.cell(dash,1,2,str.tostring(wr,"#.1")+"%")
+    table.cell(dash,0,3,"Net profit")
+    table.cell(dash,1,3,str.tostring(strategy.netprofit,"#.##"))
+    table.cell(dash,0,4,"Position")
+    table.cell(dash,1,4,longPos?"LONG":shortPos?"SHORT":"FLAT")
+    table.cell(dash,0,5,"Status")
+    table.cell(dash,1,5,"PAPER ONLY")
+
+alertcondition(longSignal,"QF Triple Long","QuantForge Triple long signal")
+alertcondition(shortSignal,"QF Triple Short","QuantForge Triple short signal")

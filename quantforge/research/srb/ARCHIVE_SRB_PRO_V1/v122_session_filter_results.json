@@ -1,0 +1,342 @@
+[
+  [
+    "V1.2.2 vanilla 24h (canonical)",
+    {
+      "trades": 1023,
+      "wr": 50.8,
+      "pf": 1.51,
+      "ret": 387.2,
+      "dd": 8.68,
+      "tpm": 60.3,
+      "avg": 3.79,
+      "avg_w": 22.0,
+      "avg_l": -15.05,
+      "rdd": 44.61,
+      "signals_kept": 1120,
+      "signals_blocked": 0
+    }
+  ],
+  [
+    "V1.2.2 London only",
+    {
+      "trades": 530,
+      "wr": 50.8,
+      "pf": 1.49,
+      "ret": 193.7,
+      "dd": 12.65,
+      "tpm": 31.3,
+      "avg": 3.65,
+      "avg_w": 21.91,
+      "avg_l": -15.16,
+      "rdd": 15.31,
+      "signals_kept": 567,
+      "signals_blocked": 553
+    }
+  ],
+  [
+    "V1.2.2 NewYork only",
+    {
+      "trades": 410,
+      "wr": 48.0,
+      "pf": 1.41,
+      "ret": 120.8,
+      "dd": 11.0,
+      "tpm": 24.2,
+      "avg": 2.95,
+      "avg_w": 20.95,
+      "avg_l": -13.71,
+      "rdd": 10.98,
+      "signals_kept": 436,
+      "signals_blocked": 684
+    }
+  ],
+  [
+    "V1.2.2 Overlap only",
+    {
+      "trades": 267,
+      "wr": 49.4,
+      "pf": 1.63,
+      "ret": 121.2,
+      "dd": 8.98,
+      "tpm": 15.8,
+      "avg": 4.54,
+      "avg_w": 23.86,
+      "avg_l": -14.36,
+      "rdd": 13.5,
+      "signals_kept": 275,
+      "signals_blocked": 845
+    }
+  ],
+  [
+    "V1.2.2 London_to_NY only",
+    {
+      "trades": 674,
+      "wr": 49.7,
+      "pf": 1.39,
+      "ret": 194.0,
+      "dd": 11.77,
+      "tpm": 39.8,
+      "avg": 2.88,
+      "avg_w": 20.54,
+      "avg_l": -14.57,
+      "rdd": 16.48,
+      "signals_kept": 728,
+      "signals_blocked": 392
+    }
+  ],
+  [
+    "V1.2.2 24h + trend_ali (HMA L=360)",
+    {
+      "trades": 553,
+      "wr": 51.4,
+      "pf": 1.66,
+      "ret": 268.8,
+      "dd": 8.48,
+      "tpm": 32.6,
+      "avg": 4.86,
+      "avg_w": 23.79,
+      "avg_l": -15.12,
+      "rdd": 31.7,
+      "signals_kept": 595,
+      "signals_blocked": 525
+    }
+  ],
+  [
+    "V1.2.2 24h + ravand (M18+H1 HA)",
+    {
+      "trades": 967,
+      "wr": 51.1,
+      "pf": 1.54,
+      "ret": 387.9,
+      "dd": 12.19,
+      "tpm": 57.0,
+      "avg": 4.01,
+      "avg_w": 22.29,
+      "avg_l": -15.07,
+      "rdd": 31.81,
+      "signals_kept": 1054,
+      "signals_blocked": 66
+    }
+  ],
+  [
+    "V1.2.2 24h + chop (10bar<$10 skip)",
+    {
+      "trades": 1023,
+      "wr": 50.8,
+      "pf": 1.51,
+      "ret": 387.2,
+      "dd": 8.68,
+      "tpm": 60.3,
+      "avg": 3.79,
+      "avg_w": 22.0,
+      "avg_l": -15.05,
+      "rdd": 44.61,
+      "signals_kept": 1120,
+      "signals_blocked": 0
+    }
+  ],
+  [
+    "V1.2.2 24h + TA + RAV",
+    {
+      "trades": 523,
+      "wr": 52.2,
+      "pf": 1.74,
+      "ret": 281.1,
+      "dd": 8.52,
+      "tpm": 30.9,
+      "avg": 5.38,
+      "avg_w": 24.17,
+      "avg_l": -15.15,
+      "rdd": 33.02,
+      "signals_kept": 564,
+      "signals_blocked": 556
+    }
+  ],
+  [
+    "V1.2.2 24h + TA + RAV + CHOP",
+    {
+      "trades": 523,
+      "wr": 52.2,
+      "pf": 1.74,
+      "ret": 281.1,
+      "dd": 8.52,
+      "tpm": 30.9,
+      "avg": 5.38,
+      "avg_w": 24.17,
+      "avg_l": -15.15,
+      "rdd": 33.02,
+      "signals_kept": 564,
+      "signals_blocked": 556
+    }
+  ],
+  [
+    "V1.2.2 London + TA+RAV+CHOP",
+    {
+      "trades": 276,
+      "wr": 53.6,
+      "pf": 1.84,
+      "ret": 162.3,
+      "dd": 13.62,
+      "tpm": 16.3,
+      "avg": 5.88,
+      "avg_w": 24.01,
+      "avg_l": -15.08,
+      "rdd": 11.92,
+      "signals_kept": 294,
+      "signals_blocked": 826
+    }
+  ],
+  [
+    "V1.2.2 NewYork + TA+RAV+CHOP",
+    {
+      "trades": 224,
+      "wr": 47.8,
+      "pf": 1.54,
+      "ret": 90.5,
+      "dd": 19.49,
+      "tpm": 13.2,
+      "avg": 4.04,
+      "avg_w": 24.08,
+      "avg_l": -14.29,
+      "rdd": 4.64,
+      "signals_kept": 233,
+      "signals_blocked": 887
+    }
+  ],
+  [
+    "V1.2.2 Overlap + TA+RAV+CHOP",
+    {
+      "trades": 152,
+      "wr": 47.4,
+      "pf": 1.68,
+      "ret": 79.1,
+      "dd": 13.51,
+      "tpm": 9.0,
+      "avg": 5.21,
+      "avg_w": 27.25,
+      "avg_l": -14.63,
+      "rdd": 5.86,
+      "signals_kept": 156,
+      "signals_blocked": 964
+    }
+  ],
+  [
+    "V1.2.2 London_to_NY + TA+RAV+CHOP",
+    {
+      "trades": 348,
+      "wr": 52.6,
+      "pf": 1.71,
+      "ret": 173.6,
+      "dd": 18.01,
+      "tpm": 20.5,
+      "avg": 4.99,
+      "avg_w": 22.77,
+      "avg_l": -14.74,
+      "rdd": 9.64,
+      "signals_kept": 371,
+      "signals_blocked": 749
+    }
+  ],
+  [
+    "V1.2.2 HA candles, 24h",
+    {
+      "trades": 952,
+      "wr": 64.6,
+      "pf": 2.93,
+      "ret": 953.3,
+      "dd": 4.06,
+      "tpm": 56.2,
+      "avg": 10.01,
+      "avg_w": 23.55,
+      "avg_l": -14.69,
+      "rdd": 234.61,
+      "signals_kept": 1016,
+      "signals_blocked": 0
+    }
+  ],
+  [
+    "V1.2.2 HA + TA+RAV+CHOP, 24h",
+    {
+      "trades": 512,
+      "wr": 67.8,
+      "pf": 3.59,
+      "ret": 632.0,
+      "dd": 2.27,
+      "tpm": 30.2,
+      "avg": 12.34,
+      "avg_w": 25.23,
+      "avg_l": -14.76,
+      "rdd": 278.7,
+      "signals_kept": 539,
+      "signals_blocked": 477
+    }
+  ],
+  [
+    "V1.2.2 HA + TA+RAV+CHOP, London_to_NY",
+    {
+      "trades": 337,
+      "wr": 68.5,
+      "pf": 3.77,
+      "ret": 420.5,
+      "dd": 2.84,
+      "tpm": 19.9,
+      "avg": 12.48,
+      "avg_w": 24.76,
+      "avg_l": -14.3,
+      "rdd": 147.94,
+      "signals_kept": 352,
+      "signals_blocked": 664
+    }
+  ],
+  [
+    "V1.2.2 HA + TA+RAV+CHOP, NewYork",
+    {
+      "trades": 201,
+      "wr": 71.1,
+      "pf": 4.47,
+      "ret": 263.5,
+      "dd": 3.05,
+      "tpm": 11.9,
+      "avg": 13.11,
+      "avg_w": 23.73,
+      "avg_l": -13.09,
+      "rdd": 86.52,
+      "signals_kept": 208,
+      "signals_blocked": 808
+    }
+  ],
+  [
+    "V1.2.2 HA + TA+RAV+CHOP, London",
+    {
+      "trades": 268,
+      "wr": 69.0,
+      "pf": 3.85,
+      "ret": 354.3,
+      "dd": 3.46,
+      "tpm": 15.8,
+      "avg": 13.22,
+      "avg_w": 25.88,
+      "avg_l": -14.99,
+      "rdd": 102.53,
+      "signals_kept": 279,
+      "signals_blocked": 737
+    }
+  ],
+  [
+    "V1.2.2 HA + TA+RAV+CHOP, Overlap",
+    {
+      "trades": 132,
+      "wr": 73.5,
+      "pf": 5.04,
+      "ret": 197.3,
+      "dd": 3.08,
+      "tpm": 7.8,
+      "avg": 14.95,
+      "avg_w": 25.37,
+      "avg_l": -13.94,
+      "rdd": 64.05,
+      "signals_kept": 135,
+      "signals_blocked": 881
+    }
+  ]
+]

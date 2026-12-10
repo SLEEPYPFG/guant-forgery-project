@@ -1,0 +1,40 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m15.txt",
+    "rows_input": 100028,
+    "rows_valid": 100028,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:15:00",
+    "gaps_over_3x": 1096,
+    "median_reported_spread": 6.0,
+    "data_hash": "4c2fcaa3b8264aee"
+  },
+  "results": [
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 460,
+      "return_pct": 56.597906249997095,
+      "max_drawdown_pct": 9.594805550026923,
+      "win_rate": 0.44130434782608696,
+      "profit_factor": 1.2972752318650316,
+      "open_position_at_end": false,
+      "mode": "mean_reversion",
+      "signals": 466,
+      "tpm": 8.903225806451614,
+      "monthly_net_pct": 1.0954433467741373
+    },
+    {
+      "profile": "barbell_20_80_8_8_d0",
+      "trades": 1573,
+      "return_pct": 337.6829062499839,
+      "max_drawdown_pct": 9.799021041836836,
+      "win_rate": 0.4780673871582963,
+      "profit_factor": 1.5575689230816796,
+      "open_position_at_end": false,
+      "mode": "breakout",
+      "signals": 1690,
+      "tpm": 30.44516129032258,
+      "monthly_net_pct": 6.53579818548356
+    }
+  ]
+}

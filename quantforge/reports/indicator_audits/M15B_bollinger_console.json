@@ -1,0 +1,54 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m15.txt",
+    "rows_input": 100028,
+    "rows_valid": 100028,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:15:00",
+    "gaps_over_3x": 1096,
+    "median_reported_spread": 6.0,
+    "data_hash": "4c2fcaa3b8264aee"
+  },
+  "method": "BB(20,2)+EMA50 causal reconstruction. Conditions use completed bar, entry is next bar. Uses canonical paper exits because Pine does not implement its advertised order management.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 8023.074910516466,
+      "return_pct": -19.769250894835345,
+      "max_drawdown_pct": 20.329305086950487,
+      "trades": 393,
+      "open_position_at_end": false,
+      "win_rate": 0.31806615776081426,
+      "profit_factor": 0.83381443514896,
+      "avg_r": -0.10060687478287884,
+      "policy": "one_position_only",
+      "signals": 1759
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8018.785863174543,
+      "return_pct": -19.812141368254565,
+      "max_drawdown_pct": 20.371896161576764,
+      "trades": 394,
+      "open_position_at_end": false,
+      "win_rate": 0.31725888324873097,
+      "profit_factor": 0.8343437722354853,
+      "avg_r": -0.10056924552413672,
+      "policy": "10-bar cooldown, symmetric opposite exception",
+      "signals": 1715
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 8044.402612675857,
+      "return_pct": -19.555973873241427,
+      "max_drawdown_pct": 20.117516854771576,
+      "trades": 386,
+      "open_position_at_end": false,
+      "win_rate": 0.3160621761658031,
+      "profit_factor": 0.8337005098720768,
+      "avg_r": -0.10132628949866197,
+      "policy": "20-bar cooldown, symmetric opposite exception",
+      "signals": 1643
+    }
+  ]
+}

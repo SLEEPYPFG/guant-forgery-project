@@ -1,0 +1,110 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "Causal entry reconstruction of V8 (HT2, ADX, CHOP, movement, one position/leg, cooldown). Uses canonical paper exits, not the Pine visual exit state; V8 Pine has no P&L accounting.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 8969.209835488919,
+      "return_pct": -10.307901645110817,
+      "max_drawdown_pct": 20.055435400358633,
+      "trades": 547,
+      "open_position_at_end": false,
+      "win_rate": 0.33089579524680074,
+      "profit_factor": 0.9411681971183208,
+      "avg_r": -0.03768885427828484,
+      "name": "V8 entries, no clock blackout",
+      "signals": 3632
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 9434.72134520856,
+      "return_pct": -5.652786547914401,
+      "max_drawdown_pct": 20.127526099876025,
+      "trades": 564,
+      "open_position_at_end": false,
+      "win_rate": 0.3404255319148936,
+      "profit_factor": 0.9691742245607311,
+      "avg_r": -0.020045342368490128,
+      "name": "V8 entries, clock blackout enabled",
+      "signals": 3328
+    }
+  ]
+}
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signal_stream": "V8 HT2+ADX+CHOP+movement, no clock blackout; causal signal reconstruction",
+  "profiles": [
+    {
+      "profile": "single_fixed_20_40",
+      "trades": 1923,
+      "return_pct": -5.566750000003006,
+      "max_drawdown_pct": 26.646086456702246,
+      "win_rate": 0.34009360374414976,
+      "profit_factor": 0.9814545521174767,
+      "open_position_at_end": false
+    },
+    {
+      "profile": "barbell_20_80_BT_24_36_d7",
+      "trades": 2003,
+      "return_pct": 105.56337499999952,
+      "max_drawdown_pct": 9.068958652085533,
+      "win_rate": 0.3594608087868198,
+      "profit_factor": 1.3998644244351601,
+      "open_position_at_end": false
+    },
+    {
+      "profile": "barbell_20_80_live_8_8_d0",
+      "trades": 3161,
+      "return_pct": 371.20812499998397,
+      "max_drawdown_pct": 6.554954101485401,
+      "win_rate": 0.45397026257513445,
+      "profit_factor": 1.4705832483572825,
+      "open_position_at_end": false
+    },
+    {
+      "profile": "barbell_30_70_20_40_d5",
+      "trades": 2035,
+      "return_pct": 106.7903249999977,
+      "max_drawdown_pct": 12.169502524819743,
+      "win_rate": 0.3567567567567568,
+      "profit_factor": 1.3342684359248955,
+      "open_position_at_end": false
+    },
+    {
+      "profile": "barbell_50_50_20_40_d5",
+      "trades": 2035,
+      "return_pct": 74.28337499999695,
+      "max_drawdown_pct": 12.65885109183145,
+      "win_rate": 0.3567567567567568,
+      "profit_factor": 1.2325172020636919,
+      "open_position_at_end": false
+    },
+    {
+      "profile": "single_ATR_capped_2R",
+      "trades": 2338,
+      "return_pct": -18.190719584553438,
+      "max_drawdown_pct": 41.97188464590895,
+      "win_rate": 0.31565440547476475,
+      "profit_factor": 0.9734525533090016,
+      "open_position_at_end": true
+    }
+  ]
+}

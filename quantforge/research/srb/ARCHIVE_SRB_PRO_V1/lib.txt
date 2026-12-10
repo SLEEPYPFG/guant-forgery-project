@@ -1,0 +1,4251 @@
+import datetime
+import pandas as pd
+import MetaTrader5 as mt5
+import ta
+import pytz
+import requests
+import numpy as np
+import statistics
+import warnings
+
+warnings.filterwarnings('ignore', category=FutureWarning, message='.*ChainedAssignment.*')
+
+mt5.initialize()
+buy = mt5.ORDER_TYPE_BUY
+buy_limit = mt5.ORDER_TYPE_BUY_LIMIT
+buy_stop = mt5.ORDER_TYPE_BUY_STOP
+sell = mt5.ORDER_TYPE_SELL
+sell_limit = mt5.ORDER_TYPE_SELL_LIMIT
+sell_stop = mt5.ORDER_TYPE_SELL_STOP
+today = datetime.datetime.today().strftime('%A')
+
+
+def close_all_pending_orders_with_type(type = 'buy'):
+    positions = mt5.orders_get()
+    if positions is None:
+        pass
+
+    for position in positions:
+        if type == 'buy' and position.type == 2 :
+            p_ticket = position.ticket
+            remove_order(p_ticket)
+        if type == 'sell' and position.type == 3 :
+            p_ticket = position.ticket
+            remove_order(p_ticket) 
+
+
+def get_broker_offset():
+    """Get broker time offset in hours. Returns 3 if market closed or connection fails."""
+    try:
+        if today != 'Sunday' and today != 'Saturday':
+            symbols = mt5.symbols_get()
+            if not symbols:
+                return 3
+            
+            symbol = None
+            for i in symbols:
+                if "xauusd" in i.name.lower():
+                    symbol = i.name
+                    break
+            
+            if symbol is None:
+                symbol = symbols[0].name
+            
+            tick = mt5.symbol_info_tick(symbol)
+            if not tick:
+                return 3
+
+            server_time_utc = datetime.datetime.fromtimestamp(tick.time, tz=datetime.timezone.utc)
+            utc_time = datetime.datetime.now(datetime.timezone.utc)
+            diff = server_time_utc - utc_time
+            offset_hours = diff.total_seconds() / 3600
+            offset_hours = round(offset_hours)
+            
+            # Validate offset is reasonable (should be between -12 and +14)
+            if -12 <= offset_hours <= 14:
+                return offset_hours
+            else:
+                return 3
+        else:
+            return 3
+    except Exception:
+        return 3
+
+def get_trading_sessions():
+    now_utc = datetime.datetime.now(pytz.utc)
+
+    sessions = {
+        'Sydney': {
+            'timezone': pytz.timezone('Australia/Sydney'),
+            'start': datetime.time(7, 0),
+            'end': datetime.time(16, 0)
+        },
+        'Tokyo': {
+            'timezone': pytz.timezone('Asia/Tokyo'),
+            'start': datetime.time(9, 0),
+            'end': datetime.time(18, 0)
+        },
+        'London': {
+            'timezone': pytz.timezone('Europe/London'),
+            'start': datetime.time(8, 0),
+            'end': datetime.time(17, 0)
+        },
+        'New York': {
+            'timezone': pytz.timezone('America/New_York'),
+            'start': datetime.time(8, 0),
+            'end': datetime.time(17, 0)
+        }
+    }
+
+    active_sessions = []
+    current_session = None
+
+    for name, session in sessions.items():
+        tz = session['timezone']
+        now_local = now_utc.astimezone(tz)
+        local_time = now_local.time()
+        start = session['start']
+        end = session['end']
+
+        is_open = start <= local_time < end if start < end else (local_time >= start or local_time < end)
+        
+        if is_open:
+            active_sessions.append({
+                'name': name,
+                'local_time': now_local.strftime('%H:%M:%S'),
+                'open_time': start.strftime('%H:%M'),
+                'close_time': end.strftime('%H:%M'),
+                'timezone': str(tz)
+            })
+            if not current_session:
+                current_session = name
+
+    sorted_active_sessions = [session for session in active_sessions if session['name'] == current_session] + \
+                             [session for session in active_sessions if session['name'] != current_session]
+
+    result = sorted_active_sessions[-1]['name'] 
+    
+
+    return result
+
+def create_order(symbol, lot, order_type, sl=0.0, tp=0.0, comment='hashem'):
+    # Ensure symbol is selected
+    if not mt5.symbol_select(symbol, True):
+        print(f"Cannot select symbol: {symbol}")
+        return None
+    
+    symbol_info = mt5.symbol_info(symbol)
+    if symbol_info is None:
+        print(f"Symbol not found: {symbol}")
+        return None
+    
+    price_info = mt5.symbol_info_tick(symbol)
+    if price_info is None:
+        print(f"Cannot get price info for: {symbol}")
+        return None
+    
+    filling_mode = symbol_info.filling_mode
+    if filling_mode == 1:
+        filling_mode = mt5.ORDER_FILLING_FOK
+    elif filling_mode == 2:
+        filling_mode = mt5.ORDER_FILLING_IOC
+    else:
+        filling_mode = mt5.ORDER_FILLING_FOK 
+    
+    price = price_info.ask if order_type == buy else price_info.bid
+
+    request = {
+        "action": mt5.TRADE_ACTION_DEAL,
+        "symbol": symbol,
+        "volume": lot,
+        "type": order_type,
+        "price": price,
+        "sl": sl,
+        "tp": tp,
+        "deviation": 20,
+        "comment": comment,
+        "type_time": mt5.ORDER_TIME_GTC,
+        "type_filling": filling_mode,
+    }
+    
+    result = mt5.order_send(request)
+    if result is None:
+        print(f"order_send returned None for {symbol}, error: {mt5.last_error()}")
+        return None
+    
+    if result.retcode != mt5.TRADE_RETCODE_DONE:
+        print(f"Order error: {result.comment}")
+    
+    return result
+        
+def close_order(ticket):
+
+    position = mt5.positions_get(ticket=ticket)
+    if position is None or len(position) == 0:
+        print(f"پوزیشن {ticket} پیدا نشد")
+        return
+    
+    position = position[0]
+    symbol = position.symbol
+    volume = position.volume
+    
+    close_type = mt5.ORDER_TYPE_SELL if position.type == mt5.POSITION_TYPE_BUY else mt5.ORDER_TYPE_BUY
+    
+    price_info = mt5.symbol_info_tick(symbol)
+    price = price_info.bid if position.type == mt5.POSITION_TYPE_BUY else price_info.ask
+    
+    filling_modes = [mt5.ORDER_FILLING_FOK, mt5.ORDER_FILLING_IOC, mt5.ORDER_FILLING_RETURN]
+    
+    for filling_mode in filling_modes:
+        request = {
+            "action": mt5.TRADE_ACTION_DEAL,
+            "symbol": symbol,
+            "volume": volume,
+            "type": close_type,
+            "position": ticket,
+            "price": price,
+            "deviation": 20,
+            "magic": 0,
+            "comment": "Close position",
+            "type_time": mt5.ORDER_TIME_GTC,
+            "type_filling": filling_mode,
+        }
+        
+        mt5.order_send(request)
+
+def close_half_vol_order(ticket):
+
+    position = mt5.positions_get(ticket=ticket)
+    if position is None or len(position) == 0:
+        print(f"پوزیشن {ticket} پیدا نشد")
+        return
+    
+    position = position[0]
+    symbol = position.symbol
+    volume = round(position.volume / 2 , 2)
+    if volume < 0.01 :
+        volume = 0.01
+    close_type = mt5.ORDER_TYPE_SELL if position.type == mt5.POSITION_TYPE_BUY else mt5.ORDER_TYPE_BUY
+    
+    price_info = mt5.symbol_info_tick(symbol)
+    price = price_info.bid if position.type == mt5.POSITION_TYPE_BUY else price_info.ask
+    
+    filling_modes = [mt5.ORDER_FILLING_FOK, mt5.ORDER_FILLING_IOC, mt5.ORDER_FILLING_RETURN]
+    
+    for filling_mode in filling_modes:
+        request = {
+            "action": mt5.TRADE_ACTION_DEAL,
+            "symbol": symbol,
+            "volume": volume,
+            "type": close_type,
+            "position": ticket,
+            "price": price,
+            "deviation": 20,
+            "magic": 0,
+            "comment": "Close position",
+            "type_time": mt5.ORDER_TIME_GTC,
+            "type_filling": filling_mode,
+        }
+        
+        mt5.order_send(request)
+     
+def close_all_positions():
+    positions = mt5.positions_get()
+    if positions is None:
+        pass
+
+    for position in positions:
+        p_ticket = position._asdict()['ticket']
+        close_order(p_ticket)
+
+def close_half_positions():
+    positions = mt5.positions_get()
+    if positions is None or len(positions) == 0:
+        return
+
+    half_count = len(positions) // 2
+
+    for i, position in enumerate(positions):
+        if i >= half_count:
+            break
+        p_ticket = position._asdict()['ticket']
+        
+        close_order(p_ticket)
+
+def total_positons():
+    positions_total=mt5.positions_total()
+    return positions_total
+
+def balance():
+    balance = mt5.account_info().balance
+    return balance
+
+def profit():
+    positions = mt5.positions_get()
+    profit = 0
+    for position in positions:
+        profit += position.profit
+    return profit
+ 
+def count_sl():
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    orders = mt5.history_deals_get(start_of_day, mt5_now)
+    stop_count = sum(1 for order in orders if order.profit < 0 )
+    return stop_count
+
+def count_tp():
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    orders = mt5.history_deals_get(start_of_day, mt5_now)
+    profit_count = sum(1 for order in orders if order.profit > 0)
+    return profit_count
+
+def profit_today():
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    orders = mt5.history_deals_get(start_of_day, mt5_now)
+    profit_today = sum(order.profit for order in orders)    
+    return profit_today
+
+def count_sl_in_hours(hours=1):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_time = mt5_now - datetime.timedelta(hours=hours)
+    orders = mt5.history_deals_get(start_time, mt5_now)
+    stop_count = sum(1 for order in orders if order.profit < 0 )
+    return stop_count
+
+def count_tp_in_hours(hours=1):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_time = mt5_now - datetime.timedelta(hours=hours)
+    orders = mt5.history_deals_get(start_time, mt5_now)
+    stop_count = sum(1 for order in orders if order.profit > 0 )
+    return stop_count
+
+def count_sl_in_hours_with_comment(comment, hours=1):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_time = mt5_now - datetime.timedelta(hours=hours)
+    deals = mt5.history_deals_get(start_time, mt5_now)
+    if deals is None:
+        print("No deals found.")
+        return 0
+    position_ids = set(deal.position_id for deal in deals if deal.comment == comment and deal.type in (mt5.ORDER_TYPE_BUY, mt5.ORDER_TYPE_SELL))
+    stop_count = sum(1 for deal in deals if deal.position_id in position_ids and deal.profit < 0)
+
+    return stop_count
+
+def count_sl_with_comment(comment):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    deals = mt5.history_deals_get(start_of_day, mt5_now)
+    if deals is None:
+        print("No deals found.")
+        return 0
+    position_ids = set(deal.position_id for deal in deals if deal.comment == comment and deal.type in (mt5.ORDER_TYPE_BUY, mt5.ORDER_TYPE_SELL))
+    stop_count = sum(1 for deal in deals if deal.position_id in position_ids and deal.profit < 0)
+
+    return stop_count
+
+def total_profit_today_with_comment(comment):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    deals = mt5.history_deals_get(start_of_day, mt5_now)
+    if deals is None:
+        print("No deals found.")
+        return 0
+    position_ids = set(deal.position_id for deal in deals if comment in deal.comment and deal.type in (mt5.ORDER_TYPE_BUY, mt5.ORDER_TYPE_SELL))
+    profit_today = sum(deal.profit for deal in deals if deal.position_id in position_ids)
+
+    return profit_today
+
+def count_tp_with_comment(comment):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    deals = mt5.history_deals_get(start_of_day, mt5_now)
+    if deals is None:
+        print("No deals found.")
+        return 0
+    position_ids = set(deal.position_id for deal in deals if deal.comment == comment and deal.type in (mt5.ORDER_TYPE_BUY, mt5.ORDER_TYPE_SELL))
+    profit_count = sum(1 for deal in deals if deal.position_id in position_ids and deal.profit > 0)
+
+    return profit_count
+
+def count_org_tp_comment(comment):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    
+    deals = mt5.history_deals_get(start_of_day, mt5_now)
+    if deals is None:
+        return 0
+    
+    tp_hits = 0
+    position_ids = set()
+    
+    for deal in deals:
+        if deal.comment == comment:
+            position_ids.add(deal.position_id)
+    
+    for deal in deals:
+        if deal.position_id in position_ids and 'tp' in deal.comment:
+            tp_hits += 1
+    
+    return tp_hits
+
+def count_org_sl_comment(comment):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference
+    
+    deals = mt5.history_deals_get(start_of_day, mt5_now)
+    if deals is None:
+        return 0
+    
+    tp_hits = 0
+    position_ids = set()
+    
+    for deal in deals:
+        if deal.comment == comment:
+            position_ids.add(deal.position_id)
+    
+    for deal in deals:
+        if deal.position_id in position_ids and 'sl' in deal.comment:
+            tp_hits += 1
+    
+    return tp_hits
+
+def count_tp_in_session(comment: str,session_name: str = 'London') -> int:
+   
+    sessions = {
+        'Sydney':   {'tz': pytz.timezone('Australia/Sydney'),   'start': datetime.time(7, 0),  'end': datetime.time(16, 0)},
+        'Tokyo':    {'tz': pytz.timezone('Asia/Tokyo'),         'start': datetime.time(9, 0),  'end': datetime.time(18, 0)},
+        'London':   {'tz': pytz.timezone('Europe/London'),      'start': datetime.time(8, 0),  'end': datetime.time(17, 0)},
+        'New York': {'tz': pytz.timezone('America/New_York'),   'start': datetime.time(8, 0),  'end': datetime.time(17, 0)},
+    }
+
+    if session_name is None:
+        session_name = get_trading_sessions()
+    if session_name not in sessions:
+        raise ValueError(f"Session '{session_name}' is not recognized.")
+
+    sess = sessions[session_name]
+    tz = sess['tz']
+    start_time = sess['start']
+    end_time   = sess['end']
+
+    today = datetime.datetime.now(tz).date()
+    start_local = tz.localize(datetime.datetime.combine(today, start_time))
+    end_local   = tz.localize(datetime.datetime.combine(today, end_time))
+
+    offset = datetime.timedelta(hours=get_broker_offset())
+    start_utc = start_local.astimezone(pytz.utc) + offset
+    end_utc   = end_local.astimezone(pytz.utc)   + offset
+
+    deals = mt5.history_deals_get(start_utc, end_utc)
+    if not deals:
+        return 0
+
+    pos_ids = {d.position_id for d in deals if d.comment == comment}
+    tp_hits = sum(
+        1
+        for d in deals
+        if (d.position_id in pos_ids) and ('tp' in d.comment.lower())
+    )
+
+    return tp_hits
+
+def count_sl_in_session(comment: str,session_name: str = 'London') -> int:
+   
+    sessions = {
+        'Sydney':   {'tz': pytz.timezone('Australia/Sydney'),   'start': datetime.time(7, 0),  'end': datetime.time(16, 0)},
+        'Tokyo':    {'tz': pytz.timezone('Asia/Tokyo'),         'start': datetime.time(9, 0),  'end': datetime.time(18, 0)},
+        'London':   {'tz': pytz.timezone('Europe/London'),      'start': datetime.time(8, 0),  'end': datetime.time(17, 0)},
+        'New York': {'tz': pytz.timezone('America/New_York'),   'start': datetime.time(8, 0),  'end': datetime.time(17, 0)},
+    }
+
+    if session_name is None:
+        session_name = get_trading_sessions()
+    if session_name not in sessions:
+        raise ValueError(f"Session '{session_name}' is not recognized.")
+
+    sess = sessions[session_name]
+    tz = sess['tz']
+    start_time = sess['start']
+    end_time   = sess['end']
+
+    today = datetime.datetime.now(tz).date()
+    start_local = tz.localize(datetime.datetime.combine(today, start_time))
+    end_local   = tz.localize(datetime.datetime.combine(today, end_time))
+
+    offset = datetime.timedelta(hours=get_broker_offset())
+    start_utc = start_local.astimezone(pytz.utc) + offset
+    end_utc   = end_local.astimezone(pytz.utc)   + offset
+
+    deals = mt5.history_deals_get(start_utc, end_utc)
+    if not deals:
+        return 0
+
+    pos_ids = {d.position_id for d in deals if d.comment == comment}
+    tp_hits = sum(
+        1
+        for d in deals
+        if (d.position_id in pos_ids) and ('sl' in d.comment.lower())
+    )
+
+    return tp_hits
+
+def candle(symbol='XAUUSD', tf='3m', limit=100):
+
+    tf_lower = tf.lower()
+    
+    if tf_lower.endswith('m'):
+        tf_minutes = int(tf_lower.replace('m', ''))
+        base_tf = mt5.TIMEFRAME_M1
+    elif tf_lower.endswith('h'):
+        tf_hours = int(tf_lower.replace('h', ''))
+        tf_minutes = tf_hours 
+        base_tf = mt5.TIMEFRAME_H1
+    elif tf_lower.endswith('d'):
+        tf_days = int(tf_lower.replace('d', ''))
+        tf_minutes = tf_days * 24
+        base_tf = mt5.TIMEFRAME_H1
+    else:
+        raise ValueError("فرمت تایم‌فریم نامعتبر است")
+    
+    total_minutes = tf_minutes * limit * 2
+    
+    raw_data = mt5.copy_rates_from_pos(symbol, base_tf, 0, total_minutes)
+    
+    if raw_data is None or len(raw_data) == 0:
+        print(f"هیچ داده‌ای برای نماد {symbol} یافت نشد")
+        return pd.DataFrame()
+    
+    df = pd.DataFrame(raw_data, columns=['time', 'open', 'high', 'low', 'close', 'tick_volume'])
+    df['time'] = pd.to_datetime(df['time'], unit='s')
+    
+    if tf_lower.endswith('m'):
+        df['aligned_time'] = df['time'].dt.floor(f'{tf_minutes}min')
+    elif tf_lower.endswith('h'):
+        df['aligned_time'] = df['time'].dt.floor(f'{tf_hours}h')
+    elif tf_lower.endswith('d'):
+        df['aligned_time'] = df['time'].dt.floor(f'{tf_days}d')
+    
+    resampled = df.groupby('aligned_time').agg({
+        'open': 'first',
+        'high': 'max',
+        'low': 'min',
+        'close': 'last',
+        'tick_volume': 'sum'
+    }).reset_index()
+    
+    result = (resampled
+             .sort_values('aligned_time', ascending=False)
+             .head(limit)
+             .sort_values('aligned_time')
+             .reset_index(drop=True)) 
+    
+    return result.iloc
+
+def heikin_ashi(symbol='XAUUSD', tf='3m', limit=100):
+   
+    tf_lower = tf.lower()
+    
+    if tf_lower.endswith('m'):
+        tf_minutes = int(tf_lower.replace('m', ''))
+        base_tf = mt5.TIMEFRAME_M1
+    elif tf_lower.endswith('h'):
+        tf_hours = int(tf_lower.replace('h', ''))
+        tf_minutes = tf_hours 
+        base_tf = mt5.TIMEFRAME_H1
+    elif tf_lower.endswith('d'):
+        tf_days = int(tf_lower.replace('d', ''))
+        tf_minutes = tf_days * 24
+        base_tf = mt5.TIMEFRAME_H1
+    else:
+        raise ValueError("فرمت تایم‌فریم نامعتبر است")
+    
+    total_minutes = tf_minutes * limit * 2
+    
+    raw_data = mt5.copy_rates_from_pos(symbol, base_tf, 0, total_minutes)
+    if raw_data is None or len(raw_data) == 0:
+        print(f"هیچ داده‌ای برای نماد {symbol} یافت نشد")
+        return pd.DataFrame()
+    
+    df = pd.DataFrame(raw_data, columns=['time', 'open', 'high', 'low', 'close', 'tick_volume'])
+    df['time'] = pd.to_datetime(df['time'], unit='s')
+    
+    if tf_lower.endswith('m'):
+        df['aligned_time'] = df['time'].dt.floor(f'{tf_minutes}min')
+    elif tf_lower.endswith('h'):
+        df['aligned_time'] = df['time'].dt.floor(f'{tf_hours}h')
+    elif tf_lower.endswith('d'):
+        df['aligned_time'] = df['time'].dt.floor(f'{tf_days}d')
+    
+    resampled = df.groupby('aligned_time').agg({
+        'open': 'first',
+        'high': 'max',
+        'low': 'min',
+        'close': 'last',
+        'tick_volume': 'sum'
+    }).reset_index()
+    
+    df = (resampled
+          .sort_values('aligned_time', ascending=False)
+          .head(limit)
+          .sort_values('aligned_time')
+          .set_index('aligned_time'))
+    
+    ha_df = pd.DataFrame(index=df.index)
+    
+    ha_df['close'] = (df['open'] + df['high'] + df['low'] + df['close']) / 4
+    
+    ha_df['open'] = 0.0
+    ha_df.iloc[0, ha_df.columns.get_loc('open')] = df['open'].iloc[0]
+    
+    for i in range(1, len(df)):
+        ha_df.iloc[i, ha_df.columns.get_loc('open')] = (
+            ha_df['open'].iloc[i-1] + ha_df['close'].iloc[i-1]
+        ) / 2
+    
+    ha_df['high'] = ha_df[['open', 'close']].max(axis=1).combine(df['high'], max)
+    ha_df['low'] = ha_df[['open', 'close']].min(axis=1).combine(df['low'], min)
+    
+    return ha_df.iloc
+
+def check_candle(symbol , tf , cdl = -1 , candle_type = 'ca'):
+    
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf)
+    else:
+        ohlc = heikin_ashi(symbol, tf)
+
+    if ohlc[cdl]['open'] > ohlc[cdl]['close']:
+        return 'short'
+    else:
+        return 'long'
+    
+def isBeta(symbol , tf , index = -1 ):
+    candles = candle(symbol, tf)
+    res = candles[index]
+    if res['open'] > res['close']:
+        # short kandel
+        if res['open'] == res['high'] :
+            return True
+        else:
+            return False
+        
+    elif res['open'] < res['close']:
+        # long kandel
+        if res['open'] == res['low'] :
+            return True
+        else:
+            return False
+    else:
+        return False
+    
+def isBack(symbol , tf , index = -1 , upOrDown = 'up' ):
+    candles = candle(symbol, tf)
+    res = candles[index]
+    if res['open'] > res['close']:
+        # short kandel
+        if upOrDown == 'up'and (res['open'] - res['close'])*3 < res['high'] - res['open'] :
+            return True
+        elif upOrDown == 'down'and (res['open'] - res['close'])*4 < res['close'] - res['low']:
+            return True
+        else:
+            return False
+        
+    elif res['open'] < res['close']:
+        # long kandel
+        if upOrDown == 'up'and (res['close'] - res['open'])*4 < res['high'] - res['close'] :
+            return True
+        
+        elif upOrDown == 'down'and (res['close'] - res['open'])*3 < res['open'] - res['low'] :
+            return True
+        
+        else:
+            return False
+    else:
+        return False
+
+def body(symbol, tf , index = -1):
+    candles = candle(symbol, tf)
+    res = candles[index]
+    if res['open'] > res['close']:
+        # short kandel
+        body = res['open'] - res['close']
+        return body
+        
+    elif res['open'] < res['close']:
+        # long kandel
+        body = res['close'] - res['open']
+        return body
+    else:
+        return 0
+    
+def isgap(symbol, tf):
+    candles = candle(symbol, tf)
+    #long
+    if candles[-1]['open'] > candles[-2]['close'] and check_candle(symbol, tf , -1) == 'long' and check_candle(symbol, tf , -2) == 'long':
+        return True
+    #short
+    if candles[-1]['open'] < candles[-2]['close'] and check_candle(symbol, tf , -1) == 'short' and check_candle(symbol, tf , -2) == 'short':
+        return True
+    else:
+        return False
+    
+def check_time(start_hour, end_hour):
+    current_time = datetime.datetime.now(datetime.UTC).time()
+    if current_time.hour >= start_hour and current_time.hour <= end_hour:
+        return True
+    else:
+        return False
+    
+def check_time_min(start_hour, start_minute, end_hour, end_minute):
+
+    current_time = datetime.datetime.now(datetime.UTC).time()
+   
+    start_time = datetime.time(start_hour, start_minute)
+    end_time = datetime.time(end_hour, end_minute)
+    
+    if start_time <= current_time <= end_time:
+        return True
+    else:
+        return False
+
+def last_open_position_minutes(symbol):
+    BROKER_TIMEZONE_OFFSET = datetime.timedelta(hours=get_broker_offset())
+    positions = mt5.positions_get(symbol=symbol)
+    if not positions or len(positions) == 0:
+        return 0 
+    last_position_time = max(position.time for position in positions)
+    last_position_datetime_utc = datetime.datetime.fromtimestamp(last_position_time, tz=datetime.timezone.utc)
+    server_time = mt5.symbol_info_tick(symbol).time
+    server_datetime = datetime.datetime.fromtimestamp(server_time, tz=datetime.timezone.utc)
+    last_position_datetime_broker = last_position_datetime_utc + BROKER_TIMEZONE_OFFSET
+    now_broker = server_datetime + BROKER_TIMEZONE_OFFSET
+    difference = now_broker - last_position_datetime_broker
+    minutes_passed = difference.total_seconds() / 60
+
+    return round(minutes_passed)
+
+def count_consecutive_sl():
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = (datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference) 
+    orders = mt5.history_deals_get(start_of_day, mt5_now)
+
+    consecutive_sl_count = 0
+
+    for order in orders:
+        if order.profit < 0:  # Stop Loss
+            consecutive_sl_count += 1
+        elif order.profit > 0:  # Take Profit
+            consecutive_sl_count = 0  # Reset count on TP
+
+    return consecutive_sl_count
+
+def modify_stop(ticket, new_stop_loss):
+
+    position = mt5.positions_get(ticket=ticket)
+    if not position:
+        return False
+    
+    position = position[0]
+
+    request = {
+        "action": mt5.TRADE_ACTION_SLTP,
+        "position": position.ticket,
+        "sl": new_stop_loss,
+        "tp": position.tp,
+        "symbol": position.symbol,
+        "type": position.type,
+        "volume": position.volume,
+    }
+
+    result = mt5.order_send(request)
+
+def modify_tp(ticket, new_tp):
+
+    position = mt5.positions_get(ticket=ticket)
+    if not position:
+        return False
+    
+    position = position[0]
+
+    request = {
+        "action": mt5.TRADE_ACTION_SLTP,
+        "position": position.ticket,
+        "sl": position.sl,
+        "tp": new_tp,
+        "symbol": position.symbol,
+        "type": position.type,
+        "volume": position.volume,
+    }
+
+    result = mt5.order_send(request)
+
+def pending_order(symbol , lot , order_type , price , sl = 0.0 , tp= 0.0 , comment = 'hashem'):
+    # Ensure symbol is selected
+    if not mt5.symbol_select(symbol, True):
+        print(f"Cannot select symbol: {symbol}")
+        return None
+    
+    symbol_info = mt5.symbol_info(symbol)
+    if symbol_info is None:
+        print(f"Symbol not found: {symbol}")
+        return None
+    
+    request={
+        "action": mt5.TRADE_ACTION_PENDING,
+        "symbol": symbol,
+        "volume": lot,
+        "type": order_type,
+        "price": price,
+        "sl" : sl,
+        "tp" : tp,
+        "comment": comment,
+        "type_time": mt5.ORDER_TIME_GTC,
+        "type_filling": mt5.ORDER_FILLING_IOC,
+        }
+    order = mt5.order_send(request)
+    if order is None:
+        print(f"Pending order failed for {symbol}, error: {mt5.last_error()}")
+        return None
+    return order
+
+def remove_order(ticket):
+    request={
+        "action": mt5.TRADE_ACTION_REMOVE,
+        "order": ticket,
+    }
+    res = mt5.order_send(request)
+    return res
+ 
+def close_all_pending_orders():
+    positions = mt5.orders_get()
+    if positions is None:
+        pass
+
+    for position in positions:
+        p_ticket = position.ticket
+        remove_order(p_ticket)
+
+def close_half_with_comment(comment):
+  
+    positions = mt5.positions_get()
+    
+    positions_with_comment = [pos for pos in positions if pos.comment == comment]
+    
+    half_count = len(positions_with_comment) // 2
+
+    for i, position in enumerate(positions_with_comment):
+        if i >= half_count:
+            break
+         
+        p_ticket = position.ticket
+       
+        close_order(p_ticket)
+
+def close_all_with_comment(comment):
+  
+    positions = mt5.positions_get()
+    
+    positions_with_comment = [pos for pos in positions if pos.comment == comment]
+    
+    for position in positions_with_comment :
+         
+        p_ticket = position.ticket
+      
+        close_order(p_ticket)
+
+def fvg(symbol , tf):
+    candles = candle(symbol , tf )
+    if candles[-2]['high'] < candles[-4]['low'] and check_candle(symbol ,tf , -2 ) == 'short' and check_candle(symbol ,tf , -3) == 'short' :
+        return True
+    elif candles[-2]['low'] > candles[-4]['high'] and check_candle(symbol ,tf , -2) == 'long' and check_candle(symbol ,tf , -3) == 'long' :
+        return True
+    else:
+        return False
+    
+    
+#news --------------------------
+
+
+cache = {
+    'news_data': None,
+    'last_updated': None
+}
+
+def fetch_economic_news(currency='USD'):
+    url = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+    response = requests.get(url)
+    data = response.json()
+    
+    news_data = []
+    for event in data:
+        if event['country'] == currency and event['impact'] == 'High':
+            event_date = event['date']
+            event_time = datetime.datetime.strptime(event_date, "%Y-%m-%dT%H:%M:%S%z")
+            news_data.append({
+                'time': event_time,
+                'event': event['title']
+            })
+    
+    return news_data
+
+def is_during_important_news(news_data, check_time):
+    for news in news_data:
+        news_time = news['time']
+        if check_time <= news_time < (check_time + datetime.timedelta(minutes=30)):
+            return True
+    return False
+
+def is_upcoming_news(news_data, check_time):
+    for news in news_data:
+        news_time = news['time']
+        if datetime.timedelta(0) < (news_time - check_time) <= datetime.timedelta(hours=1):
+            return True
+    return False
+
+def is_holiday_or_bank_holiday(news_data, check_time):
+    for news in news_data:
+        event_title = news['event'].lower()
+        news_time = news['time']
+        
+        if 'holiday' in event_title or 'bank holiday' in event_title:
+            time_diff = abs((news_time - check_time).total_seconds())
+            if time_diff <= 12 * 3600: 
+                return True
+    return False
+
+def is_news(currency='USD'):
+    global cache
+    current_time = datetime.datetime.now(datetime.timezone.utc)
+    
+    if cache['last_updated'] is None or (current_time - cache['last_updated']).total_seconds() > 1800:
+        cache['news_data'] = fetch_economic_news(currency)
+        cache['last_updated'] = current_time
+    
+    news_data = cache['news_data']
+    
+    if (is_during_important_news(news_data, current_time) or 
+        is_upcoming_news(news_data, current_time) or 
+        is_holiday_or_bank_holiday(news_data, current_time)):
+        return True
+    
+    return False
+
+def get_news_status_details(currency='USD'):
+    global cache
+    current_time = datetime.datetime.now(datetime.timezone.utc)
+    
+    if cache['last_updated'] is None or (current_time - cache['last_updated']).total_seconds() > 1800:
+        cache['news_data'] = fetch_economic_news(currency)
+        cache['last_updated'] = current_time
+    
+    news_data = cache['news_data']
+    
+    status = {
+        'during_news': is_during_important_news(news_data, current_time),
+        'upcoming_news': is_upcoming_news(news_data, current_time),
+        'holiday': is_holiday_or_bank_holiday(news_data, current_time),
+        'should_avoid_trading': False
+    }
+    
+    status['should_avoid_trading'] = any([
+        status['during_news'],
+        status['upcoming_news'],
+        status['holiday']
+    ])
+    
+    return status
+
+
+#end news ----------------
+
+
+
+def rsi(symbol, tf, period=14, candle_type='ca'):
+    """محاسبه RSI بدون کتابخانه ta"""
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, period * 3)
+    else:
+        ohlc = heikin_ashi(symbol, tf, period * 3)
+    
+    closes = np.array([item['close'] for item in ohlc[:]])
+    
+    # محاسبه تغییرات
+    deltas = np.diff(closes)
+    
+    # جداسازی سود و زیان
+    gains = np.where(deltas > 0, deltas, 0)
+    losses = np.where(deltas < 0, -deltas, 0)
+    
+    # محاسبه میانگین با RMA (Wilder's smoothing)
+    avg_gains = np.zeros(len(gains) + 1)
+    avg_losses = np.zeros(len(losses) + 1)
+    
+    # اولین میانگین
+    avg_gains[period] = np.mean(gains[:period])
+    avg_losses[period] = np.mean(losses[:period])
+    
+    # محاسبه RMA
+    for i in range(period + 1, len(gains) + 1):
+        avg_gains[i] = (avg_gains[i-1] * (period - 1) + gains[i-1]) / period
+        avg_losses[i] = (avg_losses[i-1] * (period - 1) + losses[i-1]) / period
+    
+    # محاسبه RS و RSI
+    rs = np.where(avg_losses == 0, 100, avg_gains / avg_losses)
+    rsi_values = 100 - (100 / (1 + rs))
+    
+    # اضافه کردن NaN برای اولین مقادیر
+    result = [np.nan] * period + rsi_values[period:].tolist()
+    
+    return result
+
+
+def sma(symbol, tf, window, candle_type='ca'):
+    """محاسبه SMA بدون کتابخانه ta"""
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, window * 2)
+    else:
+        ohlc = heikin_ashi(symbol, tf, window * 2)
+    
+    closes = np.array([item['close'] for item in ohlc[:]])
+    
+    # محاسبه SMA
+    sma_values = []
+    for i in range(len(closes)):
+        if i < window - 1:
+            sma_values.append(np.nan)
+        else:
+            sma_values.append(np.mean(closes[i - window + 1:i + 1]))
+    
+    return sma_values
+
+
+def wma(symbol, tf, window, candle_type='ca'):
+    """محاسبه WMA بدون کتابخانه ta"""
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, window * 2)
+    else:
+        ohlc = heikin_ashi(symbol, tf, window * 2)
+    
+    closes = np.array([item['close'] for item in ohlc[:]])
+    
+    # وزن‌ها
+    weights = np.arange(1, window + 1)
+    weight_sum = np.sum(weights)
+    
+    # محاسبه WMA
+    wma_values = []
+    for i in range(len(closes)):
+        if i < window - 1:
+            wma_values.append(np.nan)
+        else:
+            window_data = closes[i - window + 1:i + 1]
+            wma_values.append(np.sum(window_data * weights) / weight_sum)
+    
+    return wma_values
+
+
+def sma_rsi(symbol, tf, rsi_period=14, sma_period=14, candle_type='ca'):
+    """محاسبه SMA روی RSI بدون کتابخانه ta"""
+    # محاسبه RSI
+    rsi_values = rsi(symbol, tf, rsi_period, candle_type)
+    
+    # حذف NaN ها
+    rsi_array = np.array(rsi_values)
+    valid_rsi = rsi_array[~np.isnan(rsi_array)]
+    
+    # محاسبه SMA روی RSI
+    sma_rsi_values = []
+    for i in range(len(rsi_values)):
+        if np.isnan(rsi_values[i]) or i < rsi_period + sma_period - 2:
+            sma_rsi_values.append(np.nan)
+        else:
+            start_idx = max(0, i - sma_period + 1)
+            window = [v for v in rsi_values[start_idx:i + 1] if not np.isnan(v)]
+            if len(window) >= sma_period:
+                sma_rsi_values.append(np.mean(window[-sma_period:]))
+            else:
+                sma_rsi_values.append(np.nan)
+    
+    return sma_rsi_values
+
+
+def mfi(symbol, tf, period=14):
+    """محاسبه Money Flow Index بدون کتابخانه ta"""
+    ohlc = candle(symbol, tf, period * 5)
+    
+    highs = np.array([item['high'] for item in ohlc[:]])
+    lows = np.array([item['low'] for item in ohlc[:]])
+    closes = np.array([item['close'] for item in ohlc[:]])
+    volumes = np.array([item['tick_volume'] for item in ohlc[:]])
+    
+    # محاسبه Typical Price
+    typical_price = (highs + lows + closes) / 3
+    
+    # محاسبه Raw Money Flow
+    raw_money_flow = typical_price * volumes
+    
+    # محاسبه Positive و Negative Money Flow
+    positive_flow = np.zeros(len(typical_price))
+    negative_flow = np.zeros(len(typical_price))
+    
+    for i in range(1, len(typical_price)):
+        if typical_price[i] > typical_price[i-1]:
+            positive_flow[i] = raw_money_flow[i]
+        elif typical_price[i] < typical_price[i-1]:
+            negative_flow[i] = raw_money_flow[i]
+    
+    # محاسبه MFI
+    mfi_values = []
+    for i in range(len(typical_price)):
+        if i < period:
+            mfi_values.append(np.nan)
+        else:
+            pos_sum = np.sum(positive_flow[i - period + 1:i + 1])
+            neg_sum = np.sum(negative_flow[i - period + 1:i + 1])
+            
+            if neg_sum == 0:
+                mfi_values.append(100.0)
+            else:
+                money_ratio = pos_sum / neg_sum
+                mfi_value = 100 - (100 / (1 + money_ratio))
+                mfi_values.append(mfi_value)
+    
+    return mfi_values
+
+
+def Atr(symbol, tf, period=14, candle_type='ca'):
+    if candle_type == 'ca':
+        data = candle(symbol, tf, period * 3).obj.copy()
+    else:
+        data = heikin_ashi(symbol, tf, period * 3).obj.copy()
+    
+    highs = data['high'].values
+    lows = data['low'].values
+    closes = data['close'].values
+    
+    # محاسبه True Range
+    tr = np.zeros(len(highs))
+    tr[0] = highs[0] - lows[0]
+    
+    for i in range(1, len(highs)):
+        hl = highs[i] - lows[i]
+        hc = abs(highs[i] - closes[i-1])
+        lc = abs(lows[i] - closes[i-1])
+        tr[i] = max(hl, hc, lc)
+    
+    # محاسبه ATR با RMA (Wilder's smoothing)
+    atr = np.zeros(len(tr))
+    atr[period-1] = np.mean(tr[:period])
+    
+    for i in range(period, len(tr)):
+        atr[i] = (atr[i-1] * (period - 1) + tr[i]) / period
+    
+    # NaN برای مقادیر اولیه
+    atr[:period-1] = np.nan
+    
+    return atr
+
+
+def stochrsi(symbol, tf, line='blue', rsi_length=14, stoch_length=14, k_period=3, d_period=3, candle_type='ca'):
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, (rsi_length + stoch_length) * 3)
+    else:
+        ohlc = heikin_ashi(symbol, tf, (rsi_length + stoch_length) * 3)
+    
+    closes = np.array([item['close'] for item in ohlc[:]])
+    
+    # محاسبه RSI
+    rsi_values = rsi(symbol, tf, rsi_length, candle_type)
+    rsi_array = np.array(rsi_values)
+    
+    # محاسبه Stochastic روی RSI
+    stoch_rsi = []
+    for i in range(len(rsi_array)):
+        if i < rsi_length + stoch_length - 1 or np.isnan(rsi_array[i]):
+            stoch_rsi.append(np.nan)
+        else:
+            window = rsi_array[i - stoch_length + 1:i + 1]
+            valid_window = window[~np.isnan(window)]
+            
+            if len(valid_window) < 2:
+                stoch_rsi.append(np.nan)
+            else:
+                min_rsi = np.min(valid_window)
+                max_rsi = np.max(valid_window)
+                
+                if max_rsi - min_rsi == 0:
+                    stoch_rsi.append(0)
+                else:
+                    stoch_rsi.append(100 * (rsi_array[i] - min_rsi) / (max_rsi - min_rsi))
+    
+    stoch_rsi_array = np.array(stoch_rsi)
+    
+    # محاسبه %K (SMA از Stochastic RSI)
+    k_values = []
+    for i in range(len(stoch_rsi_array)):
+        if i < rsi_length + stoch_length + k_period - 2:
+            k_values.append(np.nan)
+        else:
+            window = stoch_rsi_array[i - k_period + 1:i + 1]
+            valid = window[~np.isnan(window)]
+            if len(valid) >= k_period:
+                k_values.append(np.mean(valid[-k_period:]))
+            else:
+                k_values.append(np.nan)
+    
+    # محاسبه %D (SMA از %K)
+    k_array = np.array(k_values)
+    d_values = []
+    for i in range(len(k_array)):
+        if i < rsi_length + stoch_length + k_period + d_period - 3:
+            d_values.append(np.nan)
+        else:
+            window = k_array[i - d_period + 1:i + 1]
+            valid = window[~np.isnan(window)]
+            if len(valid) >= d_period:
+                d_values.append(np.mean(valid[-d_period:]))
+            else:
+                d_values.append(np.nan)
+    
+    if line == 'blue':
+        return k_values
+    else:
+        return d_values
+
+
+def macd(symbol, tf, fast=12, slow=26, signal=9):
+    """محاسبه MACD بدون pandas_ta - نسخه بهبود یافته"""
+    raw_data = candle(symbol, tf, max(slow, signal) * 3)
+    
+    # استخراج close prices
+    if hasattr(raw_data, 'obj'):
+        closes = raw_data.obj['close'].values
+    else:
+        closes = np.array([item['close'] for item in raw_data[:]])
+    
+    # حذف NaN
+    closes = closes[~np.isnan(closes)]
+    
+    def calculate_ema(data, period):
+        """محاسبه EMA"""
+        ema = np.zeros(len(data))
+        multiplier = 2 / (period + 1)
+        
+        # اولین EMA = SMA
+        ema[period-1] = np.mean(data[:period])
+        
+        # بقیه EMA ها
+        for i in range(period, len(data)):
+            ema[i] = (data[i] - ema[i-1]) * multiplier + ema[i-1]
+        
+        # NaN برای مقادیر اولیه
+        ema[:period-1] = np.nan
+        
+        return ema
+    
+    # محاسبه EMA های سریع و کند
+    ema_fast = calculate_ema(closes, fast)
+    ema_slow = calculate_ema(closes, slow)
+    
+    # MACD Line
+    macd_line = ema_fast - ema_slow
+    
+    # Signal Line
+    signal_line = calculate_ema(macd_line[~np.isnan(macd_line)], signal)
+    
+    # هماهنگ کردن طول آرایه‌ها
+    full_signal = np.full(len(macd_line), np.nan)
+    full_signal[len(macd_line) - len(signal_line):] = signal_line
+    
+    # Histogram
+    histogram = macd_line - full_signal
+    
+    return {
+        'macd': macd_line.tolist(),
+        'signal': full_signal.tolist(),
+        'histogram': histogram.tolist()
+    }
+
+
+def ut_bot(symbol, tf, key_value=3, atr_period=10, candle_type='ca'):
+    if candle_type == 'ca':
+        df = candle(symbol, tf, atr_period * 10).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf, atr_period * 10).obj.copy()
+    
+    # محاسبه ATR
+    atr_values = Atr(symbol, tf, atr_period, candle_type)
+    
+    closes = df['close'].values
+    nLoss = key_value * atr_values
+    
+    # محاسبه xATRTrailingStop
+    xATRTrailingStop = np.zeros(len(closes))
+    xATRTrailingStop[0] = closes[0]
+    
+    for i in range(1, len(closes)):
+        if np.isnan(atr_values[i]):
+            xATRTrailingStop[i] = xATRTrailingStop[i-1]
+            continue
+            
+        prev_stop = xATRTrailingStop[i-1]
+        
+        # محاسبه CCI برای تشخیص روند
+        # ساده‌سازی: از قیمت بسته استفاده می‌کنیم
+        if i < atr_period:
+            cci_val = 0
+        else:
+            window = closes[i-atr_period:i]
+            typical = window
+            sma_tp = np.mean(typical)
+            mean_dev = np.mean(np.abs(typical - sma_tp))
+            cci_val = (closes[i] - sma_tp) / (0.015 * mean_dev) if mean_dev != 0 else 0
+        
+        if cci_val >= 0:  # Uptrend
+            upT = closes[i] - nLoss[i]
+            if upT < prev_stop:
+                xATRTrailingStop[i] = prev_stop
+            else:
+                xATRTrailingStop[i] = upT
+        else:  # Downtrend
+            downT = closes[i] + nLoss[i]
+            if downT > prev_stop:
+                xATRTrailingStop[i] = prev_stop
+            else:
+                xATRTrailingStop[i] = downT
+    
+    # تولید سیگنال‌ها
+    signals = []
+    for i in range(len(closes)):
+        if np.isnan(atr_values[i]):
+            signals.append('No Signal')
+            continue
+            
+        # محاسبه EMA ساده
+        ema = closes[i]
+        
+        if i > 0:
+            prev_ema = closes[i-1]
+            prev_stop = xATRTrailingStop[i-1]
+            curr_stop = xATRTrailingStop[i]
+            
+            above = (prev_ema < prev_stop) and (ema > curr_stop)
+            below = (prev_ema > prev_stop) and (ema < curr_stop)
+            
+            if (closes[i] > curr_stop) and above:
+                signals.append('long')
+            elif (closes[i] < curr_stop) and below:
+                signals.append('short')
+            elif closes[i] > curr_stop:
+                signals.append('long')
+            else:
+                signals.append('short')
+        else:
+            signals.append('No Signal')
+    
+    return signals
+
+def lot_calculator(symbol: str, risk: int, open_price: float, stop_loss: float) -> float:
+    import math
+    account_balance = mt5.account_info().balance
+    amount_of_risk = account_balance * (risk / 100)
+    
+    price_distance = abs(stop_loss - open_price)
+    
+    base_symbol = symbol.replace('.', '').replace('_i', '')
+    
+    raw_lot_size = 0
+    
+    if 'XAU' in base_symbol:
+        raw_lot_size = amount_of_risk / (price_distance * 100)
+    
+    elif 'JPY' in base_symbol:
+        pip_size = 0.01
+        stop_pips = price_distance / pip_size
+        pip_value = (amount_of_risk / stop_pips) * stop_loss
+        raw_lot_size = pip_value / 1000
+    
+    elif 'BTC' in base_symbol:
+        pip_size = 1.00
+        stop_pips = price_distance / pip_size
+        raw_lot_size = amount_of_risk / stop_pips
+    
+    elif base_symbol == 'USDCAD':
+        pip_size = 0.0001
+        stop_pips = price_distance / pip_size
+        pip_value = (amount_of_risk / stop_pips) * stop_loss
+        raw_lot_size = pip_value / 10
+    
+    elif base_symbol in ['EURUSD', 'GBPUSD', 'USDCHF', 'AUDUSD', 'NZDUSD', 'EURGBP', 'EURJPY', 'GBPJPY']:
+        pip_size = 0.0001
+        stop_pips = price_distance / pip_size
+        pip_value = amount_of_risk / stop_pips
+        raw_lot_size = pip_value / 10
+    
+    else:
+        return 0.01
+    
+    lot_size = math.floor(raw_lot_size * 100) / 100.0
+    
+    if lot_size < 0.01:
+        lot_size = 0.01
+    
+    return lot_size
+
+
+
+def pnl_today() : 
+    def broker_now(h = 0 ) : 
+        custom_utc_offset = datetime.timedelta(hours=h)
+        custom_timezone = pytz.FixedOffset(custom_utc_offset.total_seconds() // 60)
+
+        return datetime.datetime.now(custom_timezone)
+
+
+    profit = 0
+
+    now = broker_now(get_broker_offset())
+    from_time = datetime.datetime(now.year , now.month , now.day , 0 , 0 , 0 , 0)
+    to_time =  from_time + datetime.timedelta(days=1)
+
+    history = mt5.history_deals_get(from_time ,to_time )
+
+    for position in history : 
+        profit += position.commission
+        profit += position.swap
+        profit += position.profit
+        profit += position.fee
+
+    
+    positions = mt5.positions_get()
+
+    for i in positions : 
+        position = i._asdict()
+        profit += position['swap']
+        profit += position['profit']
+
+
+    return round(profit , 2)
+
+
+
+
+def daily_draw_down_checker(Start_balance , daily_drow_down) : 
+    pnl = pnl_today()
+    if pnl < 0 : 
+        if (abs(pnl)) >= (Start_balance * (daily_drow_down / 100)) : 
+            return True
+        else : 
+            return False
+    else : 
+        return False
+
+
+
+
+def total_draw_down(total_bls = 5000 , full_drow_down = 12):
+    equity = mt5.account_info().equity
+    if equity - total_bls < 0 : 
+        if abs(equity - total_bls) >= (total_bls * (full_drow_down / 100)) : 
+            return True
+        else : 
+            return False
+    else : 
+        return False
+    
+    
+    
+
+def count_position_now(type , symbol):
+    positions = mt5.positions_get()
+    buy = 0
+    sell = 0
+    for position in positions :
+        if position.type == 0 and position.symbol == symbol :
+            buy += 1
+
+        if position.type == 1 and position.symbol == symbol :
+            sell += 1
+    if type == 'buy':
+        return buy
+    else:
+        return sell
+
+
+
+def risk_corrector(risk ,starting_balance , rr = 2 ,max_risk = 100) :
+    
+    total_trades = count_tp() + 1
+    
+    initial_risk_amount = starting_balance * (risk / 100)
+    target_total_profit = initial_risk_amount * rr * total_trades
+    
+    current_profit = profit_today()
+    profit_deficit = target_total_profit - current_profit
+    
+    if profit_deficit <= 0:
+        return risk
+    
+    adjusted_risk_amount = profit_deficit / rr
+    adjusted_risk_percentage = (adjusted_risk_amount / starting_balance) * 100
+
+    adjusted_risk_percentage = round(adjusted_risk_percentage, 2)
+    
+    adjusted_risk_percentage = max(adjusted_risk_percentage, risk)  
+    adjusted_risk_percentage = min(adjusted_risk_percentage, max_risk)  
+       
+    
+    return adjusted_risk_percentage
+
+
+
+def risk_corrector_comment(comment , risk ,starting_balance , rr = 2 ,max_risk = 100) :
+    
+    total_trades = count_org_tp_comment(comment) + 1
+    
+    initial_risk_amount = starting_balance * (risk / 100)
+    target_total_profit = initial_risk_amount * rr * total_trades
+    
+    current_profit = total_profit_today_with_comment(comment)
+    profit_deficit = target_total_profit - current_profit
+    
+    if profit_deficit <= 0:
+        return risk
+    
+    adjusted_risk_amount = profit_deficit / rr
+    adjusted_risk_percentage = (adjusted_risk_amount / starting_balance) * 100
+
+    adjusted_risk_percentage = round(adjusted_risk_percentage, 2)
+    
+    adjusted_risk_percentage = max(adjusted_risk_percentage, risk)  
+    adjusted_risk_percentage = min(adjusted_risk_percentage, max_risk)  
+       
+    
+    return adjusted_risk_percentage
+
+
+def total_position_comment(comment):
+    positions = mt5.positions_get()
+    total = 0
+    for position in positions :
+        if position.comment == comment :
+            total += 1
+
+    return total
+
+
+def count_sl_between_hours(comment, start_hour, end_hour):
+    mt5_now = datetime.datetime.now(datetime.timezone.utc)
+    today = mt5_now.date()
+    
+    broker_offset = get_broker_offset()
+    
+    start_hour_adjusted = (start_hour + broker_offset) % 24
+    start_day_offset = (start_hour + broker_offset) // 24
+    
+    end_hour_adjusted = (end_hour + broker_offset) % 24
+    end_day_offset = (end_hour + broker_offset) // 24
+    
+    start_time = datetime.datetime.combine(
+        today + datetime.timedelta(days=start_day_offset), 
+        datetime.time(hour=start_hour_adjusted)
+    ).replace(tzinfo=datetime.timezone.utc)
+    
+    end_time = datetime.datetime.combine(
+        today + datetime.timedelta(days=end_day_offset), 
+        datetime.time(hour=end_hour_adjusted)
+    ).replace(tzinfo=datetime.timezone.utc)
+    
+    deals = mt5.history_deals_get(start_time, end_time)
+    
+    if deals is None:
+        print("No deals found.")
+        return 0
+    
+    position_ids = set(
+        deal.position_id for deal in deals 
+        if deal.comment == comment and deal.type in (mt5.ORDER_TYPE_BUY, mt5.ORDER_TYPE_SELL)
+    )
+    
+    stop_count = sum(
+        1 for deal in deals 
+        if deal.position_id in position_ids and deal.profit < 0
+    )
+    
+    return stop_count
+
+
+
+def close_all_pending_orders_with_type(type = 'buy'):
+    positions = mt5.orders_get()
+    if positions is None:
+        pass
+
+    for position in positions:
+        if type == 'buy' and position.type == 2 :
+            p_ticket = position.ticket
+            remove_order(p_ticket)
+        if type == 'sell' and position.type == 3 :
+            p_ticket = position.ticket
+            remove_order(p_ticket) 
+
+
+
+
+#lines --------------
+
+def sma_rsi(symbol, tf, rsi_period=14, sma_period=14 , candle_type='ca'):
+    
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf)
+    else:
+        ohlc = heikin_ashi(symbol, tf)
+    candles = pd.DataFrame(ohlc[:], columns=['open', 'high', 'low', 'close'])
+
+    candles['rsi'] = ta.momentum.RSIIndicator(candles['close'], window=rsi_period).rsi()
+    
+    candles['sma_rsi'] = ta.trend.SMAIndicator(candles['rsi'], window=sma_period).sma_indicator()
+    
+    sma_rsi_list = candles['sma_rsi'].tolist()
+    
+    return sma_rsi_list
+
+
+def ema(symbol, tf , window , candle_type='ca'):
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf)
+    else:
+        ohlc = heikin_ashi(symbol, tf)
+
+    prices = pd.DataFrame(ohlc[:])
+    prices['ema'] = prices['close'].ewm(span = window).mean()
+    ema = prices['ema'].values.tolist()
+    return (ema)
+
+
+def sma(symbol, tf, window, candle_type='ca'):
+    
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf)
+    else:
+        ohlc = heikin_ashi(symbol, tf)
+
+    prices = pd.DataFrame(ohlc[:])
+    
+    prices['sma'] = ta.trend.SMAIndicator(prices['close'], window=window).sma_indicator()
+   
+    ma_values = prices['sma'].values.tolist()
+    return ma_values
+    
+
+def wma(symbol, tf, window, candle_type='ca'):
+
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf)
+    else:
+        ohlc = heikin_ashi(symbol, tf)
+
+    prices = pd.DataFrame(ohlc[:])
+    
+   
+    prices['wma'] = ta.trend.WMAIndicator(prices['close'], window=window).wma()
+   
+    ma_values = prices['wma'].values.tolist()
+    return ma_values
+
+
+def mfi(symbol ,tf , period = 14) :
+   
+    ohlc = candle(symbol, tf , period*5)
+   
+    candles = pd.DataFrame(ohlc[:]) 
+    candles['mfi'] = ta.volume.MFIIndicator(high=candles['high'], low=candles['low'], close=candles['close'], volume=candles['tick_volume'], window=period).money_flow_index()
+    mfi = candles['mfi'].tolist()
+    return mfi
+
+
+def cci(symbol, tf, period=20 , candle_type = 'ca'):
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, period * 10)
+    else:
+        ohlc = heikin_ashi(symbol, tf, period * 10)
+
+    
+    candles = pd.DataFrame(ohlc[:])
+    
+    candles['typical_price'] = (candles['high'] + candles['low'] + candles['close']) / 3
+    
+    candles['sma_tp'] = candles['typical_price'].rolling(window=period).mean()
+    
+    def calculate_mean_deviation(tp_series, sma_series, window):
+        deviations = []
+        for i in range(len(tp_series)):
+            if i < window - 1:
+                deviations.append(np.nan)
+            else:
+                tp_window = tp_series[i-window+1:i+1]
+                sma_value = sma_series.iloc[i]
+                
+                mean_dev = np.mean(np.abs(tp_window - sma_value))
+                deviations.append(mean_dev)
+        
+        return pd.Series(deviations, index=tp_series.index)
+    
+    candles['mean_dev'] = calculate_mean_deviation(
+        candles['typical_price'], 
+        candles['sma_tp'], 
+        period
+    )
+    
+    candles['cci'] = (candles['typical_price'] - candles['sma_tp']) / (0.015 * candles['mean_dev'])
+    
+    cci_values = candles['cci'].dropna().tolist()
+    return cci_values
+
+
+def smma(symbol , tf , period = 7 , candle_type = 'ca'):
+
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, period * 10)
+    else:
+        ohlc = heikin_ashi(symbol, tf, period * 10)
+
+    candles = ohlc[:]
+
+    smma = [np.nan] * (period - 1)
+    initial_smma = candles['close'][:period].mean()
+    smma.append(initial_smma)
+    
+    for price in candles['close'][period:]:
+        smma_value = (smma[-1] * (period - 1) + price) / period
+        smma.append(smma_value)
+    return smma
+
+
+def adx(symbol , tf, di_length=14, adx_smoothing=14 , candle_type = 'ca'):
+    if candle_type == 'ca':
+        df = candle(symbol, tf,).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf).obj.copy()
+
+    high = df['high']
+    low = df['low']
+    close = df['close']
+
+    up = high.diff()
+    down = -low.diff()
+
+    plus_dm = np.where((up > down) & (up > 0), up, 0)
+    minus_dm = np.where((down > up) & (down > 0), down, 0)
+
+    tr1 = high - low
+    tr2 = abs(high - close.shift())
+    tr3 = abs(low - close.shift())
+    true_range = np.maximum.reduce([tr1, tr2, tr3])
+
+    def rma(series, length):
+        alpha = 1 / length
+        return series.ewm(alpha=alpha, adjust=False).mean()
+
+    smoothed_tr = rma(pd.Series(true_range), di_length)
+    smoothed_plus_dm = rma(pd.Series(plus_dm), di_length)
+    smoothed_minus_dm = rma(pd.Series(minus_dm), di_length)
+
+    plus_di = 100 * smoothed_plus_dm / smoothed_tr
+    minus_di = 100 * smoothed_minus_dm / smoothed_tr
+
+    dx = 100 * abs(plus_di - minus_di) / (plus_di + minus_di).replace(0, np.nan)
+
+    adx = rma(dx, adx_smoothing)
+
+    return adx.tolist()
+
+
+def dema(symbol , tf , period = 9 , candle_type = 'ca'):
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, period * 5)
+    else:
+        ohlc = heikin_ashi(symbol, tf, period * 5)
+
+    candles = ohlc[:]
+
+    candles['ema1'] = candles['close'].ewm(span=period, adjust=False).mean()
+    candles['ema2'] = candles['ema1'].ewm(span=period, adjust=False).mean()
+    candles['dema'] = 2 * candles['ema1'] - candles['ema2']
+    dema = candles['dema'].tolist()
+
+    return dema
+
+
+def tema(symbol , tf , period = 14 , candle_type = 'ca') : 
+
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, period * 10)
+    else:
+        ohlc = heikin_ashi(symbol, tf, period * 10)
+
+    candles = ohlc[:]
+
+    candles['ema1'] = candles['close'].ewm(span=period, adjust=False).mean()
+    candles['ema2'] = candles['ema1'].ewm(span=period, adjust=False).mean()
+    candles['ema3'] = candles['ema2'].ewm(span=period, adjust=False).mean()
+    candles['tema'] = (3 * (candles['ema1'] - candles['ema2'])) + candles['ema3']
+    tema = candles['tema'].tolist()
+
+    return tema
+
+
+def cross_signal(series1, series2):
+    if series1[-1] > series2[-1] and series1[-2] > series2[-2] and series1[-3] <= series2[-3]:
+        return 'buy'
+    elif series1[-1] < series2[-1] and series1[-2] < series2[-2] and series1[-3] >= series2[-3]:
+        return 'sell'
+    else:
+        return 'hold'
+
+#------------channels
+
+def donchain_channel(symbol , tf ,line = 'middle' ,  period = 20 , candle_type = 'ca') : 
+
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, period * 2)
+    else:
+        ohlc = heikin_ashi(symbol, tf, period * 2)
+
+    candles = pd.DataFrame(ohlc[:])
+
+    candles['upper'] = candles['high'].rolling(window=period).max()
+    candles['lower'] = candles['low'].rolling(window=period).min()
+    candles['middle'] = (candles['upper'] + candles['lower']) / 2
+
+    upper = candles['upper'].shift(+1).tolist()
+    lower = candles['lower'].shift(+1).tolist()
+    middle = candles['middle'].shift(+1).tolist()
+
+    if line == 'upper' : 
+        return upper
+    
+    if line == 'lower' : 
+        return lower
+
+    if line == 'middle' : 
+        return middle
+
+
+def keltner_channels(symbol , tf ,line = 'mid' ,  period = 20 , atr = 10 , multiplier = 2 , candle_type = 'ca') : 
+
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf)
+    else:
+        ohlc = heikin_ashi(symbol, tf)
+
+    candles = pd.DataFrame(ohlc[:])
+
+    candles['EMA'] = candles['close'].ewm(span=period, adjust=False).mean()
+    candles['TR'] = np.maximum(candles['high'] - candles['low'], 
+                          np.maximum(abs(candles['high'] - candles['close'].shift(1)),
+                                     abs(candles['low'] - candles['close'].shift(1))))
+    candles['ATR'] = candles['TR'].rolling(window=atr).mean()
+    candles['Upper_Channel'] = (candles['EMA'] + (multiplier * candles['ATR'])).shift(1)
+    candles['Lower_Channel'] = (candles['EMA'] - (multiplier * candles['ATR'])).shift(1)
+
+    if line == "up" : 
+        return candles['Upper_Channel'].tolist()
+    
+    if line == 'mid' : 
+        return candles['EMA'].shift(1).tolist()
+    
+    if line == 'low' :
+        return candles['Lower_Channel'].tolist()
+
+
+def Bollinger_Band(symbol , tf, window = 20 , num_std_dev=2 , line = 'up' , candle_type = 'ca'):
+    
+    # line = 'up'  or 'down' , 'sma'
+    if candle_type == 'ca':
+
+        ohlc = candle(symbol , tf , limit=window) 
+    else:
+        ohlc = heikin_ashi(symbol , tf , limit=window) 
+    
+    
+    SMA = statistics.mean(item['low'] for item in ohlc)
+ 
+    SD = statistics.stdev(item['low'] for item in ohlc)
+   
+    UB = SMA + (num_std_dev * SD)
+   
+    LB = SMA - (num_std_dev * SD)
+    
+    if line == 'up' :
+        return UB
+    elif line == 'down':
+        return LB
+    else:
+        return SMA
+
+#--------------
+
+
+def rsi(symbol , tf , candle_type = 'ca'):
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf)
+    else:
+        ohlc = heikin_ashi(symbol, tf)
+    candles = pd.DataFrame(ohlc[:])
+    candles['rsi'] = ta.momentum.RSIIndicator(candles['close'], window=14).rsi()
+    rsi= candles['rsi'].tolist()
+    return rsi
+
+
+def sar(symbol, tf, start=0.02, increament=0.02, max_value=0.2 , candle_type = 'ca'):
+    if candle_type == 'ca':
+        df = candle(symbol, tf ).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf ).obj.copy()
+    high = df['high']
+    low = df['low']
+
+    length = len(high)
+    psar_values = [0.0] * length
+    trend = [0] * length
+    af = [0.0] * length
+    ep = [0.0] * length
+    
+    psar_values[0] = low[0]
+    trend[0] = 1
+    af[0] = start
+    ep[0] = high[0]
+    
+    for i in range(1, length):
+        if trend[i-1] == 1:
+            psar_values[i] = psar_values[i-1] + af[i-1] * (ep[i-1] - psar_values[i-1])
+            
+            if low[i] <= psar_values[i]:
+                trend[i] = -1
+                psar_values[i] = ep[i-1]
+                ep[i] = low[i]
+                af[i] = start
+            else:
+                trend[i] = 1
+                if high[i] > ep[i-1]:
+                    ep[i] = high[i]
+                    af[i] = min(af[i-1] + increament, max_value)
+                else:
+                    ep[i] = ep[i-1]
+                    af[i] = af[i-1]
+                
+                if i >= 2:
+                    psar_values[i] = min(psar_values[i], low[i-1], low[i-2])
+                elif i >= 1:
+                    psar_values[i] = min(psar_values[i], low[i-1])
+        
+        else:
+            psar_values[i] = psar_values[i-1] + af[i-1] * (ep[i-1] - psar_values[i-1])
+            
+            if high[i] >= psar_values[i]:
+                trend[i] = 1
+                psar_values[i] = ep[i-1]
+                ep[i] = high[i]
+                af[i] = start
+            else:
+                trend[i] = -1
+                if low[i] < ep[i-1]:
+                    ep[i] = low[i]
+                    af[i] = min(af[i-1] + increament, max_value)
+                else:
+                    ep[i] = ep[i-1]
+                    af[i] = af[i-1]
+                
+                if i >= 2:
+                    psar_values[i] = max(psar_values[i], high[i-1], high[i-2])
+                elif i >= 1:
+                    psar_values[i] = max(psar_values[i], high[i-1])
+    
+    return psar_values
+
+
+def sar_signal(symbol, tf, start=0.02, increament=0.02, max_value=0.2 , candle_type = 'ca'):
+    sar_values = sar(symbol, tf, start, increament, max_value, candle_type)
+    candles = candle(symbol , tf , 5)
+    if candles[-2]['open'] > sar_values[-2] and candles[-1]['close'] < sar_values[-1] :
+        return 'sell'
+    elif candles[-2]['open'] < sar_values[-2] and candles[-1]['close'] > sar_values[-1] :
+        return 'buy'
+    else:
+        return False
+
+
+def swing(symbol , tf , swing = 'high', window = 5 , lookback = 250)  : 
+
+    ohlc = candle(symbol , tf ,lookback)
+
+    candles = pd.DataFrame(ohlc[:])
+
+
+    high_rolling_max = candles['high'].rolling(window=window, center=True).max()
+    low_rolling_min = candles['low'].rolling(window=window, center=True).min()
+
+    candles['swing_high'] = candles['high'][(candles['high'] == high_rolling_max) & (candles['high'].shift(window) < candles['high']) & (candles['high'].shift(-window) < candles['high'])]
+    candles['swing_low'] = candles['low'][(candles['low'] == low_rolling_min) & (candles['low'].shift(window) > candles['low']) & (candles['low'].shift(-window) > candles['low'])]
+    
+    untouched_swing_highs = []
+    untouched_swing_lows = []
+    
+    for i in range(len(candles)):
+        if pd.notna(candles['swing_high'].iloc[i]):
+            swing_high_touched = any(candles['high'].iloc[i+1:].ge(candles['swing_high'].iloc[i]))
+            if not swing_high_touched:
+                untouched_swing_highs.append(candles['swing_high'].iloc[i])
+        
+        if pd.notna(candles['swing_low'].iloc[i]):
+            swing_low_touched = any(candles['low'].iloc[i+1:].le(candles['swing_low'].iloc[i]))
+            if not swing_low_touched:
+                untouched_swing_lows.append( candles['swing_low'].iloc[i])
+    
+    if swing == "high" : 
+        return untouched_swing_highs
+
+    if swing == "low" : 
+        return untouched_swing_lows
+    
+
+
+def line(symbol, upOrdown):
+
+    candles = candle( symbol ,'7d' , 5)
+    leg = (candles[-2]['high'] - candles[-2]['low']) / 8
+    candle_color = check_candle(symbol , '7d' , -1)
+    lines = []
+
+    if candle_color == 'long':
+        num1 = candles[-1]['low']
+        lines.append(candles[-1]['low'])
+        for _ in range(50):
+            num1 += leg
+            lines.append(num1)
+    else:
+        num1 = candles[-1]['high']
+        lines.append(candles[-1]['high'])
+        for _ in range(50):
+            num1 -= leg
+            lines.append(num1)
+
+    x = []
+    if upOrdown == 'up':
+        price = mt5.symbol_info_tick(symbol).bid
+        for i in lines:
+            if i > price:
+                x.append(i)
+
+        if len(x) == 0:
+            return False
+        else:
+            return min(x)
+    else:
+        price = mt5.symbol_info_tick(symbol).ask
+        for i in lines:
+            if i < price:
+                x.append(i)
+
+        if len(x) == 0:
+            return False
+        else:
+            return max(x)
+
+
+def nadaraya_watson(symbol , tf, h=8.0, mult=3.0, src_col='close', candle_type = 'ca'):
+    if candle_type == 'ca':
+        df = candle(symbol, tf)
+    else:
+        df = heikin_ashi(symbol, tf)
+
+    data = df.obj.copy()
+    def gaussian_weight(x, h):
+        return np.exp(- (x ** 2) / (2 * h ** 2))
+
+    src = data[src_col].values
+    n = len(src)
+    upper = np.full(n, np.nan)
+    lower = np.full(n, np.nan)
+    center = np.full(n, np.nan)
+    cross_up = np.full(n, False)
+    cross_down = np.full(n, False)
+
+    
+    nwe_vals = np.full(n, np.nan)
+    start_idx = max(0, n - 500)
+    sae_total = 0.0
+    count = 0
+
+    for i in range(start_idx, n):
+        sum_w = 0.0
+        sum_wx = 0.0
+        for j in range(start_idx, n):
+            w = gaussian_weight(i - j, h)
+            sum_w += w
+            sum_wx += src[j] * w
+        if sum_w != 0:
+            y = sum_wx / sum_w
+            nwe_vals[i] = y
+            sae_total += abs(src[i] - y)
+            count += 1
+
+        sae = (sae_total / count) * mult if count > 0 else 0.0
+
+        for i in range(start_idx, n):
+            center[i] = nwe_vals[i]
+            if not np.isnan(center[i]):
+                upper[i] = center[i] + sae
+                lower[i] = center[i] - sae
+
+    last_cross_up = -10
+    last_cross_down = -10
+    min_gap = 1
+
+    for i in range(1, n):
+        if not np.isnan(lower[i]) and src[i - 1] < lower[i - 1] and src[i] > lower[i]:
+            if i - last_cross_up > min_gap:
+                cross_up[i] = True
+                last_cross_up = i
+
+        if not np.isnan(upper[i]) and src[i - 1] > upper[i - 1] and src[i] < upper[i]:
+            if i - last_cross_down > min_gap:
+                cross_down[i] = True
+                last_cross_down = i
+
+    return {
+        'center': center,
+        'upper': upper,
+        'lower': lower,
+        'cross_up': cross_up,
+        'cross_down': cross_down
+    }
+
+
+
+def time_high_low(symbol, start_hour_tv, start_minute_tv, timeframe_str, num_candles):
+    
+   
+    TV_OFFSET_HOURS = 3 
+    
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+
+    start_time_naive = datetime.datetime(
+        today.year, today.month, today.day, 
+        start_hour_tv, start_minute_tv, 0, 
+        tzinfo=datetime.timezone.utc
+    )
+
+    start_time_utc = start_time_naive + datetime.timedelta(hours=TV_OFFSET_HOURS)
+    
+    
+    def parse_timeframe(timeframe_str):
+        tf_map = {
+            '1m': (mt5.TIMEFRAME_M1, 1), '3m': (mt5.TIMEFRAME_M3, 3), 
+            '5m': (mt5.TIMEFRAME_M5, 5), '15m': (mt5.TIMEFRAME_M15, 15),
+            '30m': (mt5.TIMEFRAME_M30, 30), '1h': (mt5.TIMEFRAME_H1, 60),
+            '4h': (mt5.TIMEFRAME_H4, 240), '1d': (mt5.TIMEFRAME_D1, 1440),
+            '1w': (mt5.TIMEFRAME_W1, 10080), '1mn': (mt5.TIMEFRAME_MN1, 43200)
+        }
+        return tf_map.get(timeframe_str.lower(), (None, None))
+
+    timeframe, timeframe_minutes = parse_timeframe(timeframe_str)
+    
+    end_time_utc = start_time_utc + datetime.timedelta(minutes=timeframe_minutes * num_candles)
+
+    rates = mt5.copy_rates_range(symbol, timeframe, start_time_utc, end_time_utc)
+
+    data = pd.DataFrame(rates)
+    data['time'] = pd.to_datetime(data['time'], unit='s', utc=True) 
+    data = data.sort_values(by='time')
+
+    selected_candles = data.head(num_candles)
+
+    highest_point = selected_candles['high'].max()
+    lowest_point = selected_candles['low'].min()
+
+    return {
+        'high': highest_point,
+        'low': lowest_point
+    }
+
+
+def supertrend(symbol , tf, atr_period=10, multiplier=3.0 , candle_type = 'ha'):
+    if candle_type == 'ca':
+        df = candle(symbol, tf).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf).obj.copy()
+    def rma(series, length):
+        result = [np.nan] * len(series)
+        for i in range(len(series)):
+            if i == 0:
+                result[i] = series.iloc[i]
+            else:
+                result[i] = (result[i-1] * (length - 1) + series.iloc[i]) / length
+        return pd.Series(result, index=series.index)
+
+    df = df.copy()
+    change_atr_method=True
+    hl2 = (df['high'] + df['low']) / 2
+
+    tr0 = df['high'] - df['low']
+    tr1 = abs(df['high'] - df['close'].shift(1))
+    tr2 = abs(df['low'] - df['close'].shift(1))
+    tr = pd.concat([tr0, tr1, tr2], axis=1).max(axis=1)
+    atr = rma(tr, atr_period) if change_atr_method else tr.rolling(atr_period).mean()
+
+    up_list = []
+    dn_list = []
+    trend_list = []
+    supertrend_list = []
+    position_list = []
+    signal_list = []
+
+    prev_up = 0
+    prev_dn = 0
+    prev_trend = 1
+
+    for i in range(len(df)):
+        if np.isnan(atr.iloc[i]):
+            up_list.append(np.nan)
+            dn_list.append(np.nan)
+            trend_list.append(prev_trend)
+            supertrend_list.append(np.nan)
+            position_list.append(None)
+            signal_list.append(None)
+            continue
+
+        up = hl2.iloc[i] - multiplier * atr.iloc[i]
+        dn = hl2.iloc[i] + multiplier * atr.iloc[i]
+
+        if i > 0:
+            if df['close'].iloc[i - 1] > prev_up:
+                up = max(up, prev_up)
+        prev_up = up
+
+        if i > 0:
+            if df['close'].iloc[i - 1] < prev_dn:
+                dn = min(dn, prev_dn)
+        prev_dn = dn
+
+        if prev_trend == -1 and df['close'].iloc[i] > prev_dn:
+            curr_trend = 1
+        elif prev_trend == 1 and df['close'].iloc[i] < prev_up:
+            curr_trend = -1
+        else:
+            curr_trend = prev_trend
+
+        prev_trend = curr_trend
+        trend_list.append(curr_trend)
+
+        supertrend = up if curr_trend == 1 else dn
+        supertrend_list.append(supertrend)
+
+        position = 'long' if curr_trend == 1 else 'short'
+        position_list.append(position)
+
+        if i == 0:
+            signal = None
+        elif trend_list[i] == 1 and trend_list[i-1] == -1:
+            signal = 'buy'
+        elif trend_list[i] == -1 and trend_list[i-1] == 1:
+            signal = 'sell'
+        else:
+            signal = 'hold'
+        signal_list.append(signal)
+
+    return {
+        'value': supertrend_list,
+        'position': position_list,
+        'signal': signal_list
+    }
+
+  
+def trend_alert(symbol, high_tf, low_tf):
+        
+    def candle_index(smaller_tf: str, larger_tf: str, candle_offset: int):
+
+        timeframe_mapping = {
+        "1m": 1,
+        "3m": 3,
+        "5m": 5,
+        "15m": 15,
+        "30m": 30,
+        "90m" : 90,
+        "1h": 60,
+        "2h": 120,
+        "4h": 240,
+        "1d": 1440,
+        "1w": 10080
+        }
+
+        def get_forex_open_time():
+            
+            now = datetime.datetime.now(datetime.timezone.utc)
+            forex_open = now.replace(hour=22, minute=0, second=0, microsecond=0)
+            if now < forex_open:
+                forex_open -= datetime.timedelta(days=1)
+            return forex_open
+        
+        smaller_tf = timeframe_mapping[smaller_tf]
+        larger_tf = timeframe_mapping[larger_tf]
+        
+        forex_open = get_forex_open_time()
+        now = datetime.datetime.now(datetime.timezone.utc)
+        
+        elapsed_time = now - forex_open
+        small_tf_candles = int(elapsed_time.total_seconds() // (smaller_tf * 60))
+        large_tf_candles = int(elapsed_time.total_seconds() // (larger_tf * 60))
+        
+        if candle_offset < 0:
+            target_small_candle = small_tf_candles + candle_offset
+        else:
+            target_small_candle = candle_offset
+        
+        target_large_candle = target_small_candle // (larger_tf // smaller_tf)
+        
+        if candle_offset < 0:
+            target_large_candle = target_large_candle - large_tf_candles - 1
+        
+        return target_large_candle
+
+  
+    high_tf_df = heikin_ashi(symbol ,high_tf , 100 ).obj.copy()
+    low_tf_df =  heikin_ashi(symbol ,low_tf , 100 ).obj.copy()
+
+    def ema(df, period):
+        return df['close'].ewm(span=period, adjust=False).mean()
+
+    ema_values = ema(low_tf_df, 20)
+    signals = []
+
+    for i in range(1,100) :
+
+        delta = ema_values.diff().iloc[-i]
+        hi_index = candle_index(low_tf , high_tf , -i)
+
+        if (high_tf_df.iloc[hi_index]['open'] < high_tf_df.iloc[hi_index]['close'] and
+            low_tf_df.iloc[-i]['open'] < low_tf_df.iloc[-i]['close'] and
+            low_tf_df.iloc[-i]['close'] > ema_values.iloc[-i] and
+            delta > 0):
+            signals.append('long')
+        elif (high_tf_df.iloc[hi_index]['open'] > high_tf_df.iloc[hi_index]['close'] and
+            low_tf_df.iloc[-i]['open'] > low_tf_df.iloc[-i]['close'] and
+            low_tf_df.iloc[-i]['close'] < ema_values.iloc[-i] and
+            delta < 0):
+            signals.append('short')
+        else:
+            signals.append('neutral')
+
+    return signals[::-1]
+
+
+def ssl_hybrid(symbol, tf,candle_type = 'ca' ,baseline_type="HMA", baseline_length=60,ssl2_type="JMA", ssl2_length=5,exit_type="HMA", exit_length=15,atr_period=14, atr_mult=1.0, atr_smoothing="WMA",risk_lookback=100, risk_sensitivity=2):
+
+    if candle_type == 'ca':
+        df = candle(symbol, tf, 500).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf, 500).obj.copy()
+    def ma(ma_type, series, length, jurik_phase=3, jurik_power=1):
+        if ma_type == "SMA":
+            return series.rolling(length).mean()
+        elif ma_type == "EMA":
+            return series.ewm(span=length, adjust=False).mean()
+        elif ma_type == "WMA":
+            weights = np.arange(1, length+1)
+            return series.rolling(length).apply(lambda x: np.dot(x, weights)/weights.sum(), raw=True)
+        elif ma_type == "DEMA":
+            e = series.ewm(span=length, adjust=False).mean()
+            return 2*e - e.ewm(span=length, adjust=False).mean()
+        elif ma_type == "TEMA":
+            e1 = series.ewm(span=length, adjust=False).mean()
+            e2 = e1.ewm(span=length, adjust=False).mean()
+            e3 = e2.ewm(span=length, adjust=False).mean()
+            return 3*(e1 - e2) + e3
+        elif ma_type == "HMA":
+            half = ma("WMA", series, int(length/2))
+            full = ma("WMA", series, length)
+            raw = 2*half - full
+            return ma("WMA", raw, int(np.sqrt(length)))
+        elif ma_type == "McGinley":
+            mg = series.copy()
+            for i in range(1, len(series)):
+                mg.iloc[i] = mg.iloc[i-1] + (series.iloc[i] - mg.iloc[i-1]) / (length * ((series.iloc[i]/mg.iloc[i-1])**4))
+            return mg
+        elif ma_type == "JMA":
+            phase_ratio = 0.5 if jurik_phase < -100 else 2.5 if jurik_phase > 100 else jurik_phase/100 + 1.5
+            beta = 0.45*(length-1)/(0.45*(length-1)+2)
+            alpha = beta**jurik_power
+            jma = pd.Series(index=series.index, dtype=float)
+            e0 = pd.Series(index=series.index, dtype=float)
+            e1 = pd.Series(index=series.index, dtype=float)
+            e2 = pd.Series(index=series.index, dtype=float)
+            for i in range(len(series)):
+                if i == 0:
+                    e0.iloc[i] = series.iloc[i]
+                    e1.iloc[i] = 0
+                    e2.iloc[i] = 0
+                    jma.iloc[i] = series.iloc[i]
+                else:
+                    e0.iloc[i] = (1-alpha)*series.iloc[i] + alpha*e0.iloc[i-1]
+                    e1.iloc[i] = (series.iloc[i]-e0.iloc[i])*(1-beta) + beta*e1.iloc[i-1]
+                    e2.iloc[i] = (e0.iloc[i] + phase_ratio*e1.iloc[i] - jma.iloc[i-1])*(1-alpha)**2 + (alpha**2)*e2.iloc[i-1]
+                    jma.iloc[i] = e2.iloc[i] + jma.iloc[i-1]
+            return jma
+        else:
+            return series
+
+    def rma(series, length):
+        alpha = 1/length
+        r = series.copy()
+        for i in range(1, len(series)):
+            r.iloc[i] = alpha*series.iloc[i] + (1-alpha)*r.iloc[i-1]
+        return r
+
+    tr = np.maximum(df['high'] - df['low'], 
+                    np.maximum(abs(df['high'] - df['close'].shift(1)), 
+                               abs(df['low'] - df['close'].shift(1))))
+    if atr_smoothing == "RMA":
+        df['atr'] = rma(tr, atr_period)
+    elif atr_smoothing == "SMA":
+        df['atr'] = tr.rolling(atr_period).mean()
+    elif atr_smoothing == "EMA":
+        df['atr'] = tr.ewm(span=atr_period, adjust=False).mean()
+    else:
+        df['atr'] = ma("WMA", tr, atr_period)
+
+    df['atr+'] = df['close'] + atr_mult*df['atr']
+    df['atr-'] = df['close'] - atr_mult*df['atr']
+
+    df['baseline'] = ma(baseline_type, df['close'], baseline_length)
+    rangema = ma("EMA", tr, baseline_length)
+    df['upperk'] = df['baseline'] + rangema*0.2
+    df['lowerk'] = df['baseline'] - rangema*0.2
+
+    emaHigh = ma(baseline_type, df['high'], baseline_length)
+    emaLow = ma(baseline_type, df['low'], baseline_length)
+    Hlv = np.zeros(len(df))
+    for i in range(1, len(df)):
+        if df['close'].iloc[i] > emaHigh.iloc[i]:
+            Hlv[i] = 1
+        elif df['close'].iloc[i] < emaLow.iloc[i]:
+            Hlv[i] = -1
+        else:
+            Hlv[i] = Hlv[i-1]
+    df['ssl1'] = np.where(Hlv < 0, emaHigh, emaLow)
+
+    maHigh = ma(ssl2_type, df['high'], ssl2_length)
+    maLow  = ma(ssl2_type, df['low'], ssl2_length)
+    Hlv2 = np.zeros(len(df))
+    for i in range(1, len(df)):
+        if df['close'].iloc[i] > maHigh.iloc[i]:
+            Hlv2[i] = 1
+        elif df['close'].iloc[i] < maLow.iloc[i]:
+            Hlv2[i] = -1
+        else:
+            Hlv2[i] = Hlv2[i-1]
+    df['ssl2'] = np.where(Hlv2 < 0, maHigh, maLow)
+
+    # --- Exit line ---
+    ExitHigh = ma(exit_type, df['high'], exit_length)
+    ExitLow  = ma(exit_type, df['low'], exit_length)
+    Hlv3 = np.zeros(len(df))
+    for i in range(1, len(df)):
+        if df['close'].iloc[i] > ExitHigh.iloc[i]:
+            Hlv3[i] = 1
+        elif df['close'].iloc[i] < ExitLow.iloc[i]:
+            Hlv3[i] = -1
+        else:
+            Hlv3[i] = Hlv3[i-1]
+    df['sslExit'] = np.where(Hlv3 < 0, ExitHigh, ExitLow)
+
+    atr_percentile = df['atr'].rank(pct=True)*100
+    adjusted = (atr_percentile/100)**risk_sensitivity * 100
+    risk_level = np.where(adjusted > 75, "High", np.where(adjusted < 25, "Low", "Normal"))
+    distance_from_baseline = abs(df['close'] - df['baseline'])/df['atr']
+    entry_distance = np.where(distance_from_baseline < 1, "Near",
+                              np.where(distance_from_baseline < 2, "Extended", "Far"))
+
+    bullish_color = "blue"
+    bearish_color = "red"
+    neutral_color = "gray"
+
+    df['baseline_color'] = np.where(
+        df['close'] > df['upperk'], bullish_color,
+        np.where(df['close'] < df['lowerk'], bearish_color, neutral_color)
+    )
+    df['ssl1_color'] = np.where(
+        df['close'] > df['ssl1'], bullish_color,
+        np.where(df['close'] < df['ssl1'], bearish_color, neutral_color)
+    )
+    df['ssl2_color'] = np.where(
+        df['close'] > df['ssl2'], bullish_color,
+        np.where(df['close'] < df['ssl2'], bearish_color, neutral_color)
+    )
+    df['exit_color'] = np.where(
+        df['close'] > df['sslExit'], bullish_color,
+        np.where(df['close'] < df['sslExit'], bearish_color, neutral_color)
+    )
+
+    return {
+        "atr+": df['atr+'].tolist(),
+        "atr-": df['atr-'].tolist(),
+        "baseline": df['baseline'].tolist(),
+        "baseline_color": df['baseline_color'].tolist(),
+        "ssl1": df['ssl1'].tolist(),
+        "ssl1_color": df['ssl1_color'].tolist(),
+        "ssl2": df['ssl2'].tolist(),
+        "ssl2_color": df['ssl2_color'].tolist(),
+        "sslExit": df['sslExit'].tolist(),
+        "exit_color": df['exit_color'].tolist(),
+        "upperk": df['upperk'].tolist(),
+        "lowerk": df['lowerk'].tolist(),
+        "risk_level": risk_level.tolist(),
+        "entry_distance": entry_distance.tolist(),
+        "atr_percentile": atr_percentile.tolist()
+    }
+
+
+
+def ichimoku(symbol, tf, conversion_line=9, base_line=26, lagging_span=26, leading_b_period=52 , candle_type = 'ca'):
+    if candle_type == 'ca':
+        df = candle(symbol, tf, 500).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf, 500).obj.copy()
+    
+
+    def kijun_sen(data, period):
+        high = data['high']
+        low = data['low']
+        return (high.rolling(window=period).max() + low.rolling(window=period).min()) / 2
+
+    tenkan_sen = kijun_sen(df, conversion_line)
+    kijun_sen_line = kijun_sen(df, base_line)
+    leading_span_a = (tenkan_sen + kijun_sen_line) / 2
+    leading_span_b = kijun_sen(df, leading_b_period)
+    lagging = df['close'].shift(-lagging_span)
+    
+    upper_kumo = leading_span_a.combine(leading_span_b, max)
+    lower_kumo = leading_span_a.combine(leading_span_b, min)
+
+    cloud_color = [
+        "green" if a > b else "red"
+        for a, b in zip(leading_span_a.fillna(0), leading_span_b.fillna(0))
+    ]
+
+    return {
+        'conversion_line': tenkan_sen.tolist(),
+        'baseline': kijun_sen_line.tolist(),
+        'leading_span_a': leading_span_a.tolist(),
+        'leading_span_b': leading_span_b.tolist(),
+        'lagging_span': lagging.tolist(),
+        'upper_kumo': upper_kumo.tolist(),
+        'lower_kumo': lower_kumo.tolist(),
+        'cloud': cloud_color
+    }
+
+
+def kalman_trend_levels(symbol, tf, short_len=50, long_len=150):
+    
+    ha_data = heikin_ashi(symbol, tf, max(short_len, long_len) * 2).obj.copy()
+    
+    def kalman_filter(src, length, R=0.01, Q=0.1):
+        estimate = src.copy()
+        error_est = np.ones(len(src))
+        error_meas = R * length
+        
+        for i in range(1, len(src)):
+            prediction = estimate[i-1]
+            
+            kalman_gain = error_est[i-1] / (error_est[i-1] + error_meas)
+            
+            estimate[i] = prediction + kalman_gain * (src[i] - prediction)
+            
+            error_est[i] = (1 - kalman_gain) * error_est[i-1] + Q/length
+            
+        return estimate
+    
+    closes = ha_data['close'].values
+    short_kalman = kalman_filter(closes, short_len)
+    long_kalman = kalman_filter(closes, long_len)
+    
+    return {
+        'short_kalman': short_kalman.tolist(),
+        'long_kalman': long_kalman.tolist(),
+        'trend': ['long' if s > l else 'short' for s,l in zip(short_kalman, long_kalman)]
+    }
+    
+
+def half_trend(symbol, tf, amplitude=2, channel_deviation=2, candle_type='ca'):
+    
+    if candle_type == 'ca':
+        df = candle(symbol, tf, amplitude * 20).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf, amplitude * 20).obj.copy()
+    
+   
+    df['high_price'] = df['high'].rolling(window=amplitude).max()
+    df['low_price'] = df['low'].rolling(window=amplitude).min()
+
+    df['TR'] = np.maximum(
+        df['high'] - df['low'],
+        np.maximum(
+            (df['high'] - df['close'].shift(1)).abs(),
+            (df['low'] - df['close'].shift(1)).abs()
+        )
+    )
+
+    df['ATR'] = df['TR'].rolling(window=100).mean() / 2
+    df['Dev'] = channel_deviation * df['ATR']
+
+    df['high_ma'] = df['high'].rolling(window=amplitude).mean()
+    df['low_ma'] = df['low'].rolling(window=amplitude).mean()
+
+    df['trend'] = np.nan
+    df['next_trend'] = np.nan
+    df['max_low_price'] = np.nan
+    df['min_high_price'] = np.nan
+    df['up'] = np.nan
+    df['down'] = np.nan
+    df['HalfTrend'] = np.nan
+
+    trend = 0
+    next_trend = 0
+    
+ 
+    max_low_price = df['low'].iloc[0]
+    min_high_price = df['high'].iloc[0]
+    up = 0.0
+    down = 0.0
+
+    for i in range(len(df)):
+        current_high = df['high'].iloc[i]
+        current_low = df['low'].iloc[i]
+        current_close = df['close'].iloc[i]
+        
+        prev_low = df['low'].iloc[i-1] if i > 0 else df['low'].iloc[0]
+        prev_high = df['high'].iloc[i-1] if i > 0 else df['high'].iloc[0]
+
+        high_price = df['high_price'].iloc[i]
+        low_price = df['low_price'].iloc[i]
+        high_ma = df['high_ma'].iloc[i]
+        low_ma = df['low_ma'].iloc[i]
+        atr = df['ATR'].iloc[i]
+        dev = df['Dev'].iloc[i]
+
+        if next_trend == 1:
+            max_low_price = max(low_price, max_low_price)
+            if high_ma < max_low_price and current_close < prev_low:
+                trend = 1
+                next_trend = 0
+                min_high_price = high_price
+        else:
+            min_high_price = min(high_price, min_high_price)
+            if low_ma > min_high_price and current_close > prev_high:
+                trend = 0
+                next_trend = 1
+                max_low_price = low_price
+
+        df.at[i, 'trend'] = trend
+        df.at[i, 'next_trend'] = next_trend
+        df.at[i, 'max_low_price'] = max_low_price
+        df.at[i, 'min_high_price'] = min_high_price
+
+        if trend == 0:
+            if i > 0 and df['trend'].iloc[i-1] != 0:
+                up = df['down'].iloc[i-1]
+            else:
+                up = df['up'].iloc[i-1] if i > 0 and not np.isnan(df['up'].iloc[i-1]) else max_low_price
+                up = max(up, max_low_price)
+            df.at[i, 'up'] = up
+            df.at[i, 'HalfTrend'] = up
+        else:
+            if i > 0 and df['trend'].iloc[i-1] != 1:
+                down = df['up'].iloc[i-1]
+            else:
+                down = df['down'].iloc[i-1] if i > 0 and not np.isnan(df['down'].iloc[i-1]) else min_high_price
+                down = min(down, min_high_price)
+            df.at[i, 'down'] = down
+            df.at[i, 'HalfTrend'] = down
+
+    
+    df['buy_signal'] = (df['trend'] == 0) & (df['trend'].shift(1) == 1)
+    df['sell_signal'] = (df['trend'] == 1) & (df['trend'].shift(1) == 0)
+
+    positions = ['long' if trend == 0 else 'short' for trend in df['trend']]
+    return positions
+
+
+def ravand(symbol , tf):
+    first = trend_alert(symbol , '1h' , tf)[-1]
+    sec = heikin_ashi(symbol , '18m' , 3)[-1]
+    if sec['close'] > sec['open'] and first == 'long':
+        return 'long'
+    elif sec['close'] < sec['open'] and first == 'short':
+        return 'short'
+    else:
+        return False
+    
+
+def Trend_change_signal(trend):
+    if trend[-2] == 'long' and trend[-3] == 'short' :
+        return 'buy'
+    elif trend[-2] == 'short' and trend[-3] == 'long' :
+        return 'sell'
+    else:
+        return 'hold'
+
+
+def fibo(high , low, trend = 'up') -> dict:
+    
+    levels = [0.0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0]
+    precision = 2
+
+    t = str(trend).strip().lower()
+   
+    span = abs(high - low)
+    level_prices = {}
+    for lvl in levels:
+        key = str(int(round(lvl * 1000)))
+        price = (high - span * lvl) if t == 'up' else (low + span * lvl)
+        level_prices[key] = round(price, precision)
+
+    return level_prices
+
+
+def tokyo_vol(symbol):
+
+    range = time_high_low(symbol, 0, 0, '1h' , 8)
+
+    return range['high'] - range['low']
+
+
+def london_vol(symbol):
+
+    range = time_high_low(symbol, 7, 0, '1h' , 8)
+
+    return range['high'] - range['low']
+
+
+def winRate(symbol , tf , type ='buy'):
+    win = 50
+    if check_time(8,15)  :
+        win += 20
+    else:
+        win -= 20
+
+    if macd(symbol , tf , 25 , 40)['histogram'][-1] > 0 :
+        if type == 'buy':
+            win += 10
+
+    else :
+        if type == 'sell':
+            win += 10
+
+    if supertrend(symbol , tf ,10 , 2 , 'ha')['position'][-1] == 'long':
+        if type == 'buy':
+            win += 10
+
+    else :
+        if type == 'sell':
+            win += 10
+
+    if check_candle(symbol , '18m' , -1 , 'ha') == 'long':
+        if type == 'buy':
+            win += 5
+
+    else :
+        if type == 'sell':
+            win += 5
+    if rsi(symbol , tf )[-1] > 70 and type == 'buy':
+        win -= 10
+    if rsi(symbol , tf )[-1] < 30 and type == 'sell':
+        win -= 10
+    if win < 10 :
+        return 10
+    elif win > 90 :
+        return 90
+    else:
+        return win
+
+
+def smartTrend(symbol , tf):
+    if check_candle(symbol , '18m' , -1 , 'ha') == 'long' or winRate(symbol , tf , 'buy') > 70:
+        return 'long'
+    elif check_candle(symbol , '18m' , -1 , 'ha') == 'short' or winRate(symbol , tf , 'sell') > 70:
+        return 'short'
+    else:
+        False
+
+
+def zigzag(symbol, tf, depth=12, deviation=5, backstep=3):
+    
+    df_result = candle(symbol, tf, limit=300)
+    
+    if hasattr(df_result, '__call__'):
+        df = df_result[:] 
+    else:
+        df = df_result
+    
+    high = df['high'].tolist()
+    low = df['low'].tolist()
+    rates_total = len(high)
+    
+    symbol_info = mt5.symbol_info(symbol)
+    point = symbol_info.point if symbol_info else 0.0001
+    
+    zigzag_peaks = [0.0] * rates_total
+    zigzag_bottoms = [0.0] * rates_total
+    high_map = [0.0] * rates_total
+    low_map = [0.0] * rates_total
+    
+    last_high, last_low = 0.0, 0.0
+    last_high_pos, last_low_pos = 0, 0
+    extreme_search = 0
+    start = depth - 1
+    
+    for shift in range(start, rates_total):
+        val_low = min(low[shift - depth + 1:shift + 1])
+        if val_low != last_low:
+            last_low = val_low
+            if (low[shift] - val_low) <= (deviation * point):
+                for back in range(backstep, 0, -1):
+                    if shift - back >= 0 and low_map[shift - back] > val_low:
+                        low_map[shift - back] = 0.0
+                low_map[shift] = val_low if low[shift] == val_low else 0.0
+        
+        val_high = max(high[shift - depth + 1:shift + 1])
+        if val_high != last_high:
+            last_high = val_high
+            if (val_high - high[shift]) <= (deviation * point):
+                for back in range(backstep, 0, -1):
+                    if shift - back >= 0 and high_map[shift - back] < val_high:
+                        high_map[shift - back] = 0.0
+                high_map[shift] = val_high if high[shift] == val_high else 0.0
+    
+    for shift in range(start, rates_total):
+        if extreme_search == 0:
+            if high_map[shift] != 0:
+                last_high, last_high_pos, extreme_search = high[shift], shift, -1
+                zigzag_peaks[shift] = last_high
+            elif low_map[shift] != 0:
+                last_low, last_low_pos, extreme_search = low[shift], shift, 1
+                zigzag_bottoms[shift] = last_low
+        elif extreme_search == 1:
+            if low_map[shift] != 0 and low_map[shift] < last_low and high_map[shift] == 0:
+                zigzag_bottoms[last_low_pos] = 0.0
+                last_low_pos, last_low = shift, low_map[shift]
+                zigzag_bottoms[shift] = last_low
+            if high_map[shift] != 0 and low_map[shift] == 0:
+                last_high, last_high_pos, extreme_search = high_map[shift], shift, -1
+                zigzag_peaks[shift] = last_high
+        elif extreme_search == -1:
+            if high_map[shift] != 0 and high_map[shift] > last_high and low_map[shift] == 0:
+                zigzag_peaks[last_high_pos] = 0.0
+                last_high_pos, last_high = shift, high_map[shift]
+                zigzag_peaks[shift] = last_high
+            if low_map[shift] != 0 and high_map[shift] == 0:
+                last_low, last_low_pos, extreme_search = low_map[shift], shift, 1
+                zigzag_bottoms[shift] = last_low
+    
+    highs = {}
+    lows = {}
+    
+    for i in range(rates_total):
+        relative_index = -(rates_total - 1 - i)
+        if zigzag_peaks[i] != 0:
+            highs[len(highs)] = {"price": zigzag_peaks[i], "candle_index": relative_index}
+        if zigzag_bottoms[i] != 0:
+            lows[len(lows)] = {"price": zigzag_bottoms[i], "candle_index": relative_index}
+    
+    highs = {len(highs) - 1 - k: v for k, v in highs.items()}
+    lows = {len(lows) - 1 - k: v for k, v in lows.items()}
+    
+    return {"high": highs, "low": lows}
+
+
+def Trend_Indicator_A(symbol, tf, ma_type="EMA", ma_period=9, alma_sigma=6, candle_type = 'ha'):
+    if candle_type == 'ca':
+        ha_df = candle(symbol, tf,500).obj.copy()
+    else:
+        ha_df = heikin_ashi(symbol, tf, 500).obj.copy()
+
+    if ma_type == "ALMA":
+        m = np.floor(0.5 * (ma_period - 1))
+        s = ma_period / alma_sigma
+        w = np.exp(-((np.arange(ma_period) - m)**2) / (2 * s**2))
+        
+        def apply_alma(series):
+            alma = np.convolve(series, w / w.sum(), mode='valid')
+            return pd.Series(alma, index=series.index[ma_period-1:])
+        
+        ha_df['MA_Open'] = apply_alma(ha_df['open'])
+        ha_df['MA_Close'] = apply_alma(ha_df['close'])
+        ha_df['MA_High'] = apply_alma(ha_df['high'])
+        ha_df['MA_Low'] = apply_alma(ha_df['low'])
+    
+    elif ma_type == "HMA":
+        def apply_hma(series):
+            wma_half = series.rolling(window=ma_period//2).mean()
+            wma_full = series.rolling(window=ma_period).mean()
+            hma = 2 * wma_half - wma_full
+            return hma.rolling(window=int(np.sqrt(ma_period))).mean()
+        
+        ha_df['MA_Open'] = apply_hma(ha_df['open'])
+        ha_df['MA_Close'] = apply_hma(ha_df['close'])
+        ha_df['MA_High'] = apply_hma(ha_df['high'])
+        ha_df['MA_Low'] = apply_hma(ha_df['low'])
+    
+    elif ma_type == "SMA":
+        ha_df['MA_Open'] = ha_df['open'].rolling(window=ma_period).mean()
+        ha_df['MA_Close'] = ha_df['close'].rolling(window=ma_period).mean()
+        ha_df['MA_High'] = ha_df['high'].rolling(window=ma_period).mean()
+        ha_df['MA_Low'] = ha_df['low'].rolling(window=ma_period).mean()
+    
+    elif ma_type == "VWMA" or ma_type == "WMA":
+        weights = np.arange(1, ma_period + 1)
+        
+        ha_df['MA_Open'] = ha_df['open'].rolling(window=ma_period).apply(
+            lambda x: np.dot(x, weights) / weights.sum())
+        ha_df['MA_Close'] = ha_df['close'].rolling(window=ma_period).apply(
+            lambda x: np.dot(x, weights) / weights.sum())
+        ha_df['MA_High'] = ha_df['high'].rolling(window=ma_period).apply(
+            lambda x: np.dot(x, weights) / weights.sum())
+        ha_df['MA_Low'] = ha_df['low'].rolling(window=ma_period).apply(
+            lambda x: np.dot(x, weights) / weights.sum())
+    
+    elif ma_type == "ZLEMA":
+        lag = (ma_period - 1) // 2
+        
+        def apply_zlema(series):
+            return series + (series - series.shift(lag)).ewm(span=ma_period, adjust=False).mean()
+        
+        ha_df['MA_Open'] = apply_zlema(ha_df['open'])
+        ha_df['MA_Close'] = apply_zlema(ha_df['close'])
+        ha_df['MA_High'] = apply_zlema(ha_df['high'])
+        ha_df['MA_Low'] = apply_zlema(ha_df['low'])
+    
+    elif ma_type == "EMA":
+        ha_df['MA_Open'] = ha_df['open'].ewm(span=ma_period, adjust=False).mean()
+        ha_df['MA_Close'] = ha_df['close'].ewm(span=ma_period, adjust=False).mean()
+        ha_df['MA_High'] = ha_df['high'].ewm(span=ma_period, adjust=False).mean()
+        ha_df['MA_Low'] = ha_df['low'].ewm(span=ma_period, adjust=False).mean()
+    
+    else:
+        raise ValueError("نوع MA معتبر نیست!")
+
+    ha_df['Trend'] = 100 * (ha_df['MA_Close'] - ha_df['MA_Open']) / (ha_df['MA_High'] - ha_df['MA_Low'])
+    
+    signals = np.where(ha_df['Trend'] > 0, 'long', 'short')
+
+    return signals
+
+
+def deviation_trend_signals(symbol, tf, sma_length=50 , candle_type = 'ca'):
+    
+    if candle_type == 'ca':
+        df = candle(symbol, tf,5000).obj.copy()
+    else:
+        df = heikin_ashi(symbol, tf, 5000).obj.copy()
+
+    df = df.reset_index(drop=True)
+    df['avg'] = df['close'].rolling(window=sma_length).mean()
+    df['avg_diff'] = df['avg'] - df['avg'].shift(5)
+    df['avg_col'] = df['avg_diff'] / df['avg_diff'].rolling(window=500).quantile(1.0)
+    trends = [0] * len(df)
+    positions = ['short'] * len(df) 
+    
+    for i in range(1, len(df)):
+        prev_trend = trends[i-1]
+        
+        if (df['avg_col'].iloc[i] > 0.1 and 
+            df['avg_col'].iloc[i-1] <= 0.1 and 
+            prev_trend == 0):
+            trends[i] = 1
+            positions[i] = 'long'
+            
+        elif (df['avg_col'].iloc[i] < -0.1 and 
+              df['avg_col'].iloc[i-1] >= -0.1 and 
+              prev_trend == 1):
+            trends[i] = 0
+            positions[i] = 'short'
+        
+        else:
+            trends[i] = prev_trend
+            positions[i] = 'long' if prev_trend == 1 else 'short'
+    
+    return positions
+    
+
+def volumatic_vidya(symbol, tf, vidya_length=10, vidya_momentum=20, band_distance=2, value='trend', candle_type='ca'):
+    
+    if candle_type == 'ca':
+        data = candle(symbol, tf, 5000).obj.copy()
+    else:
+        data = heikin_ashi(symbol, tf, 5000).obj.copy()
+    
+    def vidya_calc(data, vidya_length, vidya_momentum):
+        momentum = data['close'].diff()
+        sum_pos_momentum = momentum.where(momentum >= 0, 0).rolling(vidya_momentum).sum()
+        sum_neg_momentum = (-momentum).where(momentum < 0, 0).rolling(vidya_momentum).sum()
+        total_momentum = sum_pos_momentum + sum_neg_momentum
+        abs_cmo = np.abs(100 * (sum_pos_momentum - sum_neg_momentum) / total_momentum.replace(0, np.nan))
+        abs_cmo = abs_cmo.fillna(0)
+        alpha = 2 / (vidya_length + 1)
+        vidya = pd.Series(index=data.index, dtype='float64')
+        vidya.iloc[0] = data['close'].iloc[0]
+        for i in range(1, len(data)):
+            vidya.iloc[i] = (alpha * abs_cmo.iloc[i] / 100 * data['close'].iloc[i] +
+                            (1 - alpha * abs_cmo.iloc[i] / 100) * vidya.iloc[i-1])
+        return vidya.rolling(15).mean().ffill()
+    
+    vidya = vidya_calc(data, vidya_length, vidya_momentum)
+    
+    high_low = data['high'] - data['low']
+    high_close = np.abs(data['high'] - data['close'].shift())
+    low_close = np.abs(data['low'] - data['close'].shift())
+    ranges = pd.concat([high_low, high_close, low_close], axis=1)
+    true_range = ranges.max(axis=1)
+    atr = true_range.rolling(200).mean()  
+    
+    upper_band = vidya + atr * band_distance
+    lower_band = vidya - atr * band_distance
+    
+    trend = pd.Series(index=data.index, dtype='object')
+    smoothed_value = pd.Series(index=data.index, dtype='float64')
+    is_trend_up = False
+    
+    for i in range(1, len(data)):
+        crossover = (data['close'].iloc[i] > upper_band.iloc[i] and
+                    data['close'].iloc[i-1] <= upper_band.iloc[i-1])
+        crossunder = (data['close'].iloc[i] < lower_band.iloc[i] and
+                     data['close'].iloc[i-1] >= lower_band.iloc[i-1])
+        
+        if crossover:
+            is_trend_up = True
+        elif crossunder:
+            is_trend_up = False
+        
+        if is_trend_up:
+            smoothed_value.iloc[i] = lower_band.iloc[i]
+        else:
+            smoothed_value.iloc[i] = upper_band.iloc[i]
+        
+        if i > 1:
+            prev_trend_up = (smoothed_value.iloc[i-1] == lower_band.iloc[i-1])
+            curr_trend_up = (smoothed_value.iloc[i] == lower_band.iloc[i])
+            
+            trend_cross_up = not prev_trend_up and curr_trend_up
+            trend_cross_down = prev_trend_up and not curr_trend_up
+            
+            if trend_cross_up:
+                trend.iloc[i] = 'long'
+            elif trend_cross_down:
+                trend.iloc[i] = 'short'
+            else:
+                trend.iloc[i] = trend.iloc[i-1] if pd.notna(trend.iloc[i-1]) else None
+    
+    if value == 'trend':
+        return trend.tolist()
+    elif value == 'line':
+        return smoothed_value.tolist()
+    else:
+        raise ValueError("Use 'trend' or 'line'.")
+
+
+def trend_magic(symbol, tf, cci_period=20, atr_period=5, atr_multiplier=1, candle_type='ca'):
+    
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, max(cci_period, atr_period) * 10)
+    else:
+        ohlc = heikin_ashi(symbol, tf, max(cci_period, atr_period) * 10)
+    
+    df = pd.DataFrame(ohlc[:])
+    
+    cci_values = cci(symbol, tf, cci_period, candle_type)
+    
+    atr_values = Atr(symbol, tf, atr_period, candle_type)
+    
+    min_len = min(len(cci_values), len(atr_values), len(df))
+    df = df.tail(min_len).reset_index(drop=True)
+    cci_values = cci_values[-min_len:]
+    atr_values = atr_values[-min_len:]
+    
+    upT = df['low'].values - (atr_values * atr_multiplier)
+    downT = df['high'].values + (atr_values * atr_multiplier)
+    
+    magic_trend = np.zeros(len(df))
+    magic_trend[0] = upT[0]  
+    
+    for i in range(1, len(df)):
+        if cci_values[i] >= 0: 
+            if upT[i] < magic_trend[i-1]:
+                magic_trend[i] = magic_trend[i-1]
+            else:
+                magic_trend[i] = upT[i]
+        else:  
+            if downT[i] > magic_trend[i-1]:
+                magic_trend[i] = magic_trend[i-1]
+            else:
+                magic_trend[i] = downT[i]
+    
+    # تولید سیگنال‌ها
+    signals = []
+    for i in range(len(df)):
+        if cci_values[i] >= 0:
+            signals.append('long')
+        else:
+            signals.append('short')
+    
+    
+    
+    return {
+        'magic_trend': magic_trend.tolist(),
+        'signal': signals,
+    }
+
+
+def trend_ali(symbol, tf, length=60, length_mult=6.0, mode='Hma', candle_type='ca'):
+ 
+    
+    final_length = int(length * length_mult)
+    
+    if candle_type == 'ca':
+        ohlc = candle(symbol, tf, final_length * 3)
+    else:
+        ohlc = heikin_ashi(symbol, tf, final_length * 3)
+    
+    def calc_wma(data, period):
+        weights = np.arange(1, period + 1)
+        wma_vals = []
+        for i in range(period - 1, len(data)):
+            window = data[i - period + 1:i + 1]
+            wma_vals.append(np.sum(weights * window) / np.sum(weights))
+        return np.array(wma_vals)
+    
+    def calc_ema(data, period):
+        return pd.Series(data).ewm(span=period, adjust=False).mean().values
+    
+    def calc_hma(data, period):
+        half_period = int(period / 2)
+        sqrt_period = int(np.sqrt(period))
+        wma_half = calc_wma(data, half_period)
+        wma_full = calc_wma(data, period)
+        min_len = min(len(wma_half), len(wma_full))
+        raw_hma = 2 * wma_half[-min_len:] - wma_full[-min_len:]
+        return calc_wma(raw_hma, sqrt_period)
+    
+    def calc_ehma(data, period):
+        half_period = int(period / 2)
+        sqrt_period = int(np.sqrt(period))
+        ema_half = calc_ema(data, half_period)
+        ema_full = calc_ema(data, period)
+        min_len = min(len(ema_half), len(ema_full))
+        raw_ehma = 2 * ema_half[-min_len:] - ema_full[-min_len:]
+        return calc_ema(raw_ehma, sqrt_period)
+    
+    def calc_thma(data, period):
+        period_3 = int(period / 3)
+        period_2 = int(period / 2)
+        wma_3 = calc_wma(data, period_3)
+        wma_2 = calc_wma(data, period_2)
+        wma_full = calc_wma(data, period * 2)
+        min_len = min(len(wma_3), len(wma_2), len(wma_full))
+        raw_thma = wma_3[-min_len:] * 3 - wma_2[-min_len:] - wma_full[-min_len:]
+        return calc_wma(raw_thma, period * 2)
+    
+    df = pd.DataFrame(ohlc[:])
+    close_prices = df['close'].values
+    
+    if mode == 'Hma':
+        hull_values = calc_hma(close_prices, final_length)
+    elif mode == 'Ehma':
+        hull_values = calc_ehma(close_prices, final_length)
+    elif mode == 'Thma':
+        hull_values = calc_thma(close_prices, int(final_length / 2))
+    else:
+        raise ValueError("mode باید یکی از 'Hma', 'Ehma', یا 'Thma' باشد")
+    
+    signals = []
+    for i in range(len(hull_values)):
+        if i < 2:
+            signals.append('NEUTRAL')
+        else:
+            if hull_values[i] > hull_values[i-2]:
+                signals.append('long')
+            else:
+                signals.append('short')
+    
+    return {
+    'trend': signals,
+    'val': hull_values
+    }
+
+
+
+
+# smart money ----------------------
+
+def detect_bos(symbol, tf):
+    df = candle(symbol, tf, 5000)
+    df = df.obj.copy()
+    
+    L = df['low'].iloc[0]
+    H = df['high'].iloc[0]
+    idmLow = df['low'].iloc[0]
+    idmHigh = df['high'].iloc[0]
+    lastH = df['high'].iloc[0]
+    lastL = df['low'].iloc[0]
+    H_lastH = df['high'].iloc[0]
+    L_lastHH = df['low'].iloc[0]
+    H_lastLL = df['high'].iloc[0]
+    L_lastL = df['low'].iloc[0]
+    
+    HBar = 0
+    LBar = 0
+    lastHBar = 0
+    lastLBar = 0
+    idmLBar = None
+    idmHBar = None
+    
+    mnStrc = None
+    prevMnStrc = None
+    top = df['high'].iloc[0]
+    bot = df['low'].iloc[0]
+    bar = 0
+    top_ = df['high'].iloc[0]
+    bot_ = df['low'].iloc[0]
+    bar_ = 0
+    
+    isPrevBos = None
+    findIDM = False
+    isBosUp = False
+    isBosDn = False
+    isCocUp = True
+    isCocDn = True
+    
+    puHigh = []
+    puHBar = []
+    puLow = []
+    puLBar = []
+    arrLastH = []
+    arrLastHBar = []
+    arrLastL = []
+    arrLastLBar = []
+    
+    bos_signals = []
+    
+    for i in range(len(df)):
+        high = df['high'].iloc[i]
+        low = df['low'].iloc[i]
+        close = df['close'].iloc[i]
+        
+        if high >= top and low <= bot:
+            if mnStrc is not None:
+                prevMnStrc = True if mnStrc else False
+            
+            if prevMnStrc:
+                top_ = top
+                bar_ = bar
+            else:
+                bot_ = bot
+                bar_ = bar
+            
+            top = high
+            bot = low
+            bar = i
+            mnStrc = None
+        
+        if high >= top and low > bot:
+            if prevMnStrc and mnStrc is None:
+                puHBar.append(bar_)
+                puHigh.append(top_)
+                puLBar.append(bar)
+                puLow.append(bot)
+            elif (not prevMnStrc and mnStrc is None) or not mnStrc:
+                puLBar.append(bar)
+                puLow.append(bot)
+            
+            top = high
+            bot = low
+            bar = i
+            prevMnStrc = None
+            mnStrc = True
+        
+        if high < top and low <= bot:
+            if not prevMnStrc and mnStrc is None:
+                puHBar.append(bar)
+                puHigh.append(top)
+                puLBar.append(bar_)
+                puLow.append(bot_)
+            elif (prevMnStrc and mnStrc is None) or mnStrc:
+                puHBar.append(bar)
+                puHigh.append(top)
+            
+            top = high
+            bot = low
+            bar = i
+            prevMnStrc = None
+            mnStrc = False
+        
+        if high >= H:
+            H = high
+            HBar = i
+            L_lastHH = low
+            if len(puLow) > 0:
+                idmLow = puLow[-1]
+                idmLBar = puLBar[-1]
+        
+        if low <= L:
+            L = low
+            LBar = i
+            H_lastLL = high
+            if len(puHigh) > 0:
+                idmHigh = puHigh[-1]
+                idmHBar = puHBar[-1]
+        
+        if findIDM and isCocUp and isBosUp:
+            if low < idmLow:
+                findIDM = False
+                isBosUp = False
+                L = low
+                LBar = i
+                lastH = H
+                lastHBar = HBar
+                arrLastH.append(lastH)
+                arrLastHBar.append(lastHBar)
+                arrLastL.append(lastL)
+                arrLastLBar.append(lastLBar)
+                if len(arrLastH) > 0:
+                    H_lastH = arrLastH[-1]
+        
+        if findIDM and isCocDn and isBosDn:
+            if high > idmHigh:
+                findIDM = False
+                isBosDn = False
+                H = high
+                HBar = i
+                lastL = L
+                lastLBar = LBar
+                arrLastH.append(lastH)
+                arrLastHBar.append(lastHBar)
+                arrLastL.append(lastL)
+                arrLastLBar.append(lastLBar)
+                if len(arrLastL) > 0:
+                    L_lastL = arrLastL[-1]
+        
+        if isCocDn and high > lastH:
+            if close > lastH:
+                findIDM = True
+                isBosUp = True
+                isCocUp = True
+                isBosDn = False
+                isCocDn = False
+                isPrevBos = False
+                if len(arrLastL) > 0:
+                    L_lastL = arrLastL[-1]
+        
+        if isCocUp and low < lastL:
+            if close < lastL:
+                findIDM = True
+                isBosUp = False
+                isCocUp = False
+                isBosDn = True
+                isCocDn = True
+                isPrevBos = False
+                if len(arrLastH) > 0:
+                    H_lastH = arrLastH[-1]
+        
+        if not findIDM and not isBosUp and isCocUp:
+            if high > lastH:
+                if close > lastH:
+                    bos_signals.append({'index': (i - 5000), 'type': 'BOS_Up', 'price': lastH})
+                    findIDM = True
+                    isBosUp = True
+                    isCocUp = True
+                    isBosDn = False
+                    isCocDn = False
+                    isPrevBos = True
+                    lastL = L
+                    lastLBar = LBar
+                    L_lastL = L
+        
+        if not findIDM and not isBosDn and isCocDn:
+            if low < lastL:
+                if close < lastL:
+                    bos_signals.append({'index': (i - 5000), 'type': 'BOS_Down', 'price': lastL})
+                    findIDM = True
+                    isBosUp = False
+                    isCocUp = False
+                    isBosDn = True
+                    isCocDn = True
+                    isPrevBos = True
+                    lastH = H
+                    lastHBar = HBar
+                    H_lastH = H
+        
+        if high > lastH:
+            lastH = high
+            lastHBar = i
+        
+        if low < lastL:
+            lastL = low
+            lastLBar = i
+    
+    return bos_signals
+
+def detect_choch(symbol, tf):
+    df = candle(symbol, tf, 5000)
+    df = df.obj.copy()
+    
+    L = df['low'].iloc[0]
+    H = df['high'].iloc[0]
+    idmLow = df['low'].iloc[0]
+    idmHigh = df['high'].iloc[0]
+    lastH = df['high'].iloc[0]
+    lastL = df['low'].iloc[0]
+    H_lastH = df['high'].iloc[0]
+    L_lastHH = df['low'].iloc[0]
+    H_lastLL = df['high'].iloc[0]
+    L_lastL = df['low'].iloc[0]
+    
+    HBar = 0
+    LBar = 0
+    lastHBar = 0
+    lastLBar = 0
+    idmLBar = None
+    idmHBar = None
+    
+    mnStrc = None
+    prevMnStrc = None
+    top = df['high'].iloc[0]
+    bot = df['low'].iloc[0]
+    bar = 0
+    top_ = df['high'].iloc[0]
+    bot_ = df['low'].iloc[0]
+    bar_ = 0
+    
+    isPrevBos = None
+    findIDM = False
+    isBosUp = False
+    isBosDn = False
+    isCocUp = True
+    isCocDn = True
+    
+    puHigh = []
+    puHBar = []
+    puLow = []
+    puLBar = []
+    arrLastH = []
+    arrLastHBar = []
+    arrLastL = []
+    arrLastLBar = []
+    
+    choch_signals = []
+    
+    for i in range(len(df)):
+        high = df['high'].iloc[i]
+        low = df['low'].iloc[i]
+        close = df['close'].iloc[i]
+        
+        if high >= top and low <= bot:
+            if mnStrc is not None:
+                prevMnStrc = True if mnStrc else False
+            
+            if prevMnStrc:
+                top_ = top
+                bar_ = bar
+            else:
+                bot_ = bot
+                bar_ = bar
+            
+            top = high
+            bot = low
+            bar = i
+            mnStrc = None
+        
+        if high >= top and low > bot:
+            if prevMnStrc and mnStrc is None:
+                puHBar.append(bar_)
+                puHigh.append(top_)
+                puLBar.append(bar)
+                puLow.append(bot)
+            elif (not prevMnStrc and mnStrc is None) or not mnStrc:
+                puLBar.append(bar)
+                puLow.append(bot)
+            
+            top = high
+            bot = low
+            bar = i
+            prevMnStrc = None
+            mnStrc = True
+        
+        if high < top and low <= bot:
+            if not prevMnStrc and mnStrc is None:
+                puHBar.append(bar)
+                puHigh.append(top)
+                puLBar.append(bar_)
+                puLow.append(bot_)
+            elif (prevMnStrc and mnStrc is None) or mnStrc:
+                puHBar.append(bar)
+                puHigh.append(top)
+            
+            top = high
+            bot = low
+            bar = i
+            prevMnStrc = None
+            mnStrc = False
+        
+        if high >= H:
+            H = high
+            HBar = i
+            L_lastHH = low
+            if len(puLow) > 0:
+                idmLow = puLow[-1]
+                idmLBar = puLBar[-1]
+        
+        if low <= L:
+            L = low
+            LBar = i
+            H_lastLL = high
+            if len(puHigh) > 0:
+                idmHigh = puHigh[-1]
+                idmHBar = puHBar[-1]
+        
+        if findIDM and isCocUp and isBosUp:
+            if low < idmLow:
+                findIDM = False
+                isBosUp = False
+                L = low
+                LBar = i
+                lastH = H
+                lastHBar = HBar
+                arrLastH.append(lastH)
+                arrLastHBar.append(lastHBar)
+                arrLastL.append(lastL)
+                arrLastLBar.append(lastLBar)
+                if len(arrLastH) > 0:
+                    H_lastH = arrLastH[-1]
+        
+        if findIDM and isCocDn and isBosDn:
+            if high > idmHigh:
+                findIDM = False
+                isBosDn = False
+                H = high
+                HBar = i
+                lastL = L
+                lastLBar = LBar
+                arrLastH.append(lastH)
+                arrLastHBar.append(lastHBar)
+                arrLastL.append(lastL)
+                arrLastLBar.append(lastLBar)
+                if len(arrLastL) > 0:
+                    L_lastL = arrLastL[-1]
+        
+        if isCocDn and high > lastH:
+            if close > lastH:
+                choch_signals.append({'index': i - 5000, 'type': 'ChoCh_Up', 'price': lastH})
+                findIDM = True
+                isBosUp = True
+                isCocUp = True
+                isBosDn = False
+                isCocDn = False
+                isPrevBos = False
+                if len(arrLastL) > 0:
+                    L_lastL = arrLastL[-1]
+        
+        if isCocUp and low < lastL:
+            if close < lastL:
+                choch_signals.append({'index': i - 5000, 'type': 'ChoCh_Down', 'price': lastL})
+                findIDM = True
+                isBosUp = False
+                isCocUp = False
+                isBosDn = True
+                isCocDn = True
+                isPrevBos = False
+                if len(arrLastH) > 0:
+                    H_lastH = arrLastH[-1]
+        
+        if not findIDM and not isBosUp and isCocUp:
+            if high > lastH:
+                if close > lastH:
+                    findIDM = True
+                    isBosUp = True
+                    isCocUp = True
+                    isBosDn = False
+                    isCocDn = False
+                    isPrevBos = True
+                    lastL = L
+                    lastLBar = LBar
+                    L_lastL = L
+        
+        if not findIDM and not isBosDn and isCocDn:
+            if low < lastL:
+                if close < lastL:
+                    findIDM = True
+                    isBosUp = False
+                    isCocUp = False
+                    isBosDn = True
+                    isCocDn = True
+                    isPrevBos = True
+                    lastH = H
+                    lastHBar = HBar
+                    H_lastH = H
+        
+        if high > lastH:
+            lastH = high
+            lastHBar = i
+        
+        if low < lastL:
+            lastL = low
+            lastLBar = i
+    
+    return choch_signals
+
+def detect_fvg(symbol, tf , unmitigated_only=False, unfilled_only=False):
+    
+    df = candle(symbol, tf , 5000).obj.copy()
+    if len(df) < 3:
+        return []
+    
+    fvgs = []
+    
+    for i in range(1, len(df) - 1):
+        prev_candle = df.iloc[i-1]
+        current_candle = df.iloc[i]
+        next_candle = df.iloc[i+1]
+        
+        if next_candle['low'] > prev_candle['high']:
+            fvg_top = next_candle['low']
+            fvg_bottom = prev_candle['high']
+            fvg_range = fvg_top - fvg_bottom
+            
+            max_fill = 0.0
+            is_mitigated = False
+            
+            for j in range(i+2, len(df)):
+                cnd = df.iloc[j]
+                
+                if cnd['low'] <= fvg_bottom:
+                    is_mitigated = True
+                    max_fill = 100.0
+                    break
+                elif cnd['low'] < fvg_top:
+                    fill_amount = fvg_top - cnd['low']
+                    fill_percentage = (fill_amount / fvg_range) * 100
+                    max_fill = max(max_fill, fill_percentage)
+            
+            fvg = {
+                'index': i,
+                'type': 'bullish',
+                'top': fvg_top,
+                'bottom': fvg_bottom,
+                'is_mitigated': is_mitigated,
+                'fill_percentage': max_fill
+            }
+            
+            should_include = True
+            if unmitigated_only and is_mitigated:
+                should_include = False
+            if unfilled_only and max_fill >= 100.0:
+                should_include = False
+            
+            if should_include:
+                fvgs.append(fvg)
+        
+        elif next_candle['high'] < prev_candle['low']:
+            fvg_top = prev_candle['low']
+            fvg_bottom = next_candle['high']
+            fvg_range = fvg_top - fvg_bottom
+            
+            max_fill = 0.0
+            is_mitigated = False
+            
+            for j in range(i+2, len(df)):
+                cnd = df.iloc[j]
+                
+                if cnd['high'] >= fvg_top:
+                    is_mitigated = True
+                    max_fill = 100.0
+                    break
+                elif cnd['high'] > fvg_bottom:
+                    fill_amount = cnd['high'] - fvg_bottom
+                    fill_percentage = (fill_amount / fvg_range) * 100
+                    max_fill = max(max_fill, fill_percentage)
+            
+            fvg = {
+                'index': i - 5000,
+                'type': 'bearish',
+                'top': fvg_top,
+                'bottom': fvg_bottom,
+                'is_mitigated': is_mitigated,
+                'fill_percentage': max_fill
+            }
+            
+            should_include = True
+            if unmitigated_only and is_mitigated:
+                should_include = False
+            if unfilled_only and max_fill >= 100.0:
+                should_include = False
+            
+            if should_include:
+                fvgs.append(fvg)
+    
+    return fvgs
+
+def detect_ob(symbol, tf, merge_ratio=0.5, use_mother_bar=True):
+    df = candle(symbol, tf, 5000)
+    df = df.obj.copy()
+    if 'time' not in df.columns:
+        df['time'] = df.index
+    def handle_zone(zone_list: list, new_zone: dict, merge_ratio: float, is_supply: bool):
+    
+        if not zone_list or zone_list[-1].get('status') == 'mitigated':
+            zone_list.append(new_zone)
+            return
+
+        last_zone = zone_list[-1]
+        
+        merge_condition = False
+        if last_zone['top'] > last_zone['bottom']:
+            range_last = last_zone['top'] - last_zone['bottom']
+            top_close = abs(new_zone['top'] - last_zone['top']) / range_last < merge_ratio
+            bottom_close = abs(new_zone['bottom'] - last_zone['bottom']) / range_last < merge_ratio
+            overlap = (new_zone['top'] >= last_zone['bottom'] and new_zone['bottom'] <= last_zone['top'])
+            if top_close or bottom_close or overlap:
+                merge_condition = True
+
+        if merge_condition:
+            last_zone['top'] = max(new_zone['top'], last_zone['top'])
+            last_zone['bottom'] = min(new_zone['bottom'], last_zone['bottom'])
+        else:
+            zone_list.append(new_zone)
+    
+    supply_zones = []
+    demand_zones = []
+
+    is_sweep_obs, is_sweep_obd = False, False
+    obs_candidate, obd_candidate = {}, {}
+
+    if len(df) < 5:
+        return {'supply_zones': [], 'demand_zones': []}
+
+    for i in range(4, len(df)):
+        high, low = df['high'].iloc[i], df['low'].iloc[i]
+        
+        updated_supply = []
+        for zone in supply_zones:
+            if i - zone['index'] > len(df['high'].tolist()):
+                continue
+            if high >= zone['top']:
+                continue
+            if high >= zone['bottom'] and zone['status'] == 'active':
+                zone['status'] = 'mitigated'
+            
+            updated_supply.append(zone)
+        supply_zones = updated_supply
+
+        updated_demand = []
+        for zone in demand_zones:
+            if i - zone['index'] > len(df['high'].tolist()):
+                continue
+            if low <= zone['bottom']:
+                continue
+            if low <= zone['top'] and zone['status'] == 'active':
+                zone['status'] = 'mitigated'
+            
+            updated_demand.append(zone)
+        demand_zones = updated_demand
+        
+        high_1, low_1 = df['high'].iloc[i-1], df['low'].iloc[i-1]
+        high_2, low_2 = df['high'].iloc[i-2], df['low'].iloc[i-2]
+        high_3, low_3, time_3 = df['high'].iloc[i-3], df['low'].iloc[i-3], df['time'].iloc[i-3]
+        high_4, low_4 = df['high'].iloc[i-4], df['low'].iloc[i-4]
+
+        if not is_sweep_obs:
+            if high_3 > high_4 and high_3 > high_2:
+                is_sweep_obs = True
+                obs_candidate = {'high': high_3, 'low': low_3, 'time': time_3, 'index': i-3}
+        else:
+            if obs_candidate.get('low') and obs_candidate['low'] > high_1:
+                new_zone = {
+                    'time': obs_candidate['time'],
+                    'index': obs_candidate['index'],
+                    'top': obs_candidate['high'],
+                    'bottom': obs_candidate['low'],
+                    'status': 'active'
+                }
+                handle_zone(supply_zones, new_zone, merge_ratio, is_supply=True)
+                is_sweep_obs = False
+            else:
+                isb_2 = high_2 < high_3 and low_2 > low_3
+                if use_mother_bar and isb_2:
+                    obs_candidate['high'] = max(obs_candidate['high'], high_2)
+                    obs_candidate['low'] = min(obs_candidate['low'], low_2)
+                else:
+                    obs_candidate = {'high': high_2, 'low': low_2, 'time': df['time'].iloc[i-2], 'index': i-2}
+        
+        if not is_sweep_obd:
+            if low_3 < low_4 and low_3 < low_2:
+                is_sweep_obd = True
+                obd_candidate = {'high': high_3, 'low': low_3, 'time': time_3, 'index': i-3}
+        else:
+            if obd_candidate.get('high') and obd_candidate['high'] < low_1:
+                new_zone = {
+                    'time': obd_candidate['time'],
+                    'index': obd_candidate['index'],
+                    'top': obd_candidate['high'],
+                    'bottom': obd_candidate['low'],
+                    'status': 'active'
+                }
+                handle_zone(demand_zones, new_zone, merge_ratio, is_supply=False)
+                is_sweep_obd = False
+            else:
+                isb_2 = high_2 < high_3 and low_2 > low_3
+                if use_mother_bar and isb_2:
+                    obd_candidate['high'] = max(obd_candidate['high'], high_2)
+                    obd_candidate['low'] = min(obd_candidate['low'], low_2)
+                else:
+                    obd_candidate = {'high': high_2, 'low': low_2, 'time': df['time'].iloc[i-2], 'index': i-2}
+
+    return {'supply_zones': supply_zones, 'demand_zones': demand_zones}
+
+def detect_idm(symbol, tf, structure_type: str = "Choch with IDM", pivot_length: int = 15):
+
+    df = candle(symbol, tf, 5000)
+    df = df.obj.copy()
+
+    if not all(col in df.columns for col in ['high', 'low', 'close']):
+        raise ValueError("DataFrame must contain 'high', 'low', and 'close' columns.")
+    
+    df = df.reset_index(drop=True)
+    if 'time' not in df.columns:
+        df['time'] = pd.to_datetime(df.index, unit='s')
+    
+    if 'time' not in df.columns:
+        df['time'] = pd.to_datetime(df.index, unit='s')
+    highs, lows, n = df["high"].values, df["low"].values, len(df)
+    pivot_highs_raw, pivot_lows_raw = [], []
+    if n <= 2 * pivot_length:
+        pivots = {"pivot_highs": [], "pivot_lows": [], "all_pivots": []}
+    else:
+        for i in range(pivot_length, n - pivot_length):
+            if highs[i] == np.max(highs[i - pivot_length : i + pivot_length + 1]):
+                pivot_highs_raw.append((i, highs[i]))
+            if lows[i] == np.min(lows[i - pivot_length : i + pivot_length + 1]):
+                pivot_lows_raw.append((i, lows[i]))
+        pivot_highs = [{"index": i, "price": p, "time": df['time'].iloc[i]} for i, p in pivot_highs_raw]
+        pivot_lows = [{"index": i, "price": p, "time": df['time'].iloc[i]} for i, p in pivot_lows_raw]
+        all_pivots_sorted = sorted(
+            [dict(p, type='high') for p in pivot_highs] +
+            [dict(p, type='low') for p in pivot_lows],
+            key=lambda x: x["index"]
+        )
+        pivots = {"pivot_highs": pivot_highs, "pivot_lows": pivot_lows, "all_pivots": all_pivots_sorted}
+    
+    H, L = 0.0, float('inf')
+    idm_low, idm_high = 0.0, 0.0
+    last_H, last_L = 0.0, float('inf')
+    idm_l_bar, idm_h_bar = None, None
+    h_bar, l_bar = None, None
+    last_h_bar, last_l_bar = None, None
+    mn_strc, prev_mn_strc = None, None
+    top, bot = 0.0, float('inf')
+    top_, bot_ = 0.0, float('inf')
+    bar, bar_ = None, None
+    find_IDM, is_bos_up, is_bos_dn = False, False, False
+    is_coc_up, is_coc_dn = True, True
+    is_prev_bos = None
+    pu_high, pu_h_bar, pu_low, pu_l_bar = [], [], [], []
+    arr_last_h, arr_last_h_bar, arr_last_l, arr_last_l_bar = [], [], [], []
+    completed_events = []
+    
+    for i, row in df.iterrows():
+        high, low, close, time_idx = row['high'], row['low'], row['close'], i
+        
+        if L == float('inf'):
+            L, H = low, high
+            last_L, last_H = low, high
+            top, bot = high, low
+            bar = time_idx
+            l_bar, h_bar = time_idx, time_idx
+            last_l_bar, last_h_bar = time_idx, time_idx
+            continue
+        
+        if high >= top and low <= bot:
+            if mn_strc is not None: 
+                prev_mn_strc = bool(mn_strc)
+            if prev_mn_strc: 
+                top_, bar_ = top, bar
+            else: 
+                bot_, bar_ = bot, bar
+            top, bot, bar, mn_strc = high, low, time_idx, None
+        elif high >= top and low > bot:
+            if prev_mn_strc and mn_strc is None:
+                pu_h_bar.append(bar_)
+                pu_high.append(top_)
+                pu_l_bar.append(bar)
+                pu_low.append(bot)
+            elif (not prev_mn_strc and mn_strc is None) or not mn_strc:
+                pu_l_bar.append(bar)
+                pu_low.append(bot)
+            top, bot, bar, prev_mn_strc, mn_strc = high, low, time_idx, None, True
+        elif high < top and low <= bot:
+            if not prev_mn_strc and mn_strc is None:
+                pu_h_bar.append(bar)
+                pu_high.append(top)
+                pu_l_bar.append(bar_)
+                pu_low.append(bot_)
+            elif (prev_mn_strc and mn_strc is None) or mn_strc:
+                pu_h_bar.append(bar)
+                pu_high.append(top)
+            top, bot, bar, prev_mn_strc, mn_strc = high, low, time_idx, None, False
+        
+        if high >= H:
+            H, h_bar = high, time_idx
+            idm_low = pu_low[-1] if len(pu_low) >= 1 else None
+            idm_l_bar = pu_l_bar[-1] if len(pu_l_bar) >= 1 else None
+        if low <= L:
+            L, l_bar = low, time_idx
+            idm_high = pu_high[-1] if len(pu_high) >= 1 else None
+            idm_h_bar = pu_h_bar[-1] if len(pu_h_bar) >= 1 else None
+        
+        if find_IDM and is_coc_up and idm_low and low < idm_low:
+            event = {'type': 'Bullish_IDM_Taken', 'idm_price': idm_low, 'start_index': idm_l_bar, 'end_index': time_idx}
+            
+            points = {"point_1_head": None, "point_3_start_of_move": None, "last_pivot_before_take": None, "point_3_mitigation": None, "point_1_mitigation": None}
+            start_idx, end_idx = event['start_index'], event['end_index']
+            last_pivots_before_take = [p for p in pivots['all_pivots'] if p['index'] < end_idx]
+            if last_pivots_before_take:
+                points['last_pivot_before_take'] = last_pivots_before_take[-1]
+            head_slice = df.iloc[start_idx:end_idx + 1]
+            if not head_slice.empty:
+                head_idx = head_slice['high'].idxmax()
+                points['point_1_head'] = {"index": head_idx, "price": df.loc[head_idx, 'high']}
+                prev_pivots = [p for p in pivots['pivot_highs'] if p['index'] < head_idx]
+                points['point_1_head']['prev_pivot_index'] = prev_pivots[-1]['index'] if prev_pivots else None
+            if points['point_1_head']:
+                point_1_price = points['point_1_head']['price']
+                mitigation_slice = df.iloc[end_idx + 1:]
+                if not mitigation_slice.empty:
+                    mitigation_candles = mitigation_slice[mitigation_slice['high'] >= point_1_price]
+                    if not mitigation_candles.empty:
+                        mit_idx = mitigation_candles.index[0]
+                        points['point_1_mitigation'] = {"mitigated": True, "index": mit_idx, "price": df.loc[mit_idx, 'high']}
+                    else: 
+                        points['point_1_mitigation'] = False
+                else: 
+                    points['point_1_mitigation'] = False
+                head_idx = points['point_1_head']['index']
+                prev_highs = [p for p in pivots['pivot_highs'] if p['index'] < head_idx]
+                if prev_highs:
+                    left_shoulder = prev_highs[-1]
+                    shoulder_idx = left_shoulder['index']
+                    candidate_lows = [p for p in pivots['pivot_lows'] if p['index'] < shoulder_idx]
+                    for j in range(len(candidate_lows) - 1, -1, -1):
+                        potential_point_3 = candidate_lows[j]
+                        if potential_point_3['price'] < event['idm_price']:
+                            points['point_3_start_of_move'] = potential_point_3
+                            break 
+            if points['point_3_start_of_move']:
+                point_3_price = points['point_3_start_of_move']['price']
+                mitigation_slice = df.iloc[end_idx + 1:]
+                if not mitigation_slice.empty:
+                    mitigation_candles = mitigation_slice[mitigation_slice['low'] <= point_3_price]
+                    if not mitigation_candles.empty:
+                        points['point_3_mitigation'] = {"mitigated": True, "index": mitigation_candles.index[0], "price": df.loc[mitigation_candles.index[0], 'low']}
+                    else: 
+                        points['point_3_mitigation'] = False
+                else: 
+                    points['point_3_mitigation'] = False
+            
+            event['pattern_points'] = points
+            completed_events.append(event)
+            find_IDM = False
+            is_bos_up = False
+            L, l_bar = low, time_idx
+            if structure_type == "Choch with IDM" and idm_low == last_L:
+                if is_prev_bos:
+                    last_L = arr_last_l[-1] if len(arr_last_l) >= 1 else last_L
+                    last_l_bar = arr_last_l_bar[-1] if len(arr_last_l_bar) >= 1 else last_l_bar
+                else:
+                    is_coc_up, is_coc_dn = False, True
+            last_H, last_h_bar = H, h_bar
+            arr_last_h.append(last_H)
+            arr_last_h_bar.append(last_h_bar)
+            arr_last_l.append(last_L)
+            arr_last_l_bar.append(last_l_bar)
+            pu_low.clear()
+            pu_l_bar.clear()
+        
+        if find_IDM and is_coc_dn and idm_high and high > idm_high:
+            event = {'type': 'Bearish_IDM_Taken', 'idm_price': idm_high, 'start_index': idm_h_bar, 'end_index': time_idx}
+            
+            points = {"point_1_head": None, "point_3_start_of_move": None, "last_pivot_before_take": None, "point_3_mitigation": None, "point_1_mitigation": None}
+            start_idx, end_idx = event['start_index'], event['end_index']
+            last_pivots_before_take = [p for p in pivots['all_pivots'] if p['index'] < end_idx]
+            if last_pivots_before_take:
+                points['last_pivot_before_take'] = last_pivots_before_take[-1]
+            head_slice = df.iloc[start_idx:end_idx + 1]
+            if not head_slice.empty:
+                head_idx = head_slice['low'].idxmin()
+                points['point_1_head'] = {"index": head_idx, "price": df.loc[head_idx, 'low']}
+                prev_pivots = [p for p in pivots['pivot_lows'] if p['index'] < head_idx]
+                points['point_1_head']['prev_pivot_index'] = prev_pivots[-1]['index'] if prev_pivots else None
+            if points['point_1_head']:
+                point_1_price = points['point_1_head']['price']
+                mitigation_slice = df.iloc[end_idx + 1:]
+                if not mitigation_slice.empty:
+                    mitigation_candles = mitigation_slice[mitigation_slice['low'] <= point_1_price]
+                    if not mitigation_candles.empty:
+                        mit_idx = mitigation_candles.index[0]
+                        points['point_1_mitigation'] = {"mitigated": True, "index": mit_idx, "price": df.loc[mit_idx, 'low']}
+                    else: 
+                        points['point_1_mitigation'] = False
+                else: 
+                    points['point_1_mitigation'] = False
+                head_idx = points['point_1_head']['index']
+                prev_lows = [p for p in pivots['pivot_lows'] if p['index'] < head_idx]
+                if prev_lows:
+                    left_shoulder = prev_lows[-1]
+                    shoulder_idx = left_shoulder['index']
+                    candidate_highs = [p for p in pivots['pivot_highs'] if p['index'] < shoulder_idx]
+                    for j in range(len(candidate_highs) - 1, -1, -1):
+                        potential_point_3 = candidate_highs[j]
+                        if potential_point_3['price'] > event['idm_price']:
+                            points['point_3_start_of_move'] = potential_point_3
+                            break
+            if points['point_3_start_of_move']:
+                point_3_price = points['point_3_start_of_move']['price']
+                mitigation_slice = df.iloc[end_idx + 1:]
+                if not mitigation_slice.empty:
+                    mitigation_candles = mitigation_slice[mitigation_slice['high'] >= point_3_price]
+                    if not mitigation_candles.empty:
+                        points['point_3_mitigation'] = {"mitigated": True, "index": mitigation_candles.index[0], "price": df.loc[mitigation_candles.index[0], 'high']}
+                    else: 
+                        points['point_3_mitigation'] = False
+                else: 
+                    points['point_3_mitigation'] = False
+            
+            event['pattern_points'] = points
+            completed_events.append(event)
+            find_IDM = False
+            is_bos_dn = False
+            H, h_bar = high, time_idx
+            if structure_type == "Choch with IDM" and idm_high == last_H:
+                if is_prev_bos:
+                    last_H = arr_last_h[-1] if len(arr_last_h) >= 1 else last_H
+                    last_h_bar = arr_last_h_bar[-1] if len(arr_last_h_bar) >= 1 else last_h_bar
+                else:
+                    is_coc_up, is_coc_dn = True, False
+            last_L, last_l_bar = L, l_bar
+            arr_last_h.append(last_H)
+            arr_last_h_bar.append(last_h_bar)
+            arr_last_l.append(last_L)
+            arr_last_l_bar.append(last_l_bar)
+            pu_high.clear()
+            pu_h_bar.clear()
+        
+        if is_coc_dn and high > last_H and close > last_H:
+            find_IDM, is_bos_up, is_coc_up = True, True, True
+            is_bos_dn, is_coc_dn, is_prev_bos = False, False, False
+        
+        if is_coc_up and low < last_L and close < last_L:
+            find_IDM, is_bos_dn, is_coc_dn = True, True, True
+            is_bos_up, is_coc_up, is_prev_bos = False, False, False
+        
+        if not find_IDM and not is_bos_up and is_coc_up and high > last_H and close > last_H:
+            find_IDM, is_bos_up, is_coc_up, is_prev_bos = True, True, True, True
+            is_bos_dn, is_coc_dn = False, False
+            last_L, last_l_bar = L, l_bar
+        
+        if not find_IDM and not is_bos_dn and is_coc_dn and low < last_L and close < last_L:
+            find_IDM, is_bos_dn, is_coc_dn, is_prev_bos = True, True, True, True
+            is_bos_up, is_coc_up = False, False
+            last_H, last_h_bar = H, h_bar
+        
+        if high > last_H: 
+            last_H, last_h_bar = high, time_idx
+        if low < last_L: 
+            last_L, last_l_bar = low, time_idx
+    
+    return completed_events
+
+
+
+
+def tp1_risk_free(position):
+    price = mt5.symbol_info_tick(position.symbol)
+    #buy
+    if position.type == 0 and position.price_open != position.sl :
+        tp1_price = position.price_open + (position.price_open - position.sl)
+        if price.ask >= tp1_price:
+            modify_stop(position.ticket , position.price_open)
+
+    #sell
+    if position.type == 1 and position.price_open != position.sl :
+        tp1_price = position.price_open - (position.sl - position.price_open)
+        if price.bid <= tp1_price:
+            modify_stop(position.ticket , position.price_open)
+
+
+
+def tp1_risk_free_save_profit(position):
+    price = mt5.symbol_info_tick(position.symbol)
+    #buy
+    if position.type == 0 and position.price_open != position.sl :
+        tp1_price = position.price_open + (position.price_open - position.sl)
+        if price.ask >= tp1_price:
+            modify_stop(position.ticket , position.price_open)
+            if position.volume != 0.01 :
+                close_half_vol_order(position.ticket)
+
+    #sell
+    if position.type == 1 and position.price_open != position.sl :
+        tp1_price = position.price_open - (position.sl - position.price_open)
+        if price.bid <= tp1_price:
+            modify_stop(position.ticket , position.price_open)
+            if position.volume != 0.01 :
+                close_half_vol_order(position.ticket)
+
+
+
+def tp1_save_profit(position):
+    price = mt5.symbol_info_tick(position.symbol)
+    #buy
+    if position.type == 0 and position.price_open != position.sl :
+        tp1_price = position.price_open + (position.price_open - position.sl)
+        if price.ask >= tp1_price:
+            if position.volume != 0.01 :
+                close_half_vol_order(position.ticket)
+
+    #sell
+    if position.type == 1 and position.price_open != position.sl :
+        tp1_price = position.price_open - (position.sl - position.price_open)
+        if price.bid <= tp1_price:
+            if position.volume != 0.01 :
+                close_half_vol_order(position.ticket)
+
+
+def tp0_5_risk_free(position):
+    price = mt5.symbol_info_tick(position.symbol)
+    #buy
+    if position.type == 0 and position.price_open != position.sl :
+        tp0_5_price = position.price_open + ((position.price_open - position.sl)*0.5)
+        if price.ask >= tp0_5_price:
+            modify_stop(position.ticket , position.price_open)
+
+    #sell
+    if position.type == 1 and position.price_open != position.sl :
+        tp0_5_price = position.price_open - ((position.sl - position.price_open)*0.5)
+        if price.bid <= tp0_5_price:
+            modify_stop(position.ticket , position.price_open)
+
+
+def tp1_5_risk_free(position):
+    price = mt5.symbol_info_tick(position.symbol)
+    #buy
+    if position.type == 0 and position.price_open != position.sl :
+        tp1_5_price = position.price_open + ((position.price_open - position.sl)*1.5)
+        if price.ask >= tp1_5_price:
+            modify_stop(position.ticket , position.price_open)
+
+    #sell
+    if position.type == 1 and position.price_open != position.sl :
+        tp1_5_price = position.price_open - ((position.sl - position.price_open)*1.5)
+        if price.bid <= tp1_5_price:
+            modify_stop(position.ticket , position.price_open)
+
+
+def tp2_risk_free(position):
+    price = mt5.symbol_info_tick(position.symbol)
+    #buy
+    if position.type == 0 and position.price_open != position.sl :
+        tp2_price = position.price_open + ((position.price_open - position.sl)*2)
+        if price.ask >= tp2_price:
+            modify_stop(position.ticket , position.price_open)
+
+    #sell
+    if position.type == 1 and position.price_open != position.sl :
+        tp2_price = position.price_open - ((position.sl - position.price_open)*2)
+        if price.bid <= tp2_price:
+            modify_stop(position.ticket , position.price_open)
+
+
+
+def tp2_risk_free_save_profit(position):
+    price = mt5.symbol_info_tick(position.symbol)
+    #buy
+    if position.type == 0 and position.price_open != position.sl :
+        tp2_price = position.price_open + ((position.price_open - position.sl)*2)
+        if price.ask >= tp2_price:
+            modify_stop(position.ticket , position.price_open)
+            if position.volume != 0.01 :
+                close_half_vol_order(position.ticket)
+
+    #sell
+    if position.type == 1 and position.price_open != position.sl :
+        tp2_price = position.price_open - ((position.sl - position.price_open)*2)
+        if price.bid <= tp2_price:
+            modify_stop(position.ticket , position.price_open)
+            if position.volume != 0.01 :
+                close_half_vol_order(position.ticket)
+
+
+
+def smartTP(tf , position):
+    rsi_val = rsi(position.symbol , tf , 'ca')[-2]
+    cnd = check_candle(position.symbol , tf ,-2 ,'ha')
+    if position.type == 0 and rsi_val > 70 and cnd == 'short':
+        close_order(position.ticket)
+    if position.type == 1 and rsi_val < 30 and cnd == 'long':
+        close_order(position.ticket)
+
+
+
+def smartSL(symbol , tf , maxSl , minSL):
+    atr_val = ( Atr(symbol , tf )[-2] ) * 2
+    if atr_val > maxSl : 
+        return maxSl
+    elif atr_val < minSL :
+        return minSL
+    else:
+        return round(atr_val , 6)
+
+
+
+def count_consecutive_sl_comment(comment):
+    time_difference = datetime.timedelta(hours=get_broker_offset())
+    mt5_now = datetime.datetime.now(datetime.timezone.utc) + time_difference
+    start_of_day = (datetime.datetime(mt5_now.year, mt5_now.month, mt5_now.day, tzinfo=datetime.timezone.utc) + time_difference) - datetime.timedelta(days=1)
+    deals = mt5.history_deals_get(start_of_day, mt5_now)
+    if deals is None:
+        return 0
+    position_ids = set(deal.position_id for deal in deals if deal.comment == comment)
+    negative_profit_count = 0
+    for deal in reversed(deals):
+        if deal.position_id in position_ids and deal.profit < 0:
+            negative_profit_count += 1
+        elif deal.position_id in position_ids and deal.profit > 0:
+            break
+    
+    return negative_profit_count
+
+
+

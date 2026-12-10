@@ -1,0 +1,69 @@
+{
+  "candidate": "V8 V1.2; raw export UTC+3 normalized to UTC; clock blackout applied in true UTC; quality before state latch",
+  "results": {
+    "historical": {
+      "data": {
+        "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+        "rows_input": 100022,
+        "rows_valid": 100022,
+        "invalid_ohlc_removed": 0,
+        "cadence": "0 days 00:05:00",
+        "gaps_over_3x": 368,
+        "median_reported_spread": 8.0,
+        "data_hash": "2973d006c0e76a34"
+      },
+      "summary": {
+        "profile": "V8_V1_2_SINGLE_VIRTUAL",
+        "trades": 1662,
+        "return_pct": 368.1122520000121,
+        "max_drawdown_pct": 18.947594248530507,
+        "win_rate": 0.5,
+        "profit_factor": 1.3146824675172126,
+        "total_swap_usd": -15.492479999999999,
+        "rollover_events": 28,
+        "open_position_at_end": false,
+        "signals": 2930,
+        "average_monthly_fixed_lot_return_pct": 21.68844559547869,
+        "tpm": 97.92175181304314,
+        "exit_reasons": {
+          "stop": 932,
+          "stop_tie": 370,
+          "time": 200,
+          "rollover_flat": 160
+        }
+      }
+    },
+    "recent_source": {
+      "data": {
+        "source": "/home/user/quantforge/data/raw/XAUUSD_o_M5_202606010105_202607211355.csv",
+        "rows_input": 9987,
+        "rows_valid": 9987,
+        "invalid_ohlc_removed": 0,
+        "cadence": "0 days 00:05:00",
+        "gaps_over_3x": 36,
+        "median_reported_spread": 22.0,
+        "data_hash": "9cabc988691188c3"
+      },
+      "summary": {
+        "profile": "V8_V1_2_SINGLE_VIRTUAL",
+        "trades": 198,
+        "return_pct": 19.625442000001026,
+        "max_drawdown_pct": 16.713237369460433,
+        "win_rate": 0.45454545454545453,
+        "profit_factor": 1.1267944941740475,
+        "total_swap_usd": -2.57058,
+        "rollover_events": 6,
+        "open_position_at_end": true,
+        "signals": 370,
+        "average_monthly_fixed_lot_return_pct": 11.820573352481036,
+        "tpm": 119.25711144702487,
+        "exit_reasons": {
+          "stop": 124,
+          "stop_tie": 42,
+          "rollover_flat": 23,
+          "time": 9
+        }
+      }
+    }
+  }
+}

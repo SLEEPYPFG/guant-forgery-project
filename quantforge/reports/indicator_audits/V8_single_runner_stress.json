@@ -1,0 +1,38 @@
+[
+  {
+    "profile": "single_runner_16_d5",
+    "trades": 1165,
+    "return_pct": 528.6864318750136,
+    "max_drawdown_pct": 13.35704015116042,
+    "win_rate": 0.47296137339055794,
+    "profit_factor": 1.719021895751473,
+    "open_position_at_end": true,
+    "friction": 1,
+    "monthly_net_pct": 30.737583248547303,
+    "tpm": 67.73255813953489
+  },
+  {
+    "profile": "single_runner_16_d5",
+    "trades": 1164,
+    "return_pct": 495.6936862499867,
+    "max_drawdown_pct": 15.025478696396386,
+    "win_rate": 0.46048109965635736,
+    "profit_factor": 1.6576283081388894,
+    "open_position_at_end": true,
+    "friction": 2,
+    "monthly_net_pct": 28.81940036337132,
+    "tpm": 67.67441860465117
+  },
+  {
+    "profile": "single_runner_16_d5",
+    "trades": 1159,
+    "return_pct": 459.4533628124964,
+    "max_drawdown_pct": 16.91828598656634,
+    "win_rate": 0.45211389128559104,
+    "profit_factor": 1.6002752718686044,
+    "open_position_at_end": true,
+    "friction": 3,
+    "monthly_net_pct": 26.712404814680024,
+    "tpm": 67.38372093023256
+  }
+]

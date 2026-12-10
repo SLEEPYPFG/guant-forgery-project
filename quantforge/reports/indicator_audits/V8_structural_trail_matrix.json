@@ -1,0 +1,70 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "V8 quality candidate; structural trail is ratcheted from completed rolling swing structure and only becomes active next bar.",
+  "results": [
+    {
+      "profile": "step_d5",
+      "trades": 1165,
+      "return_pct": 197.33643750000044,
+      "max_drawdown_pct": 9.694015510871333,
+      "win_rate": 0.47296137339055794,
+      "profit_factor": 1.5736189543806338,
+      "open_position_at_end": true,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 11.473048691860491
+    },
+    {
+      "profile": "atr_d5",
+      "trades": 1143,
+      "return_pct": 3.0233190747067873,
+      "max_drawdown_pct": 17.830797838890135,
+      "win_rate": 0.4715660542432196,
+      "profit_factor": 1.0089265782453856,
+      "open_position_at_end": true,
+      "tpm": 66.45348837209302,
+      "monthly_net_pct": 0.17577436480853414
+    },
+    {
+      "profile": "struct_3_d5",
+      "trades": 1157,
+      "return_pct": -2.969106163222046,
+      "max_drawdown_pct": 21.242247752533956,
+      "win_rate": 0.4710458081244598,
+      "profit_factor": 0.9913315138791476,
+      "open_position_at_end": true,
+      "tpm": 67.26744186046511,
+      "monthly_net_pct": -0.17262245135011897
+    },
+    {
+      "profile": "struct_5_d5",
+      "trades": 1138,
+      "return_pct": -6.138588961598179,
+      "max_drawdown_pct": 22.556085355276746,
+      "win_rate": 0.4727592267135325,
+      "profit_factor": 0.9817155823718701,
+      "open_position_at_end": true,
+      "tpm": 66.16279069767442,
+      "monthly_net_pct": -0.3568947070696616
+    },
+    {
+      "profile": "struct_8_d5",
+      "trades": 1101,
+      "return_pct": -14.660846632312808,
+      "max_drawdown_pct": 27.737618846862734,
+      "win_rate": 0.47229791099000906,
+      "profit_factor": 0.9545563912781412,
+      "open_position_at_end": true,
+      "tpm": 64.01162790697674,
+      "monthly_net_pct": -0.8523748042042331
+    }
+  ]
+}

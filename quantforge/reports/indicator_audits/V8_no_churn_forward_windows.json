@@ -1,0 +1,86 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "profile": "locked V8 no-churn candidate; quarterly deployment windows with 5-day indicator warmup; no retuning between windows",
+  "windows": [
+    {
+      "profile": "V8_no_churn_runner",
+      "trades": 159,
+      "return_pct": 32.728124999998776,
+      "max_drawdown_pct": 3.905648189879212,
+      "win_rate": 0.5408805031446541,
+      "profit_factor": 1.6874043152292884,
+      "open_position_at_end": false,
+      "monthly_net_pct": 10.672214673912643,
+      "tpm": 51.847826086956516,
+      "start": "2025-03-01 00:00:00+00:00",
+      "end": "2025-06-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "V8_no_churn_runner",
+      "trades": 121,
+      "return_pct": 1.4310468749991367,
+      "max_drawdown_pct": 10.708875601998383,
+      "win_rate": 0.5041322314049587,
+      "profit_factor": 1.0424993735556716,
+      "open_position_at_end": true,
+      "monthly_net_pct": 0.4666457201084141,
+      "tpm": 39.45652173913043,
+      "start": "2025-06-01 00:00:00+00:00",
+      "end": "2025-09-01 00:00:00+00:00",
+      "window_pass": false
+    },
+    {
+      "profile": "V8_no_churn_runner",
+      "trades": 207,
+      "return_pct": 52.201546874999494,
+      "max_drawdown_pct": 6.796630453489519,
+      "win_rate": 0.5072463768115942,
+      "profit_factor": 1.7506617639624171,
+      "open_position_at_end": false,
+      "monthly_net_pct": 17.20930116758225,
+      "tpm": 68.24175824175825,
+      "start": "2025-09-01 00:00:00+00:00",
+      "end": "2025-12-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "V8_no_churn_runner",
+      "trades": 256,
+      "return_pct": 51.1080468750028,
+      "max_drawdown_pct": 4.2181295746249745,
+      "win_rate": 0.47265625,
+      "profit_factor": 1.5424591901210878,
+      "open_position_at_end": false,
+      "monthly_net_pct": 17.036015625000932,
+      "tpm": 85.33333333333333,
+      "start": "2025-12-01 00:00:00+00:00",
+      "end": "2026-03-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "V8_no_churn_runner",
+      "trades": 277,
+      "return_pct": 69.21168750000312,
+      "max_drawdown_pct": 5.061578553487449,
+      "win_rate": 0.5234657039711191,
+      "profit_factor": 1.7071690793491578,
+      "open_position_at_end": false,
+      "monthly_net_pct": 22.569028532609714,
+      "tpm": 90.32608695652173,
+      "start": "2026-03-01 00:00:00+00:00",
+      "end": "2026-06-01 00:00:00+00:00",
+      "window_pass": true
+    }
+  ],
+  "pass_rate": 0.8
+}

@@ -1,0 +1,37 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "rollover_assumption": "00:00 server UTC+3 = 21:00 UTC; Wednesday triple swap; verified swaps in points; .01-lot account form.",
+  "candidates": {
+    "V8_quality_single_runner": {
+      "closed_trades": 1113,
+      "trades_crossing_rollover": 182,
+      "rollover_events": 215,
+      "wednesday_triple_events": 38,
+      "total_swap_usd": -151.06014,
+      "gross_pnl_before_swap_usd": 5670.135000000084,
+      "pnl_after_swap_usd": 5519.074860000084,
+      "swap_impact_pct_of_initial_equity": -15.106013999999998,
+      "largest_single_trade_swap_usd": -2.67408
+    },
+    "TRIPLE_extension_single_runner": {
+      "closed_trades": 892,
+      "trades_crossing_rollover": 98,
+      "rollover_events": 116,
+      "wednesday_triple_events": 18,
+      "total_swap_usd": -58.64033999999999,
+      "gross_pnl_before_swap_usd": 6527.3850000001385,
+      "pnl_after_swap_usd": 6468.7446600001385,
+      "swap_impact_pct_of_initial_equity": -5.864033999999998,
+      "largest_single_trade_swap_usd": -3.5654399999999997
+    }
+  }
+}

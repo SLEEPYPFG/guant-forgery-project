@@ -1,0 +1,21 @@
+{
+  "updated_utc": "2026-08-10",
+  "active_research_candidate": {
+    "id": "TRIPLE_SR_V1_2_2",
+    "status": "VIRTUAL_EXECUTION_PARITY_CONFIRMED__DEMO_EXECUTOR_NOT_YET_ENABLED",
+    "symbol": "XAUUSD_o",
+    "timeframe": "M5",
+    "mode": "one .01 unit; virtual/demo only; one net position",
+    "rules": "HT2+HT4 chart-TF TIA EMA52, movement>20, TIA extension<=1.5 ATR, quality-before-state gate, SL16, +16 runner activation, +1 lock, delayed 3/4 trail, max 72 bars, no same-bar reentry, server 23:55 rollover flat",
+    "broker_calibration": "LiteFinance MT5 server UTC+3, 100 contract, .01 point/tick, $1 tick value/lot, $5/lot/deal, verified swap schedule",
+    "next_gate": "Build demo-only executor, review safety controls, then user explicitly enables demo orders; run alongside virtual monitor"
+  },
+  "archived_candidates": [
+    {
+      "id": "V8_V1_2",
+      "status": "ARCHIVED__NOT_ACTIVE_FOR_BALANCED_PAPER_TRACK",
+      "reason": "Corrected UTC+3/cost/account-form evaluation fails balanced DD/PF/TPM requirements. Preserve source and research artifacts; no silent deletion or permanent ban."
+    }
+  ],
+  "portfolio_rule": "Do not stack Triple and V8 risk on the same XAUUSD account."
+}

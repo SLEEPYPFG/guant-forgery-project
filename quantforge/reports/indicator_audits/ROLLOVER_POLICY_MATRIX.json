@@ -1,0 +1,133 @@
+{
+  "policy": "Verified XAUUSD_o swaps accrue at 21:00 UTC (server UTC+3 midnight). Flat variant exits any active position at 20:55 UTC. No signal or risk parameter changes.",
+  "full_data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "recent_data": {
+    "source": "/home/user/quantforge/data/raw/XAUUSD_o_M5_202606010105_202607211355.csv",
+    "rows_input": 9987,
+    "rows_valid": 9987,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 36,
+    "median_reported_spread": 22.0,
+    "data_hash": "9cabc988691188c3"
+  },
+  "results": {
+    "historical": {
+      "V8_quality_single_runner": {
+        "accrue_swap": {
+          "trades": 1113,
+          "return_pct": 551.8183500000013,
+          "monthly_net_pct": 32.51204543597058,
+          "max_drawdown_pct": 13.01627878253744,
+          "win_rate": 0.49595687331536387,
+          "profit_factor": 1.6812669017538582,
+          "total_swap_usd": -151.06014,
+          "rollover_events": 215,
+          "rollover_flat_exits": 0,
+          "tpm": 65.5757579831029
+        },
+        "flat_before_rollover": {
+          "trades": 1120,
+          "return_pct": 547.1422040000028,
+          "monthly_net_pct": 32.236536165180325,
+          "max_drawdown_pct": 11.586899792260558,
+          "win_rate": 0.50625,
+          "profit_factor": 1.7332317971617937,
+          "total_swap_usd": -9.597959999999999,
+          "rollover_events": 17,
+          "rollover_flat_exits": 170,
+          "tpm": 65.98818413394002
+        }
+      },
+      "TRIPLE_extension_single_runner": {
+        "accrue_swap": {
+          "trades": 892,
+          "return_pct": 646.877916,
+          "monthly_net_pct": 38.11276699391731,
+          "max_drawdown_pct": 8.24018348234763,
+          "win_rate": 0.5134529147982063,
+          "profit_factor": 1.9651423896053082,
+          "total_swap_usd": -58.64033999999999,
+          "rollover_events": 116,
+          "rollover_flat_exits": 0,
+          "tpm": 52.554875220959374
+        },
+        "flat_before_rollover": {
+          "trades": 897,
+          "return_pct": 622.828397999999,
+          "monthly_net_pct": 36.69581697417037,
+          "max_drawdown_pct": 6.263000000000034,
+          "win_rate": 0.5206243032329989,
+          "profit_factor": 1.971603863005715,
+          "total_swap_usd": -5.79102,
+          "rollover_events": 20,
+          "rollover_flat_exits": 90,
+          "tpm": 52.849465328700184
+        }
+      }
+    },
+    "recent_holdout_source": {
+      "V8_quality_single_runner": {
+        "accrue_swap": {
+          "trades": 138,
+          "return_pct": 62.81344400000155,
+          "monthly_net_pct": 37.833080259998184,
+          "max_drawdown_pct": 18.902129987884067,
+          "win_rate": 0.463768115942029,
+          "profit_factor": 1.5602978662376152,
+          "total_swap_usd": -18.23556,
+          "rollover_events": 25,
+          "rollover_flat_exits": 0,
+          "tpm": 83.1185928267143
+        },
+        "flat_before_rollover": {
+          "trades": 138,
+          "return_pct": 65.39080600000169,
+          "monthly_net_pct": 39.38544767046962,
+          "max_drawdown_pct": 12.299214444835044,
+          "win_rate": 0.47101449275362317,
+          "profit_factor": 1.6436638663548706,
+          "total_swap_usd": -3.46194,
+          "rollover_events": 7,
+          "rollover_flat_exits": 17,
+          "tpm": 83.1185928267143
+        }
+      },
+      "TRIPLE_extension_single_runner": {
+        "accrue_swap": {
+          "trades": 120,
+          "return_pct": 82.62119000000163,
+          "monthly_net_pct": 49.7634568874546,
+          "max_drawdown_pct": 9.000843847211987,
+          "win_rate": 0.5333333333333333,
+          "profit_factor": 1.960123134773861,
+          "total_swap_usd": -8.258099999999999,
+          "rollover_events": 21,
+          "rollover_flat_exits": 0,
+          "tpm": 72.27703724062113
+        },
+        "flat_before_rollover": {
+          "trades": 121,
+          "return_pct": 75.89525000000191,
+          "monthly_net_pct": 45.712365088636574,
+          "max_drawdown_pct": 7.371729990982658,
+          "win_rate": 0.5454545454545454,
+          "profit_factor": 1.956629453678729,
+          "total_swap_usd": 0.17250000000000001,
+          "rollover_events": 5,
+          "rollover_flat_exits": 18,
+          "tpm": 72.87934588429297
+        }
+      }
+    }
+  }
+}

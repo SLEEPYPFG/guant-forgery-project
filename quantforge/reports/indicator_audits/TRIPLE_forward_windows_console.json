@@ -1,0 +1,104 @@
+{
+  "start_equity": 10000,
+  "end_equity": 8418.633546166287,
+  "return_pct": -15.813664538337125,
+  "max_drawdown_pct": 20.286399180318693,
+  "trades": 686,
+  "open_position_at_end": false,
+  "win_rate": 0.31924198250728864,
+  "profit_factor": 0.9160092736359935,
+  "avg_r": -0.04610397824587846,
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signals": 1363,
+  "method": "Chart-timeframe EMA52 Heikin-Ashi TIA proxy plus dual HalfTrend. Next-bar execution; no MTF signal claim."
+}
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "profile": "locked Triple chart-TF TIA+dualHT 16/16 barbell",
+  "windows": [
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 142,
+      "return_pct": 26.819249999998913,
+      "max_drawdown_pct": 3.9852296450188764,
+      "win_rate": 0.5070422535211268,
+      "profit_factor": 1.5685592340294132,
+      "open_position_at_end": false,
+      "monthly_net_pct": 8.745407608695297,
+      "tpm": 46.30434782608695,
+      "start": "2025-03-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 53,
+      "return_pct": 3.73199999999958,
+      "max_drawdown_pct": 7.0340550563077375,
+      "win_rate": 0.49056603773584906,
+      "profit_factor": 1.235212786386368,
+      "open_position_at_end": false,
+      "monthly_net_pct": 1.2169565217389935,
+      "tpm": 17.282608695652172,
+      "start": "2025-06-01 00:00:00+00:00",
+      "window_pass": false
+    },
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 221,
+      "return_pct": 56.727046874999765,
+      "max_drawdown_pct": 4.758121873690612,
+      "win_rate": 0.5339366515837104,
+      "profit_factor": 1.7620186132030269,
+      "open_position_at_end": true,
+      "monthly_net_pct": 18.70122424450542,
+      "tpm": 72.85714285714286,
+      "start": "2025-09-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 332,
+      "return_pct": 121.35028125000372,
+      "max_drawdown_pct": 4.176204522867696,
+      "win_rate": 0.5090361445783133,
+      "profit_factor": 2.0294629808945044,
+      "open_position_at_end": false,
+      "monthly_net_pct": 40.45009375000124,
+      "tpm": 110.66666666666667,
+      "start": "2025-12-01 00:00:00+00:00",
+      "window_pass": true
+    },
+    {
+      "profile": "triple_20_80_16_16_d5",
+      "trades": 386,
+      "return_pct": 98.69493750000426,
+      "max_drawdown_pct": 7.397403643520889,
+      "win_rate": 0.48704663212435234,
+      "profit_factor": 1.6807908261835067,
+      "open_position_at_end": false,
+      "monthly_net_pct": 32.183131793479646,
+      "tpm": 125.8695652173913,
+      "start": "2026-03-01 00:00:00+00:00",
+      "window_pass": true
+    }
+  ],
+  "pass_rate": 0.8
+}

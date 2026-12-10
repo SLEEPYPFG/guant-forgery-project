@@ -1,0 +1,23 @@
+{
+  "start_equity": 10000,
+  "end_equity": 8418.633546166287,
+  "return_pct": -15.813664538337125,
+  "max_drawdown_pct": 20.286399180318693,
+  "trades": 686,
+  "open_position_at_end": false,
+  "win_rate": 0.31924198250728864,
+  "profit_factor": 0.9160092736359935,
+  "avg_r": -0.04610397824587846,
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signals": 1363,
+  "method": "Chart-timeframe EMA52 Heikin-Ashi TIA proxy plus dual HalfTrend. Next-bar execution; no MTF signal claim."
+}

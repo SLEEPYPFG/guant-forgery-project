@@ -1,0 +1,75 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "method": "Causal entry reconstruction of V8 (HT2, ADX, CHOP, movement, one position/leg, cooldown). Uses canonical paper exits, not the Pine visual exit state; V8 Pine has no P&L accounting.",
+  "results": [
+    {
+      "start_equity": 10000,
+      "end_equity": 8969.209835488919,
+      "return_pct": -10.307901645110817,
+      "max_drawdown_pct": 20.055435400358633,
+      "trades": 547,
+      "open_position_at_end": false,
+      "win_rate": 0.33089579524680074,
+      "profit_factor": 0.9411681971183208,
+      "avg_r": -0.03768885427828484,
+      "name": "V8 entries, no clock blackout",
+      "signals": 3632
+    },
+    {
+      "start_equity": 10000,
+      "end_equity": 9434.72134520856,
+      "return_pct": -5.652786547914401,
+      "max_drawdown_pct": 20.127526099876025,
+      "trades": 564,
+      "open_position_at_end": false,
+      "win_rate": 0.3404255319148936,
+      "profit_factor": 0.9691742245607311,
+      "avg_r": -0.020045342368490128,
+      "name": "V8 entries, clock blackout enabled",
+      "signals": 3328
+    }
+  ]
+}
+[
+  {
+    "profile": "ema_extension_quality_runner_d5",
+    "trades": 1165,
+    "return_pct": 188.69859374999928,
+    "max_drawdown_pct": 10.665870371287447,
+    "win_rate": 0.4695278969957081,
+    "profit_factor": 1.5409265532471557,
+    "open_position_at_end": true,
+    "file": "GOLD m5.txt",
+    "pure_holdout": false,
+    "signals": 1474,
+    "tpm": 67.73255813953489,
+    "monthly_net_pct": 10.970848473837167,
+    "start": "2025-01-22 10:35:00+00:00",
+    "end": "2026-06-23 01:10:00+00:00"
+  },
+  {
+    "profile": "ema_extension_quality_runner_d5",
+    "trades": 80,
+    "return_pct": 8.195624999999861,
+    "max_drawdown_pct": 4.356031142547756,
+    "win_rate": 0.4375,
+    "profit_factor": 1.307984991808914,
+    "open_position_at_end": false,
+    "file": "XAUUSD_o_M5_202606010105_202607211355.csv",
+    "pure_holdout": true,
+    "signals": 99,
+    "tpm": 85.71428571428571,
+    "monthly_net_pct": 8.781026785714136,
+    "start": "2026-06-23 01:15:00+00:00",
+    "end": "2026-07-21 13:55:00+00:00"
+  }
+]

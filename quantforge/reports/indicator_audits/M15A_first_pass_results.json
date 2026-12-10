@@ -1,0 +1,23 @@
+{
+  "start_equity": 10000,
+  "end_equity": 8454.858214923874,
+  "return_pct": -15.451417850761262,
+  "max_drawdown_pct": 20.020007306037456,
+  "trades": 446,
+  "open_position_at_end": false,
+  "win_rate": 0.33856502242152464,
+  "profit_factor": 0.8889960709832514,
+  "avg_r": -0.06928886928592559,
+  "signals": 2216,
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m15.txt",
+    "rows_input": 100028,
+    "rows_valid": 100028,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:15:00",
+    "gaps_over_3x": 1096,
+    "median_reported_spread": 6.0,
+    "data_hash": "4c2fcaa3b8264aee"
+  },
+  "method": "Causal M15 signal reconstruction; entry on next bar; canonical ATR execution used because supplied Pine does not implement its SL/TP/trailing inputs."
+}

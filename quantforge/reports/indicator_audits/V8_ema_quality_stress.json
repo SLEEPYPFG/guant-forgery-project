@@ -1,0 +1,99 @@
+{
+  "data": {
+    "source": "/home/user/quantforge/data/raw/GOLD m5.txt",
+    "rows_input": 100022,
+    "rows_valid": 100022,
+    "invalid_ohlc_removed": 0,
+    "cadence": "0 days 00:05:00",
+    "gaps_over_3x": 368,
+    "median_reported_spread": 8.0,
+    "data_hash": "2973d006c0e76a34"
+  },
+  "signal_stream": "V8 LIVE clock blackout + quality score >=4 + completed-bar EMA20 extension <=1 ATR",
+  "results": [
+    {
+      "profile": "ema_extension_quality_runner_d5",
+      "trades": 1165,
+      "return_pct": 125.7990624999982,
+      "max_drawdown_pct": 7.9057702637067,
+      "win_rate": 0.4695278969957081,
+      "profit_factor": 1.5409265532471559,
+      "open_position_at_end": true,
+      "risk_pct": 0.005,
+      "friction": 1,
+      "signals": 1474,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 7.313898982558035
+    },
+    {
+      "profile": "ema_extension_quality_runner_d5",
+      "trades": 1162,
+      "return_pct": 109.73968750000095,
+      "max_drawdown_pct": 9.00523544460646,
+      "win_rate": 0.45438898450946646,
+      "profit_factor": 1.457466709395388,
+      "open_position_at_end": true,
+      "risk_pct": 0.005,
+      "friction": 2,
+      "signals": 1474,
+      "tpm": 67.55813953488372,
+      "monthly_net_pct": 6.38021438953494
+    },
+    {
+      "profile": "ema_extension_quality_runner_d5",
+      "trades": 1160,
+      "return_pct": 90.14106249999953,
+      "max_drawdown_pct": 11.081852598156146,
+      "win_rate": 0.4413793103448276,
+      "profit_factor": 1.3626572355707651,
+      "open_position_at_end": true,
+      "risk_pct": 0.005,
+      "friction": 3,
+      "signals": 1474,
+      "tpm": 67.44186046511628,
+      "monthly_net_pct": 5.2407594476743915
+    },
+    {
+      "profile": "ema_extension_quality_runner_d5",
+      "trades": 1165,
+      "return_pct": 188.69859374999928,
+      "max_drawdown_pct": 10.665870371287447,
+      "win_rate": 0.4695278969957081,
+      "profit_factor": 1.5409265532471557,
+      "open_position_at_end": true,
+      "risk_pct": 0.0075,
+      "friction": 1,
+      "signals": 1474,
+      "tpm": 67.73255813953489,
+      "monthly_net_pct": 10.970848473837167
+    },
+    {
+      "profile": "ema_extension_quality_runner_d5",
+      "trades": 1162,
+      "return_pct": 164.60953125000114,
+      "max_drawdown_pct": 12.291803479865965,
+      "win_rate": 0.45438898450946646,
+      "profit_factor": 1.457466709395388,
+      "open_position_at_end": true,
+      "risk_pct": 0.0075,
+      "friction": 2,
+      "signals": 1474,
+      "tpm": 67.55813953488372,
+      "monthly_net_pct": 9.570321584302393
+    },
+    {
+      "profile": "ema_extension_quality_runner_d5",
+      "trades": 1160,
+      "return_pct": 135.2115937499989,
+      "max_drawdown_pct": 15.20944102502059,
+      "win_rate": 0.4413793103448276,
+      "profit_factor": 1.362657235570765,
+      "open_position_at_end": true,
+      "risk_pct": 0.0075,
+      "friction": 3,
+      "signals": 1474,
+      "tpm": 67.44186046511628,
+      "monthly_net_pct": 7.861139171511565
+    }
+  ]
+}
